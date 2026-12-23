@@ -180,7 +180,11 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 .typebar textarea::placeholder{color:var(--dim)}
 .send{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--pink));font-size:18px;flex:none;opacity:.35;transition:opacity .2s}
 .send.on{opacity:1;box-shadow:0 0 16px rgba(236,72,153,.55)}
-.recbar{display:flex;align-items:center;gap:12px;justify-content:center;margin:-2px 0 10px;color:#fecdd3;font-size:14px}
+/* Recording: its own solid box, so the wave and the words don't sit on top of the page. */
+.recbar{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;margin:0 0 10px;padding:10px 14px;color:#fecdd3;font-size:14px;
+  background:rgba(24,16,38,.96);border:1px solid rgba(251,113,133,.5);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 18px rgba(251,113,133,.18);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.recbar #rectime{font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
 .bars{display:flex;gap:3px;align-items:center;height:22px}
 .bars i{width:3px;border-radius:2px;background:#fb7185;height:6px;transition:height .08s}
 
@@ -537,6 +541,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if (j.error === "no gemini key") return "The Gemini key isn't set in Vercel yet";
     if (j.error === "no storage") return "FUEL's storage (Upstash Redis) isn't connected in Vercel yet";
     if (j.error === "not configured") return "The server isn't set up yet (SYNC_KEY is missing)";
+    if (j.error === "gemini busy") return "Gemini is busy right now. I tried " + (j.tries > 1 ? j.tries + " times" : "again") + ". Try typing it instead, or try again in a moment";
     if (j.error === "gemini failed") return "Gemini didn't answer. Try again in a moment";
     if (j.error === "nothing to log") return "Add a photo, a voice note or some words first";
     return "Something went wrong (" + (j.error || j._status) + ")";

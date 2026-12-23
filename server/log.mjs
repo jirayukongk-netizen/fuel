@@ -84,7 +84,7 @@ export default async (req) => {
       }));
     } catch (e) {
       console.error("gemini error", e.message);
-      return json(502, { error: "gemini failed", detail: e.message });
+      return json(502, { error: e.busy ? "gemini busy" : "gemini failed", detail: e.message, tries: e.tries || 1 });
     }
     if (result.notFood) return json(200, { entry: { result, saved: false }, today: before });
 
