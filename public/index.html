@@ -83,6 +83,11 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 .spider{animation:spider 3s ease-in-out infinite}
 @keyframes spider{50%{transform:translateY(6px)}}
 .glass-wrap{position:relative;width:96px}
+/* Feels like an app: no double-tap zoom, and a long press doesn't select text or pictures (typing boxes still can). */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+img,svg{-webkit-user-drag:none}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .ramen svg{cursor:pointer;-webkit-user-select:none;user-select:none}
 .tapdrop{transform-box:fill-box;transform-origin:50% 50%;animation:tapdrop .7s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes tapdrop{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 12px)) scale(1);opacity:0}}
