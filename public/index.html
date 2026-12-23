@@ -601,11 +601,12 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       var c = function (fill) { return colored ? fill : dark; };
       var bowl = "M18 70 C20 112 52 132 100 132 C148 132 180 112 182 70 A82 20 0 0 1 18 70 Z";
       return s("g", {}, [
-        // nori at the back
-        s("rect", o({ x: "44", y: "36", width: "22", height: "34", rx: "2", transform: "rotate(-12 55 53)", fill: c("url(#" + id + "n)") })),
         s("g", { "clip-path": "url(#" + id + "o)" }, [
         // broth fills the opening
         s("ellipse", o({ cx: "100", cy: "70", rx: "82", ry: "20", fill: c("url(#" + id + "b)") })),
+        // nori tucked into the broth at the back left, inside the bowl
+        s("rect", o({ x: "47", y: "50", width: "19", height: "26", rx: "2", transform: "rotate(-10 56 63)", fill: c("url(#" + id + "n)") })),
+        colored ? s("ellipse", { cx: "57", cy: "75", rx: "11", ry: "2.6", fill: "url(#" + id + "b)" }) : null,
         // noodles
         colored ? s("g", { "data-k": "nd", fill: "none", stroke: "#fcd34d", "stroke-width": "3.2", "stroke-linecap": "round" }, [
           s("ellipse", { cx: "92", cy: "68", rx: "30", ry: "9", fill: "rgba(0,0,0,0)", stroke: "none" }),
