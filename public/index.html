@@ -60,10 +60,6 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 @keyframes drip{from{transform:scaleY(0);opacity:0}}
 .puddle{transform-box:fill-box;transform-origin:50% 50%;animation:puddle 1.1s cubic-bezier(.2,.8,.2,1) 1.4s both}
 @keyframes puddle{from{transform:scale(.2,.4);opacity:0}}
-.fall{animation:fall 1.6s ease-in 2s infinite both}
-@keyframes fall{0%{opacity:0;transform:translateY(-4px)}20%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
-.splash{transform-box:fill-box;transform-origin:50% 50%;animation:splash 1.8s ease-out infinite both}
-@keyframes splash{0%{opacity:0;transform:translateY(10px) scale(.5)}30%{opacity:1}100%{opacity:0;transform:translateY(-14px) scale(1)}}
 .steam path{animation:steam 2.7s ease-in-out infinite}
 @keyframes steam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-10px)}}
 .g-center{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%)}
@@ -335,7 +331,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>FUEL</h1><small><span id="today-label">Today</span> · v4.1</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>FUEL</h1><small><span id="today-label">Today</span> · v4.2</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -417,7 +413,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 4.1; // same as VERSION in lib/common.mjs
+  var APP_V = 4.2; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -697,33 +693,25 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       s("path", { d: "M100 40 q-8 -10 0 -18 t0 -18", style: "animation-delay:-.9s" }),
       s("path", { d: "M122 44 q-8 -10 0 -18 t0 -18", style: "animation-delay:-1.8s" })
     ]);
-    // Over the limit: broth and noodles spill over the rim and pool on the table.
-    var broth = "url(#" + id + "b)", ndl = { fill: "none", stroke: "#fcd34d", "stroke-width": "3.2", "stroke-linecap": "round" };
+    // Over the limit: one big pour over the front of the bowl into a wide pool on the table.
+    var ndl = { fill: "none", stroke: "#fcd34d", "stroke-width": "3.4", "stroke-linecap": "round" };
     var spillUnder = over ? s("g", { class: "puddle" }, [
-      s("path", { d: "M10 135 C8 128 44 126 72 129 C104 125 156 126 188 130 C200 133 194 140 178 140 C150 142 60 142 24 141 C10 140 8 138 10 135 Z", fill: broth, opacity: ".92" }),
-      s("ellipse", { cx: "56", cy: "133", rx: "16", ry: "1.8", fill: "rgba(255,255,255,.35)" }),
-      s("path", Object.assign({ d: "M150 136 q5 -4 10 0 t10 0 t10 0" }, ndl)),
-      s("path", Object.assign({ d: "M20 137 q5 -4 10 0 t10 0" }, ndl)),
-      s("circle", { cx: "44", cy: "136", r: "2", fill: "#4ade80" }), s("circle", { cx: "140", cy: "138", r: "1.8", fill: "#4ade80" })
+      s("path", { d: "M2 143 C-2 131 30 124 100 124 C170 124 202 131 198 143 C196 153 176 153 164 157 C146 164 122 160 100 162 C76 164 56 163 40 157 C26 152 5 154 2 143 Z", fill: "url(#" + id + "u)" }),
+      s("path", { d: "M16 141 C24 134 42 131 58 130", fill: "none", stroke: "rgba(255,255,255,.4)", "stroke-width": "3", "stroke-linecap": "round" }),
+      s("path", Object.assign({ d: "M148 146 q6 -5 12 0 t12 0" }, ndl)), s("path", Object.assign({ d: "M28 148 q6 -5 12 0 t12 0" }, ndl)),
+      s("circle", { cx: "60", cy: "154", r: "2.6", fill: "#4ade80" }), s("circle", { cx: "136", cy: "155", r: "2.4", fill: "#4ade80" })
     ]) : null;
-    var spillOver = over ? s("g", {}, [
-      s("path", { class: "drip", d: "M20 68 C14 80 16 98 22 114 C24 122 32 122 31 113 C29 100 28 86 30 72 Z", fill: broth }),
-      s("path", { class: "drip", style: "animation-delay:1.15s", d: "M180 68 C186 80 184 98 178 114 C176 122 168 122 169 113 C171 100 172 86 170 72 Z", fill: broth }),
-      s("path", { class: "drip", style: "animation-delay:1.3s", d: "M96 88 C94 100 96 114 98 126 C99 131 105 131 104 125 C103 112 104 100 104 88 Z", fill: broth }),
-      s("g", Object.assign({ class: "drip", style: "animation-delay:1.1s" }, ndl), [
-        s("path", { d: "M48 86 q-4 10 2 18 q5 8 -1 16" }), s("path", { d: "M134 87 q5 9 -1 17 q-5 8 1 14" }), s("path", { d: "M32 80 q-6 8 -2 18" })
-      ]),
-      s("circle", { class: "fall", cx: "101", cy: "132", r: "2.6", fill: "#ea7a2a" }),
-      s("circle", { class: "fall", style: "animation-delay:2.5s", cx: "27", cy: "121", r: "2.4", fill: "#ea7a2a" }),
-      s("circle", { class: "fall", style: "animation-delay:2.9s", cx: "173", cy: "121", r: "2.4", fill: "#ea7a2a" }),
-      s("circle", { class: "splash", cx: "30", cy: "60", r: "2.6", fill: "#fdba74" }),
-      s("circle", { class: "splash", style: "animation-delay:-.6s", cx: "170", cy: "58", r: "2.6", fill: "#fdba74" }),
-      s("circle", { class: "splash", style: "animation-delay:-1.1s", cx: "60", cy: "50", r: "2", fill: "#fdba74" }),
-      s("circle", { class: "splash", style: "animation-delay:-1.5s", cx: "142", cy: "48", r: "2", fill: "#fdba74" })
+    var spillOver = over ? s("g", { class: "drip" }, [
+      s("path", { d: "M52 82 C76 89 124 89 148 82 C153 88 149 94 142 98 C134 103 134 110 134 117 C134 131 146 139 168 143 C146 152 54 152 32 143 C54 139 66 131 66 117 C66 110 66 103 58 98 C51 94 47 88 52 82 Z", fill: "url(#" + id + "s)" }),
+      s("path", { d: "M68 95 C75 103 75 113 74 126", fill: "none", stroke: "rgba(255,255,255,.45)", "stroke-width": "4", "stroke-linecap": "round" }),
+      s("path", Object.assign({ d: "M90 87 q-6 13 1 25 q5 12 -7 27" }, ndl)), s("path", Object.assign({ d: "M115 87 q6 12 -1 23 q-5 14 9 28" }, ndl)),
+      s("circle", { cx: "103", cy: "112", r: "2.6", fill: "#4ade80" })
     ]) : null;
-    var svg = s("svg", { viewBox: "0 0 200 142", role: "img", "aria-label": (over ? "Over the limit, the bowl is spilling. " : "") + "Calories: " + Math.round(frac * 100) + "% of the bowl eaten" }, [
+    var svg = s("svg", { viewBox: over ? "0 0 200 164" : "0 0 200 142", role: "img", "aria-label": (over ? "Over the limit, the bowl is spilling. " : "") + "Calories: " + Math.round(frac * 100) + "% of the bowl eaten" }, [
       s("defs", {}, [
         s("radialGradient", { id: id + "b", cx: ".45", cy: ".4", r: ".7" }, [s("stop", { offset: "0", "stop-color": "#fdba74" }), s("stop", { offset: ".6", "stop-color": "#ea7a2a" }), s("stop", { offset: "1", "stop-color": "#9a3412" })]),
+        s("linearGradient", { id: id + "s", x1: "0", y1: "0", x2: "0", y2: "1" }, [s("stop", { offset: "0", "stop-color": "#fdba74" }), s("stop", { offset: ".3", "stop-color": "#f59244" }), s("stop", { offset: ".7", "stop-color": "#ea7a2a" }), s("stop", { offset: "1", "stop-color": "#ea7a2a", "stop-opacity": "0" })]),
+        s("linearGradient", { id: id + "u", x1: "0", y1: "0", x2: "0", y2: "1" }, [s("stop", { offset: "0", "stop-color": "#c2571a" }), s("stop", { offset: ".5", "stop-color": "#ea7a2a" }), s("stop", { offset: "1", "stop-color": "#c2571a" })]),
         s("linearGradient", { id: id + "w", x1: "0", y1: "0", x2: "0", y2: "1" }, [s("stop", { offset: "0", "stop-color": "#f87171" }), s("stop", { offset: ".55", "stop-color": "#dc2626" }), s("stop", { offset: "1", "stop-color": "#7f1d1d" })]),
         s("linearGradient", { id: id + "d", x1: "0", y1: "0", x2: "1", y2: "0" }, [s("stop", { offset: "0", "stop-color": "#fff", "stop-opacity": ".18" }), s("stop", { offset: ".45", "stop-color": "#fff", "stop-opacity": "0" }), s("stop", { offset: "1", "stop-color": "#000", "stop-opacity": ".35" })]),
         s("radialGradient", { id: id + "p", cx: ".4", cy: ".35", r: ".75" }, [s("stop", { offset: "0", "stop-color": "#fde2e4" }), s("stop", { offset: ".6", "stop-color": "#f4a6a6" }), s("stop", { offset: "1", "stop-color": "#b45343" })]),
