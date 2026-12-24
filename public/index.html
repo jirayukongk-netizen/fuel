@@ -202,6 +202,8 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .recbar{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;margin:0 0 10px;padding:10px 14px;color:#fecdd3;font-size:14px;
   background:rgba(24,16,38,.96);border:1px solid rgba(251,113,133,.5);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 18px rgba(251,113,133,.18);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.reccancel{min-height:44px;padding:0 18px;border-radius:22px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;font-weight:650;font-size:15px}
+.rechint{flex-basis:100%;text-align:center;font-size:13px}
 .recbar #rectime{font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
 .bars{display:flex;gap:3px;align-items:center;height:22px}
 .bars i{width:3px;border-radius:2px;background:#fb7185;height:6px;transition:height .08s}
@@ -343,7 +345,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.0</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.1</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -387,7 +389,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="dock" id="dock">
   <div class="dock-in">
     <div class="thumbs" id="thumbs"></div>
-    <div class="recbar hidden" id="recbar"><div class="bars" id="bars"></div><span id="rectime">0:00</span><span>Tap the mic again when you're done</span></div>
+    <div class="recbar hidden" id="recbar"><div class="bars" id="bars"></div><span id="rectime">0:00</span><button class="reccancel" id="rec-cancel">✕ Cancel</button><span class="rechint">Tap ⏹ when you're done</span></div>
     <div class="buttons">
       <button class="round" id="gallery-btn" aria-label="Choose a photo">🌄</button>
       <button class="round main" id="camera-btn" aria-label="Take a photo">📷</button>
@@ -415,7 +417,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 5.0; // same as VERSION in lib/common.mjs
+  var APP_V = 5.1; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1273,6 +1275,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
         cancelAnimationFrame(raf);
         stream.getTracks().forEach(function (t) { t.stop(); });
         if (ctx) ctx.close().catch(function () {});
+        if (mr.cancelled) { chunks = []; return; } // thrown away: nothing is sent
         var blob = new Blob(chunks, { type: mr.mimeType || "audio/mp4" });
         if (Date.now() - started < 700 || !blob.size) { toast("That was too short. Hold on a little longer."); return; }
         // The box opens right away; the recording is prepared behind it.
@@ -1286,12 +1289,14 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       $("recbar").classList.remove("hidden");
     }, function () { toast("Allow the microphone for this site to talk to Fuel"); });
   }
-  function stopRec() {
+  function stopRec(cancel) {
     var mr = state.rec; state.rec = null;
+    if (mr && cancel === true) { mr.cancelled = true; toast("Recording cancelled. Nothing was sent."); }
     $("mic-btn").classList.remove("rec"); $("mic-btn").textContent = "🎙️";
     $("recbar").classList.add("hidden");
     if (mr && mr.state !== "inactive") mr.stop();
   }
+  $("rec-cancel").addEventListener("click", function () { stopRec(true); });
   $("mic-btn").addEventListener("click", function () { state.rec ? stopRec() : startRec(); });
   function blobToB64(blob) {
     return new Promise(function (ok, bad) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(",")[1]); }; r.onerror = bad; r.readAsDataURL(blob); });
