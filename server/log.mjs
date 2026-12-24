@@ -87,11 +87,11 @@ export default async (req) => {
       console.error("gemini error", e.message);
       return json(502, { error: e.busy ? "gemini busy" : "gemini failed", detail: e.message, tries: e.tries || 1 });
     }
-    // A photo alone should be enough. If Gemini still asks for more, ask it once more, firmly, to log what it sees.
+    // A photo should be enough (typed words are optional extra detail). If Gemini still asks for more, ask it once more, firmly, to log what it sees.
     // (Same daily count: this is one log.)
     const left = (process.env.VERCEL ? 50000 : 24000) - (Date.now() - t0);
-    if (result.notFood && images.length && !text && !audio && left > 9000) {
-      console.error("photo-only came back asking:", result.question);
+    if (result.notFood && images.length && !audio && left > 9000) {
+      console.error("photo came back asking:", result.question);
       try {
         const again = await analyze({
           text, images, audio: null, photos: images.length, hasAudio: false, firm: true, budgetMs: left - 3000,
