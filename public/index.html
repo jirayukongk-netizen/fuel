@@ -152,6 +152,11 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .warn .tri{flex:none;font-size:18px;line-height:1.2}
 .warn b{display:block;color:#fcd34d;font-size:13.5px}
 .li .nm .wl{display:block;font-size:12px;line-height:1.5;color:#fcd34d}
+.dish{border:1.5px solid rgba(167,139,250,.5);border-radius:18px;padding:2px 10px 4px;margin:10px -8px;background:rgba(139,92,246,.09)}
+.dish .dh{display:flex;align-items:center;gap:10px;padding:9px 0 8px;border-bottom:1px solid rgba(167,139,250,.3)}
+.dish .dh .dn{flex:1;min-width:0;font-weight:700;font-size:14.5px}
+.dish .dh small{display:block;font-weight:500;font-size:12px;color:#c4b5fd}
+.dish .dh .kc{font-size:13px;text-align:right;color:var(--muted);white-space:nowrap}.dish .dh .kc b{color:var(--text);font-size:14px}
 .fl.t-good{color:#6ee7b7}.fl.t-mixed{color:#fcd34d}.fl.t-bad{color:#fca5a5}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .v-good{background:var(--green)} .v-okay{background:var(--amber)} .v-poor{background:var(--red)}
@@ -330,7 +335,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>FUEL</h1><small><span id="today-label">Today</span> · v4</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>FUEL</h1><small><span id="today-label">Today</span> · v4.1</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -412,7 +417,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 4; // same as VERSION in lib/common.mjs
+  var APP_V = 4.1; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1064,6 +1069,22 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if (!rows.length) el.appendChild(h("div", { class: "empty", text: empty }));
     rows.forEach(function (r, i) { el.appendChild(make(r, i)); });
   }
+  // Food rows that are parts of one plate sit together in a box, with the plate's name and total on top.
+  function foodRows(rows, make) {
+    var out = [];
+    for (var i = 0; i < rows.length; i++) {
+      var a = rows[i], j = i + 1;
+      while (a.dish && j < rows.length && rows[j].dish === a.dish && rows[j].time === a.time) j++;
+      if (j - i < 2) { out.push(make(a, i)); continue; }
+      var part = rows.slice(i, j), add = function (k) { return part.reduce(function (s, x) { return s + (x[k] || 0); }, 0); };
+      var box = h("div", { class: "dish", role: "group", "aria-label": a.dish }, [h("div", { class: "dh" }, [
+        h("div", { class: "dn" }, [a.dish, h("small", { text: "One dish, " + part.length + " parts" })]),
+        h("div", { class: "kc" }, [h("b", { text: fmt(add("kcal")) }), " kcal", h("br"), fmt(add("protein")) + " g protein"])])]);
+      part.forEach(function (r, k) { box.appendChild(make(r, i + k)); });
+      out.push(box); i = j - 1;
+    }
+    return out;
+  }
   // Press and hold a row in today's lists to delete it.
   function holdToDelete(el, list, i, label, rowId) {
     var tm = 0, sx = 0, sy = 0;
@@ -1109,11 +1130,13 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     $("m-food").appendChild(monthCard(t, { kind: "kcal" }));
     $("m-water").appendChild(monthCard(t, { kind: "water" }));
     $("m-money").appendChild(monthCard(t, { kind: "money" }));
-    listOrEmpty($("food-list"), t.food || [], "Nothing logged yet today.", function (r, i) {
+    listOrEmpty($("food-list"), [], (t.food || []).length ? "" : "Nothing logged yet today.");
+    if ((t.food || []).length) $("food-list").textContent = "";
+    foodRows(t.food || [], function (r, i) {
       return holdToDelete(h("div", { class: "li" }, [rateIcon(r), h("div", { class: "em", text: foodEmoji(r) }),
         h("div", { class: "nm" }, [r.name || "Food", h("small", { text: r.time || "" })]),
         h("div", { class: "kc" }, [h("b", { text: fmt(r.kcal) }), " kcal", h("br"), fmt(r.protein) + " g protein"].concat(fatLines(r)))]), "food", i, (r.name || "Food") + ", " + fmt(r.kcal) + " kcal", r.id);
-    });
+    }).forEach(function (x) { $("food-list").appendChild(x); });
     listOrEmpty($("drink-list"), t.drinks || [], "No drinks logged yet today.", function (r, i) {
       return holdToDelete(h("div", { class: "li" }, [h("div", { class: "em", text: DRINK_EMOJI[drinkOf(r)] }),
         h("div", { class: "nm" }, [r.name || "Drink", h("small", { text: r.time || "" })].concat(drinkWarns(r, r.time).map(function (k) { return h("span", { class: "wl", text: "⚠️ " + WARN[k].tag }); }))),
@@ -1448,7 +1471,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       monthCard(today, { tabs: true, kind: hasFood ? "kcal" : "money" })]));
     if ((r.items || []).length > 1 || drink) {
       body.appendChild(h("div", { class: "card reveal", style: delay(6) }, [h("h2", { text: "What I counted" }),
-        h("div", { class: "list" }, r.items.map(function (it) {
+        h("div", { class: "list" }, foodRows(r.items, function (it) {
           return h("div", { class: "li" }, [rateIcon(it), h("div", { class: "em", text: foodEmoji(it) }),
             h("div", { class: "nm" }, [it.name, it.waterMl ? h("small", { text: DRINK_EMOJI[drinkOf(it)] + " " + fmt(it.waterMl) + " ml counted as water" }) : null]),
             h("div", { class: "kc" }, [h("b", { text: fmt(it.kcal) }), " kcal", h("br"), fmt(it.protein) + " g protein"].concat(fatLines(it)))]);
