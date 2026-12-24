@@ -1,5 +1,5 @@
 // GET /api/today -> today's totals, meals and drinks, and this month's days. Header x-sync-key.
-import { syncKeyOk, dayOf, json } from "../lib/common.mjs";
+import { syncKeyOk, dayOf, json, VERSION } from "../lib/common.mjs";
 import { buildToday } from "../lib/today.mjs";
 
 export default async (req) => {
@@ -7,7 +7,7 @@ export default async (req) => {
   if (!syncKeyOk(req)) return json(401, { error: "unauthorized" });
   if (req.method !== "GET") return json(405, { error: "method not allowed" }, { allow: "GET" });
   try {
-    return json(200, { ...(await buildToday(dayOf())), gemini: !!process.env.GEMINI_API_KEY });
+    return json(200, { ...(await buildToday(dayOf())), gemini: !!process.env.GEMINI_API_KEY, version: VERSION });
   } catch (e) {
     console.error("today error", e);
     return json(500, { error: "server error" });

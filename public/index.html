@@ -330,7 +330,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>FUEL</h1><small id="today-label">Today</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>FUEL</h1><small><span id="today-label">Today</span> · v3</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -412,6 +412,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
+  var APP_V = 3; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1163,8 +1164,17 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     try { var c = JSON.parse(localStorage.getItem(CACHE) || "null"); if (c && c.day) renderHome(c); else renderHome(null); } catch (e) { renderHome(null); }
     api("GET", "/api/today").then(function (j) {
       if (j._status !== 200) { toast(errText(j)); return; }
+      if (newer(j.version)) return;
       setToday(j);
     }, function () { toast("You're offline. Showing the last saved numbers."); });
+  }
+  // A phone can keep an old copy of the app open. When the server is newer, load the new one (one try per version),
+  // unless something is typed, picked or open that a reload would lose.
+  function newer(v) {
+    if (!(v > APP_V) || state.busy || $("text").value || state.photos.length || document.querySelector(".modal,#recbar:not(.hidden)") || document.documentElement.classList.contains("sheet-open")) return false;
+    try { if (sessionStorage.getItem("fuel-reload") === String(v)) return false; sessionStorage.setItem("fuel-reload", String(v)); } catch (e) { return false; }
+    location.replace("/?v=" + v);
+    return true;
   }
   function setToday(t) {
     state.today = t;
