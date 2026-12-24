@@ -147,6 +147,11 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .li .kc b{color:var(--text);font-size:14px}
 .li .rv{flex:none;width:22px;font-size:18px;text-align:center;margin-right:-6px}
 .li .kc .fl{display:block;font-size:12px;line-height:1.45}
+.warns{display:grid;gap:8px;margin-top:10px}
+.warn{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:10px 12px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);font-size:13px;line-height:1.45;color:var(--text)}
+.warn .tri{flex:none;font-size:18px;line-height:1.2}
+.warn b{display:block;color:#fcd34d;font-size:13.5px}
+.li .nm .wl{display:block;font-size:12px;line-height:1.5;color:#fcd34d}
 .fl.t-good{color:#6ee7b7}.fl.t-mixed{color:#fcd34d}.fl.t-bad{color:#fca5a5}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .v-good{background:var(--green)} .v-okay{background:var(--amber)} .v-poor{background:var(--red)}
@@ -349,7 +354,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     <div class="card"><h2>Water today</h2><div id="g-water"></div></div>
     <div class="card"><h2 class="mtitle">This month</h2><div id="m-water"></div></div>
     </div><div class="pane">
-    <div class="card"><h2>What you drank today</h2><div class="list" id="drink-list"></div></div>
+    <div class="card"><h2>What you drank today</h2><div class="list" id="drink-list"></div><div class="warns" id="drink-warns"></div></div>
     <div class="card"><h2>Last 7 days</h2><div class="histbox" id="history-water"><div class="empty">No days yet.</div></div></div>
     </div>
   </section>
@@ -582,6 +587,41 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if (/juice|smoothie/.test(n)) return "juice";
     if (/water|gulp|sip|bottle|tumbler/.test(n)) return "water";
     return "other";
+  }
+
+  // ---------- drink warnings ----------
+  var WARN = {
+    sugary: { tag: "Sugary drink", title: "Beware of sugary drinks",
+      text: "One from time to time is fine, but often isn't so good: the sugar and calories add up fast without filling you up, and it's hard on your teeth." },
+    soda: { tag: "Fizzy soft drink", title: "Go easy on fizzy drinks, even zero sugar",
+      text: "Zero sugar still isn't water. The acid can wear down tooth enamel, the bubbles can leave you bloated, and the sweet taste may keep you craving sweet things." },
+    caffeine: { tag: "Caffeine late in the day", title: "Caffeine this late can disrupt your sleep",
+      text: "It can still affect you 6 hours later, even if you don't notice. After 5 PM, water or a caffeine-free drink is the safer pick." }
+  };
+  // 5 PM to 4 AM counts as late for caffeine.
+  function isLate(time) {
+    var m = /^\s*(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(time || "");
+    if (!m) return /evening|night/i.test(time || "");
+    var hr = (+m[1] % 12) + (/pm/i.test(m[3]) ? 12 : 0);
+    return hr >= 17 || hr < 4;
+  }
+  function drinkWarns(d, time) {
+    var out = [];
+    if (d.sugary) out.push("sugary");
+    if (d.soda) out.push("soda");
+    if (d.caffeine && isLate(time)) out.push("caffeine");
+    return out;
+  }
+  // One card per kind of warning, however many drinks set it off.
+  function showWarns(el, drinks, time) {
+    el.textContent = "";
+    ["sugary", "soda", "caffeine"].forEach(function (k) {
+      var n = drinks.filter(function (d) { return drinkWarns(d, time || d.time).indexOf(k) >= 0; }).length;
+      if (!n) return;
+      el.appendChild(h("div", { class: "warn" }, [h("span", { class: "tri", "aria-hidden": "true", text: "⚠️" }),
+        h("div", {}, [h("b", { text: WARN[k].title + (n > 1 && !time ? " (" + n + " today)" : "") }), WARN[k].text])]));
+    });
+    return el;
   }
 
   // ---------- gauges ----------
@@ -1075,9 +1115,10 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     });
     listOrEmpty($("drink-list"), t.drinks || [], "No drinks logged yet today.", function (r, i) {
       return holdToDelete(h("div", { class: "li" }, [h("div", { class: "em", text: DRINK_EMOJI[drinkOf(r)] }),
-        h("div", { class: "nm" }, [r.name || "Drink", h("small", { text: r.time || "" })]),
+        h("div", { class: "nm" }, [r.name || "Drink", h("small", { text: r.time || "" })].concat(drinkWarns(r, r.time).map(function (k) { return h("span", { class: "wl", text: "⚠️ " + WARN[k].tag }); }))),
         h("div", { class: "kc" }, [h("b", { text: fmt(r.ml) }), " ml"])]), "drinks", i, (r.name || "Drink") + ", " + fmt(r.ml) + " ml", r.id);
     });
+    showWarns($("drink-warns"), t.drinks || []);
     var runB = 0, budB = t.goals.budget || 240;
     listOrEmpty($("spend-list"), t.spends || [], "Nothing spent yet today.", function (r, i) {
       runB += r.baht || 0;
@@ -1371,6 +1412,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
         h("div", { class: "spendrow" }, [h("span", { text: leftB >= 0 ? "Left today" : "Over today" }), h("b", { style: leftB >= 0 ? "" : "color:var(--red)", text: baht(Math.abs(leftB)) + " baht" })])
       ]));
     }
+    var warns = showWarns(h("div", { class: "warns reveal", style: delay(1) + ";margin-bottom:14px" }), r.items || [], entry.time);
+    if (warns.firstChild) body.appendChild(warns);
     if (hasFood) body.appendChild(h("div", { class: "card fat reveal", style: delay(1) }, [
       h("div", { class: "badge " + fat[0] }, [fat[1], h("div", { class: "meter", "aria-label": "Amount: " + r.fat.amount },
         [1, 2, 3].map(function (k) { return h("i", { class: k <= amountN ? "on" : "" }); })),
