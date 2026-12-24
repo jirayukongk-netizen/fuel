@@ -14,3 +14,9 @@ Food, water and money logger. Built from the Netlify version (`fuel-netlify`) wi
 
 `/api/wrapped?period=2026-12` (or `2026`) reads the whole food and water log from Notion and works out the highlights (`lib/wrapped.mjs`).
 `public/wrapped.js` shows them as full-screen stories. Days already read are kept in Redis under `fuel:wrap:<day>` and read again when that day's totals change.
+
+## How a log is saved (from 5.0)
+
+1. The app sends the words, photo or voice note with `hold: true`. Gemini's answer streams back piece by piece while the first box asks "Is this what you want to log?". Nothing is saved yet. Plain water, zero sodas and words logged before skip Gemini.
+2. After "Correct", the app shows the result and sends it back to be saved in Redis with `pending: true`. Until the server has it, it waits in the phone's outbox (`fuel-outbox`).
+3. `lib/sync.mjs` then writes it to Notion. If that fails, the next visit finishes it.

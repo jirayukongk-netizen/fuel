@@ -206,22 +206,29 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .bars{display:flex;gap:3px;align-items:center;height:22px}
 .bars i{width:3px;border-radius:2px;background:#fb7185;height:6px;transition:height .08s}
 
-/* ---------- thinking ---------- */
-.overlay{position:fixed;inset:0;z-index:50;background:rgba(6,6,16,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;opacity:0;pointer-events:none;transition:opacity .35s}
-.overlay.show{opacity:1;pointer-events:auto}
-.orb{position:relative;width:210px;height:210px}
-.orb .halo{position:absolute;inset:-30px;border-radius:50%;background:conic-gradient(from 0deg,var(--violet),var(--pink),var(--amber),var(--teal),var(--violet));filter:blur(38px);opacity:.75;animation:spin 4s linear infinite,breathe 2.4s ease-in-out infinite}
-.orb .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 90deg,transparent,rgba(255,255,255,.9),transparent 35%,rgba(167,139,250,.9),transparent 70%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%,#000 66%,transparent 67%);mask:radial-gradient(circle,transparent 62%,#000 63%,#000 66%,transparent 67%);animation:spin 1.8s linear infinite}
-.orb .core{position:absolute;inset:26px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#2a2550,#0e0c22);display:grid;place-items:center;font-size:64px;box-shadow:inset 0 0 40px rgba(139,92,246,.5),0 0 50px rgba(236,72,153,.35)}
-.orb .core img{width:100%;height:100%;object-fit:cover;filter:saturate(1.15)}
-.orb .core::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);animation:sheen 2.2s ease-in-out infinite}
-.sparks i{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff,0 0 22px var(--pink);animation:orbit 3s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes breathe{50%{opacity:1;transform:scale(1.08) rotate(180deg)}}
-@keyframes sheen{0%{transform:translateX(-120%)}60%,100%{transform:translateX(120%)}}
-@keyframes orbit{from{transform:rotate(var(--a)) translateX(122px) scale(.6)}50%{transform:rotate(calc(var(--a) + 180deg)) translateX(122px) scale(1.1)}to{transform:rotate(calc(var(--a) + 360deg)) translateX(122px) scale(.6)}}
-.think-text{font-size:18px;font-weight:600;background:linear-gradient(90deg,#c4b5fd,#f9a8d4,#fde68a,#a5f3fc,#c4b5fd);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 3s linear infinite;min-height:26px;text-align:center;padding:0 30px;transition:opacity .3s}
-@keyframes flow{to{background-position:300% 0}}
+/* ---------- the box that asks, then the box that counts ---------- */
+.flow{max-width:560px;margin:0 auto}
+.flowtop{display:flex;justify-content:flex-end;height:44px}
+.ask{position:relative;z-index:2;border-radius:28px;padding:22px 20px;text-align:center;background:linear-gradient(160deg,#2c2456,#1a1836 70%);border:1px solid rgba(167,139,250,.45);box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 40px rgba(139,92,246,.25);transition:transform .6s cubic-bezier(.3,1.25,.4,1);animation:askin .45s cubic-bezier(.2,1.4,.4,1)}
+.mid .ask{transform:translateY(calc(36vh - 50%))}
+@keyframes askin{from{opacity:0;scale:.8}}
+.ask .em{font-size:68px;line-height:1.1;display:block;transition:font-size .4s}
+.ask .ph{display:block;width:100%;max-height:210px;object-fit:cover;border-radius:18px;margin-bottom:12px;transition:max-height .5s}
+.ask h2{font-size:25px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 4px;text-wrap:balance}
+.ask p{margin:0;color:var(--muted);font-size:15px}.ask .q{color:var(--text);font-size:17px;margin-top:14px}
+.ask .actions{margin-top:16px}.ask textarea{width:100%;min-height:84px;margin-top:12px;resize:vertical;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:14px;color:var(--text);font:inherit;font-size:16px;padding:12px}
+.flow:not(.mid) .ask{padding:16px 18px}.flow:not(.mid) .ask .em{font-size:46px}.flow:not(.mid) .ask .ph{max-height:130px}
+.ask .linkbtn{margin-top:10px}
+.ears{display:flex;gap:5px;justify-content:center;height:44px;align-items:center}.ears i{width:6px;height:12px;border-radius:4px;background:linear-gradient(var(--pink),var(--violet));animation:ears .7s ease-in-out infinite alternate;animation-delay:calc(var(--k)*-.17s)}@keyframes ears{to{height:40px}}
+#after{margin-top:16px}
+.count{position:relative;overflow:hidden;border-radius:28px;padding:26px 20px 22px;text-align:center;background:var(--bg2);border:1px solid var(--line);animation:countin .55s cubic-bezier(.2,.9,.2,1) .18s both}
+@keyframes countin{from{opacity:0;transform:translateY(70px) scale(.94)}}
+.count.out{animation:countout .28s ease-in forwards}@keyframes countout{to{opacity:0;transform:scale(1.04)}}
+.count::before{content:"";position:absolute;left:0;top:0;height:4px;width:40%;border-radius:4px;background:linear-gradient(90deg,var(--violet),var(--pink),var(--amber));animation:runbar 1.3s ease-in-out infinite alternate}@keyframes runbar{to{transform:translateX(150%)}}
+.pot{position:relative;width:120px;height:96px;margin:0 auto 10px}.pot b{position:absolute;left:0;right:0;bottom:0;font-size:62px;line-height:1;font-weight:400;animation:potwig .5s ease-in-out infinite alternate}@keyframes potwig{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.pot i{position:absolute;left:46px;bottom:40px;font-style:normal;font-size:24px;animation:toss2 1.5s cubic-bezier(.3,0,.6,1) infinite;animation-delay:calc(var(--k)*-.5s)}@keyframes toss2{0%{transform:translate(0,14px) scale(.3);opacity:0}20%{opacity:1}50%{transform:translate(calc((var(--k) - 1)*34px),-46px) rotate(140deg) scale(1)}85%{opacity:1}100%{transform:translate(calc((var(--k) - 1)*12px),14px) rotate(320deg) scale(.4);opacity:0}}
+.count .say{min-height:52px;display:grid;place-items:center;font-size:18px;font-weight:650;line-height:1.35;text-wrap:balance;transition:opacity .25s,transform .25s}.count .say.sw{opacity:0;transform:translateY(-8px)}.count .say.quote{font-weight:500;font-style:italic;color:#ddd6fe}
+.count .li{text-align:left;animation:rise .45s cubic-bezier(.2,1.3,.4,1) both}.count .list:not(:empty){margin-top:12px;border-top:1px solid var(--line)}
 
 /* ---------- result ---------- */
 .sheet{position:fixed;inset:0;z-index:40;overflow-y:auto;background:var(--bg);opacity:0;pointer-events:none;transform:translateY(24px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
@@ -290,10 +297,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 
 
 /* ---------- "Not correct" ---------- */
-.heardbox{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 10px 0}
 .linkbtn{font-size:13.5px;font-weight:600;color:#fcd34d;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);border-radius:20px;padding:6px 12px}
-.fixcard textarea{width:100%;min-height:84px;resize:vertical;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;color:var(--text);font:inherit;font-size:16px;padding:12px;outline:0;margin:8px 0 10px}
-.fixcard p{margin:0;color:var(--muted);font-size:14px}
 
 /* ---------- tabs at the bottom ---------- */
 .tabbar{display:flex;gap:6px;margin-top:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:4px}
@@ -339,7 +343,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v4.5</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.0</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -403,17 +407,6 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   <input type="file" id="gallery-input" accept="image/*" multiple hidden>
 </div>
 
-<!-- thinking -->
-<div class="overlay" id="thinking" aria-live="polite">
-  <div class="orb">
-    <div class="halo"></div>
-    <div class="ring"></div>
-    <div class="core" id="orb-core">🍽️</div>
-    <div class="sparks"><i style="--a:0deg"></i><i style="--a:120deg;animation-delay:-1s"></i><i style="--a:240deg;animation-delay:-2s"></i></div>
-  </div>
-  <div class="think-text" id="think-text">Looking at your food…</div>
-</div>
-
 <!-- result -->
 <div class="sheet" id="result"><div class="wrap" id="result-body"></div></div>
 
@@ -422,7 +415,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 4.5; // same as VERSION in lib/common.mjs
+  var APP_V = 5.0; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -442,7 +435,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       box.appendChild(el);
     });
   })();
-  var state = { photos: [], today: null, busy: false, rec: null };
+  var state = { photos: [], today: null, job: null, saving: 0, undone: [], rec: null };
 
   // ---------- small DOM helper (text is always set as text, never as HTML) ----------
   function h(tag, attrs, kids) {
@@ -1113,7 +1106,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
         h("button", { class: "btn", text: "Cancel", onclick: function () { box.remove(); } }),
         h("button", { class: "btn", style: "background:rgba(248,113,113,.18);border-color:rgba(248,113,113,.45);color:#fca5a5", text: "🗑️ Delete", onclick: function () {
           box.remove();
-          api("DELETE", "/api/item?list=" + list + "&i=" + i + (rowId ? "&id=" + encodeURIComponent(rowId) : "")).then(function (j) {
+          api("DELETE", "/api/item?list=" + list + "&i=" + i + (rowId ? "&id=" + encodeURIComponent(rowId) : "&name=" + encodeURIComponent(label || ""))).then(function (j) {
             if (j._status === 409) { if (j.today) setToday(j.today); toast("That list just changed, so nothing was deleted. Try again."); return; }
             if (j._status !== 200) { toast(errText(j)); return; }
             setToday(j.today); toast("Deleted from today");
@@ -1193,18 +1186,24 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     api("GET", "/api/today").then(function (j) {
       if (j._status !== 200) { toast(errText(j)); return; }
       if (newer(j.version)) return;
-      setToday(j);
+      setToday(j); flush();
+      // Something is still waiting to go to Notion (the app was closed too soon): finish it now.
+      if (j.pending && !state.saving) api("POST", "/api/log", { sync: true }).then(function (x) { if (x._status === 200 && x.today) setToday(x.today); }, function () {});
     }, function () { toast("You're offline. Showing the last saved numbers."); });
   }
   // A phone can keep an old copy of the app open. When the server is newer, load the new one (one try per version),
   // unless something is typed, picked or open that a reload would lose.
   function newer(v) {
-    if (!(v > APP_V) || state.busy || $("text").value || state.photos.length || document.querySelector(".modal,#recbar:not(.hidden)") || document.documentElement.classList.contains("sheet-open")) return false;
+    if (!(v > APP_V) || state.job || state.away || state.saving || Object.keys(store(BOX) || {}).length || $("text").value || state.photos.length || document.querySelector(".modal,#recbar:not(.hidden)") || document.documentElement.classList.contains("sheet-open")) return false;
     try { if (sessionStorage.getItem("fuel-reload") === String(v)) return false; sessionStorage.setItem("fuel-reload", String(v)); } catch (e) { return false; }
     location.replace("/?v=" + v);
     return true;
   }
   function setToday(t) {
+    var have = {}; (t.meals || []).forEach(function (m) { have[m.id] = 1; });
+    mine = mine.filter(function (e) { return !have[e.id] && Date.now() - e.at < 36 * 3600000 && dayKey() === t.day; });
+    mine.forEach(function (e) { if (e.replaces) t = without(t, e.replaces); t = withLog(t, e); });
+    (state.undone || []).forEach(function (id) { t = without(t, id); });
     state.today = t;
     try { localStorage.setItem(CACHE, JSON.stringify(t)); } catch (e) {}
     renderHome(t);
@@ -1276,10 +1275,10 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
         if (ctx) ctx.close().catch(function () {});
         var blob = new Blob(chunks, { type: mr.mimeType || "audio/mp4" });
         if (Date.now() - started < 700 || !blob.size) { toast("That was too short. Hold on a little longer."); return; }
-        toWav(blob).then(function (audio) { submit(audio); }, function () {
-          // Couldn't convert in the browser: send what the phone recorded.
-          blobToB64(blob).then(function (b64) { submit({ mime: (blob.type || "audio/mp4").split(";")[0], data: b64 }); });
-        });
+        // The box opens right away; the recording is prepared behind it.
+        submit(toWav(blob).catch(function () {
+          return blobToB64(blob).then(function (b64) { return { mime: (blob.type || "audio/mp4").split(";")[0], data: b64 }; }); // couldn't convert: send what the phone recorded
+        }));
       };
       mr.start(250);
       state.rec = mr;
@@ -1293,7 +1292,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     $("recbar").classList.add("hidden");
     if (mr && mr.state !== "inactive") mr.stop();
   }
-  $("mic-btn").addEventListener("click", function () { if (state.busy) return; state.rec ? stopRec() : startRec(); });
+  $("mic-btn").addEventListener("click", function () { state.rec ? stopRec() : startRec(); });
   function blobToB64(blob) {
     return new Promise(function (ok, bad) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(",")[1]); }; r.onerror = bad; r.readAsDataURL(blob); });
   }
@@ -1319,53 +1318,259 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     });
   }
 
-  // ---------- thinking animation ----------
-  var LINES_PHOTO = ["Looking at your food…", "Spotting what's on the plate…", "Guessing the portion…", "Counting calories…", "Weighing up the protein…", "Checking the fats…", "Comparing with today…"];
-  var LINES_VOICE = ["Listening to you…", "Working out what you ate…", "Counting calories…", "Weighing up the protein…", "Checking the fats…", "Comparing with today…"];
-  var thinkTimer = null;
-  function showThinking(kind, photoUrl) {
-    var core = $("orb-core"); core.textContent = "";
-    if (photoUrl) core.appendChild(h("img", { src: photoUrl, alt: "" }));
-    else core.textContent = kind === "voice" ? "🎙️" : "🍽️";
-    var lines = kind === "photo" ? LINES_PHOTO : kind === "voice" ? LINES_VOICE : LINES_VOICE.slice(1);
-    var i = 0, tt = $("think-text"); tt.textContent = lines[0]; tt.style.opacity = 1;
-    clearInterval(thinkTimer);
-    thinkTimer = setInterval(function () {
-      tt.style.opacity = 0;
-      setTimeout(function () { i = Math.min(i + 1, lines.length - 1); tt.textContent = lines[i]; tt.style.opacity = 1; }, 300);
-    }, 1700);
-    $("thinking").classList.add("show");
+  // ---------- things the app knows without asking Gemini ----------
+  var NUMS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, half: .5, "half a": .5 };
+  var UNIT = "(glass(?:es)?|cups?|bottles?|cans?|gulps?|sips?|ml|milliliters?|millilitres?|l|liters?|litres?)", NUM = "(\\d+(?:\\.\\d+)?|half an?|half|an?|one|two|three|four|five|six|seven|eight|nine|ten)";
+  var DRINK = "((?:cold |plain |still |hot |warm |iced |drinking )?water|coke(?: zero)?|coca[- ]cola(?: zero)?|pepsi(?: zero)?|sprite(?: zero)?)";
+  var RE_A = new RegExp("^(?:" + NUM + "\\s*)?(?:(big|large|small|little)\\s+)?(?:" + UNIT + "\\s+(?:of\\s+)?)?" + DRINK + "$"), RE_B = new RegExp("^" + DRINK + ",?\\s+" + NUM + "\\s*(?:(big|large|small|little)\\s+)?" + UNIT + "$");
+  function normal(t) {
+    return String(t || "").toLowerCase().replace(/[.!]+$/, "").replace(/\s+/g, " ").trim()
+      .replace(/^(?:(?:i|i've|just|had|drank|have|got|log|and|okay|ok|please|so|now)\s+)+/, "").replace(/\s+(?:please|just now|now)$/, "").trim();
   }
-  function hideThinking() { clearInterval(thinkTimer); $("thinking").classList.remove("show"); }
+  function knownDrink(text) {
+    var t = normal(text), th = /^น้ำ(?:เปล่า)?\s*(\d+)?\s*(แก้ว|ขวด|มล)?\.?$/.exec(t), m, n, size, unit, what;
+    if (th) { n = th[1]; unit = { "แก้ว": "glass", "ขวด": "bottle", "มล": "ml" }[th[2]] || ""; what = "water"; }
+    else if ((m = RE_A.exec(t))) { n = m[1]; size = m[2]; unit = m[3] || ""; what = m[4]; }
+    else if ((m = RE_B.exec(t))) { what = m[1]; n = m[2]; size = m[3]; unit = m[4]; }
+    else return null;
+    if (!unit && n && !NUMS[n]) return null; // "2 water" could mean anything
+    n = n ? NUMS[n.replace(/ an?$/, "")] || parseFloat(n) || 1 : 1;
+    var water = /water/.test(what), big = /big|large/.test(size || "");
+    unit = unit.replace(/^(glass|bottle|can|cup|gulp|sip).*/, "$1").replace(/^(ml|mil).*/, "ml").replace(/^l.*/, "l") || (water ? "glass" : "can");
+    var each = { glass: water ? 250 : 350, cup: 250, bottle: water ? (big ? 1500 : 600) : 510, can: 325, gulp: 30, sip: water ? 25 : 15, ml: 1, l: 1000 }[unit], ml = Math.round(n * each);
+    if (!(ml > 0 && ml <= 4000)) return null;
+    var brand = water ? "Water" : /pepsi/.test(what) ? "Pepsi Zero" : /sprite/.test(what) ? "Sprite No Sugar" : "Coke Zero", cola = !water && brand !== "Sprite No Sugar";
+    var name = brand + ", " + (unit === "ml" || unit === "l" ? fmt(ml) + " ml" : (n === .5 ? "half a " : n + " ") + (big && unit === "bottle" ? "big " : "") + unit + (n > 1 ? (unit === "glass" ? "es" : "s") : ""));
+    return { title: name, emoji: water ? "💧" : "🥤", items: [{ name: name, dish: "", emoji: water ? "💧" : "🥤", kcal: 0, protein: 0, waterMl: ml, drink: water ? "water" : "soda", fatAmount: "almost none", fat: "hardly any", verdict: water ? "good" : "okay", sugary: false, soda: !water, caffeine: cola }],
+      kcal: 0, protein: 0, waterMl: ml, spend: [], baht: 0, fat: { kind: "hardly any", amount: "a little", note: water ? "There's no fat in water." : "There's no fat in this." },
+      meal: water ? { verdict: "good", headline: "Water is always a good call", why: "No calories, and it brings you closer to your water goal." } : { verdict: "okay", headline: "Zero sugar, but still soda", why: "It counts toward your fluids. Plain water is the better pick for the next one." }, confidence: "high" };
+  }
+  // Words logged before get the same answer again, right away.
+  var SEEN = "fuel-seen";
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+  function known(text) {
+    var d = knownDrink(text); if (d) return d;
+    var x = (store(SEEN) || {})[normal(text)]; return x ? JSON.parse(JSON.stringify(x.r)) : null;
+  }
+  function remember(text, r) {
+    var k = normal(text); if (!k || k.length > 90 || r.confidence === "low" || (r.spend || []).length || knownDrink(text) || /\b(it|that|this|same|again|half|rest|another|more|yesterday|earlier)\b/.test(k)) return;
+    var all = store(SEEN) || {}, c = JSON.parse(JSON.stringify(r)); delete c.day; delete c.heard; all[k] = { r: c, at: Date.now() };
+    var ks = Object.keys(all).sort(function (a, b) { return all[b].at - all[a].at; }); ks.slice(80).forEach(function (x) { delete all[x]; }); store(SEEN, all);
+  }
+  function forget(text) { var all = store(SEEN) || {}; delete all[normal(text)]; store(SEEN, all); }
 
-  // ---------- submit ----------
-  // fix: { text, photos, replaces } when "Not correct" sends corrected words for an earlier log.
+  // ---------- today's numbers, before the server has them ----------
+  var logs = {}; // every log made since the app opened
+  var mine = []; // logs the server's copy of today may not have yet
+  function withLog(t, e) {
+    t = JSON.parse(JSON.stringify(t)); var r = e.result, f = [], d = [], m = [];
+    (r.items || []).forEach(function (it, ix) {
+      f.push(Object.assign({}, it, { time: e.time, entry: e.id, ix: ix }));
+      if (it.waterMl > 0) d.push(Object.assign({}, it, { time: e.time, ml: it.waterMl, entry: e.id, ix: ix }));
+    });
+    (r.spend || []).forEach(function (x, ix) { m.push(Object.assign({}, x, { entry: e.id, ix: ix })); });
+    t.food = f.concat(t.food || []); t.drinks = d.concat(t.drinks || []); t.spends = (t.spends || []).concat(m);
+    return total(t);
+  }
+  function without(t, id) {
+    t = JSON.parse(JSON.stringify(t)); ["food", "drinks", "spends"].forEach(function (k) { t[k] = (t[k] || []).filter(function (x) { return x.entry !== id; }); });
+    return total(t);
+  }
+  function total(t) {
+    var add = function (a, k) { return (a || []).reduce(function (n, x) { return n + (x[k] || 0); }, 0); };
+    t.kcal = add(t.food, "kcal"); t.protein = add(t.food, "protein"); t.water = add(t.drinks, "ml"); t.spent = Math.round(add(t.spends, "baht") * 100) / 100;
+    t.history = t.history || []; var row = t.history.filter(function (x) { return x.day === t.day; })[0]; if (!row) t.history.unshift(row = { day: t.day });
+    row.kcal = t.kcal; row.protein = t.protein; row.water = t.water; if (t.spends.length) row.spent = t.spent;
+    return t;
+  }
+  function dayNote(r, t) {
+    if (!r.kcal) { var w = t.goals.water - t.water; return { verdict: "good", summary: "You've had " + fmt(t.water) + " ml today. " + (w > 0 ? fmt(w) + " ml to go." : "That's your goal reached!") }; }
+    var k = t.goals.kcal - t.kcal, p = t.goals.protein - t.protein;
+    return { verdict: k >= 0 ? "good" : "okay", summary: (k >= 0 ? "You have " + fmt(k) + " kcal left today" : "You're " + fmt(-k) + " kcal over today") + (p > 0 ? ", and " + fmt(p) + " g of protein to go." : ", and your protein goal is done.") };
+  }
+
+  // ---------- talking to the server ----------
+  // The answer comes as one small piece per line; `on` gets each of them.
+  function stream(body, on, signal) {
+    return fetch("/api/log", { method: "POST", headers: { "content-type": "application/json", "x-sync-key": key() }, body: JSON.stringify(Object.assign({ stream: true }, body)), cache: "no-store", signal: signal }).then(function (res) {
+      if (!res.ok || !res.body) return res.json().catch(function () { return {}; }).then(function (j) { on(Object.assign({ t: "error", _status: res.status }, j)); });
+      var rd = res.body.getReader(), dec = new TextDecoder(), buf = "", ended = false;
+      return (function pump() {
+        return rd.read().then(function (x) {
+          buf += x.done ? "\n" : dec.decode(x.value, { stream: true });
+          var ls = buf.split("\n"); buf = ls.pop();
+          ls.forEach(function (l) { if (!l.trim()) return; var j; try { j = JSON.parse(l); } catch (e) { return; } if (j.t === "done" || j.t === "error") ended = true; on(j); });
+          if (!x.done) return pump();
+          if (!ended) throw new Error("cut off");
+        });
+      })();
+    });
+  }
+  // Confirmed logs wait here until the server has them, so closing the app or losing the signal loses nothing.
+  var BOX = "fuel-outbox", sending = {};
+  function send(id) {
+    var one = (store(BOX) || {})[id]; if (!one) return Promise.resolve();
+    if (sending[id]) return sending[id];
+    state.saving = (state.saving || 0) + 1;
+    var out = function () { var b = store(BOX) || {}; delete b[id]; store(BOX, b); };
+    // Resolves as soon as Fuel has the log; Notion goes on behind it.
+    sending[id] = new Promise(function (ok, bad) {
+      stream(one, function (j) {
+        if (j.t === "done") { out(); ok(); }
+        else if (j.t === "error") { if (j._status === 400 || j._status === 404) out(); bad(new Error(errText(j))); }
+        else if (j.t === "synced") { synced(id, j); }
+      }).catch(function () { bad(new Error("You're offline. It's kept on this phone and goes out when you're back.")); }).then(function () { state.saving--; delete sending[id]; });
+    });
+    return sending[id];
+  }
+  function flush() { Object.keys(store(BOX) || {}).forEach(function (id) { send(id).catch(function () {}); }); }
+  function synced(id, j) {
+    var e = logs[id];
+    if (e) { e.saved = j.saved || {}; e.notionError = j.notionError; e.pending = j.pending; if (e.note) e.note(); }
+    if (j.today) setToday(j.today);
+  }
+
+  // ---------- log something: ask, count, show ----------
+  var DOING = ["Counting calories…", "Weighing up the protein…", "Checking the fats…", "Guessing the portion…", "Comparing with the rest of your day…"];
+  var QUOTES = ["Small notes today, big changes later.", "You can't steer what you don't track.", "One meal never ruins a week.", "Every baht you write down is one you notice.", "Protein first, regrets later.", "Honest logs beat perfect days.", "Tomorrow is always a clean page.", "A glass of water is the easiest win there is.", "Knowing beats guessing.", "Spend it, eat it, but write it down."];
+  // audio: a recording, or a promise of one. fix: { text, photos, replaces } when corrected words replace an earlier log.
   function submit(audio, fix) {
-    if (state.busy) return;
     if (!key()) { askKey(); return; }
-    var text = fix ? fix.text : ta.value.trim();
-    var photos = fix ? fix.photos : state.photos.slice();
+    var text = fix ? fix.text : ta.value.trim(), photos = fix ? fix.photos : state.photos.slice();
     if (!text && !photos.length && !audio) { toast("Take a photo, talk, or type what you ate"); return; }
-    state.busy = true;
-    showThinking(photos.length ? "photo" : audio ? "voice" : "text", photos[0] && photos[0].url);
-    var started = Date.now();
-    api("POST", "/api/log", { text: text, images: photos.map(function (p) { return { mime: p.mime, data: p.data }; }), audio: audio || undefined, replaces: fix ? fix.replaces : undefined })
-      .then(function (j) {
-        // Let the animation play for at least a moment so it doesn't flash.
-        var wait = Math.max(0, 1400 - (Date.now() - started));
-        setTimeout(function () {
-          hideThinking(); state.busy = false;
-          if (j._status !== 200) { toast(errText(j) + (fix ? ". Your first log is still saved." : ""), 4500); return; }
-          if (!j.entry.id) { toast("🤔 " + (j.entry.result.question || "I couldn't tell what that was."), 6000); return; }
-          if (!fix) { ta.value = ""; ta.style.height = "auto"; state.photos = []; renderThumbs(); updateSend(); }
-          setToday(j.today);
-          showResult(j.entry, j.today, photos, text);
-          if (fix) toast("Fixed. The first one was replaced.");
-        }, wait);
-      }, function () {
-        hideThinking(); state.busy = false;
-        toast(fix ? "You're offline. Your first log is still saved." : "You're offline. Nothing was logged, your words and photos are still here.", 4500);
-      });
+    if (state.job) drop(state.job);
+    var job = state.job = { text: text, photos: photos, audio: audio, voice: !!audio, replaces: fix && fix.replaces, ok: !!fix, part: null, result: null };
+    if (!fix) { ta.value = ""; ta.style.height = "auto"; state.photos = []; renderThumbs(); updateSend(); }
+    $("result-body").textContent = "";
+    job.el = h("div", { class: "flow" + (fix ? "" : " mid") }); job.ask = h("div", { class: "ask", "aria-live": "polite" }); job.after = h("div", { id: "after" });
+    job.el.appendChild(h("div", { class: "flowtop" }, [h("button", { class: "icon-btn", "aria-label": "Close", text: "✕", onclick: function () { leave(job); } })]));
+    job.el.appendChild(job.ask); job.el.appendChild(job.after); $("result-body").appendChild(job.el);
+    $("result").onscroll = null; $("result").scrollTop = 0; $("result").classList.add("show"); document.documentElement.classList.add("sheet-open"); $("dock").classList.add("hidden");
+    drawAsk(job); if (job.ok) counting(job);
+    work(job);
+  }
+  function drop(job) { job.gone = true; clearInterval(job.timer); if (job.abort) job.abort.abort(); if (state.job === job) state.job = null; }
+  function leave(job) {
+    if (job.shown) { if (job.readAll && !job.readAll()) return; return closeResult(); }
+    if (job.ok) { job.away = true; state.job = null; state.away = (state.away || 0) + 1; closeResult(); toast("Still counting. I'll add it when it's ready."); return; }
+    drop(job); if (job.text && !ta.value) { ta.value = job.text; updateSend(); } if (job.photos.length && !state.photos.length) { state.photos = job.photos; renderThumbs(); updateSend(); }
+    closeResult(); toast("Nothing was logged");
+  }
+  function work(job) {
+    if (job.abort) job.abort.abort();
+    var ctl = job.abort = new AbortController(), t = state.today, live = function () { return !job.gone && job.abort === ctl; };
+    job.part = job.result = job.error = null;
+    var quick = !job.photos.length && !job.audio && !(job.replaces && !knownDrink(job.text)) && known(job.text);
+    if (quick) { got(job, quick, "app"); return; }
+    var keep = function (x) { return x.entry !== job.replaces; };
+    var sofar = t && t.day === dayKey() ? { food: (t.food || []).filter(keep).map(function (x) { return { time: x.time, name: x.name, kcal: x.kcal, protein: x.protein }; }), drinks: (t.drinks || []).filter(keep).map(function (x) { return { time: x.time, name: x.name, ml: x.ml }; }), spent: t.spent } : undefined;
+    Promise.resolve(job.audio).then(function (a) {
+      if (!live()) return; if (a) job.audio = a;
+      return stream({ hold: true, text: job.text, images: job.photos.map(function (p) { return { mime: p.mime, data: p.data }; }), audio: a || undefined, sofar: sofar }, function (j) {
+        if (!live()) return;
+        if (j.t === "part") {
+          job.part = j;
+          // Heard something the app knows by itself: no need to wait for the rest.
+          var q = j.heard && !job.photos.length && !job.text && known(j.heard); if (q) { q.heard = j.heard; got(job, q, "app"); ctl.abort(); return; }
+          if (!job.editing) drawAsk(job); if (job.ok) rows(job);
+        } else if (j.t === "done") got(job, j.entry.result, j.model);
+        else if (j.t === "error") fail(job, errText(j));
+      }, ctl.signal);
+    }).catch(function (e) { if (live() && !job.result) fail(job, e && e.quiet ? e.message : "The connection dropped. Nothing is lost, try again."); });
+  }
+  function dayKey() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date()); }
+  function got(job, r, model) {
+    if (r.notFood) { job.ok = false; clearInterval(job.timer); job.after.textContent = ""; job.el.classList.add("mid"); if (job.away) return fail(job, r.question); edit(job, "🤔 " + (r.question || "I couldn't tell what that was. What did you have?")); return; }
+    job.result = r; job.model = model;
+    if (!job.editing) drawAsk(job);
+    if (job.ok) reveal(job);
+  }
+  function fail(job, msg) {
+    clearInterval(job.timer); job.error = msg; job.after.textContent = "";
+    if (job.away) { toast(msg + " Your words are back in the box.", 6000); if (!ta.value) { ta.value = job.text || (job.part && job.part.heard) || ""; updateSend(); } state.away--; drop(job); return; }
+    job.editing = false; drawAsk(job);
+  }
+
+  // The first box: what I think you want to log.
+  function drawAsk(job) {
+    var a = job.ask, r = job.result || job.part || {}, said = job.text || r.heard || "", items = r.items || [], title = r.title && items.length ? r.title : (r.title && job.result ? r.title : said);
+    a.textContent = ""; var add = function (e) { if (e) a.appendChild(e); };
+    if (job.photos[0]) add(h("img", { class: "ph", src: job.photos[0].url, alt: "" }));
+    if (!title) {
+      add(h("div", { class: "ears", "aria-hidden": "true" }, [0, 1, 2, 3, 4, 5, 6].map(function (k) { return h("i", { style: "--k:" + k }); })));
+      add(h("h2", { text: job.error ? "That didn't work" : job.photos.length ? "Looking at your photo…" : "Getting your words…" }));
+    } else {
+      if (!job.photos[0] || items.length) add(h("span", { class: "em", text: foodEmoji({ emoji: r.emoji, name: title }) }));
+      add(h("h2", { text: title.charAt(0).toUpperCase() + title.slice(1) }));
+      if (said && said.toLowerCase() !== title.toLowerCase()) add(h("p", { text: (job.voice ? "I heard: “" : "You wrote: “") + said + "”" }));
+    }
+    if (job.error) {
+      add(h("p", { class: "q", text: job.error }));
+      add(h("div", { class: "actions" }, [h("button", { class: "btn", text: "Edit", onclick: function () { edit(job); } }), h("button", { class: "btn primary", text: "Try again", onclick: function () { job.error = null; drawAsk(job); if (job.ok) counting(job); work(job); } })]));
+    } else if (!job.ok) {
+      if (title) add(h("p", { class: "q", text: "Is this what you want to log?" }));
+      if (title) add(h("div", { class: "actions" }, [h("button", { class: "btn", text: "✏️ Not quite", onclick: function () { edit(job); } }), h("button", { class: "btn primary", text: "✓ Correct", onclick: function () { yes(job); } })]));
+    } else add(h("button", { class: "linkbtn", text: "✏️ Not right? Edit", onclick: function () { edit(job); } }));
+  }
+  function edit(job, why) {
+    job.editing = true; var a = job.ask, said = job.text || (job.result && job.result.heard) || (job.part && job.part.heard) || "";
+    var box = h("textarea", { "aria-label": "What you had" }); box.value = said; a.textContent = "";
+    a.appendChild(h("h2", { text: why || "What was it?" })); a.appendChild(h("p", { text: "You can type in Thai too." + (job.photos.length ? " I'll look at your photo again." : "") })); a.appendChild(box);
+    a.appendChild(h("div", { class: "actions" }, [
+      h("button", { class: "btn", text: "Cancel", onclick: function () { job.editing = false; if (!job.result && !job.part && why) return leave(job); if (why) return leave(job); drawAsk(job); } }),
+      h("button", { class: "btn primary", text: "Log this", onclick: function () {
+        var t = box.value.trim(); if (!t && !job.photos.length) { toast("Type what you had first"); return; }
+        if (said) forget(said);
+        if (job.shown) { submit(null, { text: t, photos: job.photos, replaces: job.entry.id }); return; }
+        job.editing = false; job.text = t; job.audio = null; job.voice = false; job.ok = true; job.el.classList.remove("mid"); job.part = job.result = job.error = null; drawAsk(job); counting(job); work(job);
+      } })]));
+    setTimeout(function () { box.focus(); }, 250);
+  }
+  function yes(job) {
+    job.ok = true; if (navigator.vibrate) navigator.vibrate(10);
+    job.el.classList.remove("mid"); drawAsk(job);
+    if (job.result) setTimeout(function () { if (!job.gone) reveal(job); }, 330); else counting(job);
+  }
+
+  // The second box: what's going on while Gemini counts.
+  function counting(job) {
+    var i = Math.floor(Math.random() * QUOTES.length), k = 0, say = h("div", { class: "say", text: DOING[0] }), em = ["🍚", "🥚", "🍗"];
+    job.after.textContent = "";
+    job.box = h("div", { class: "count", role: "status" }, [h("div", { class: "pot", "aria-hidden": "true" }, [h("i", { style: "--k:0", text: em[0] }), h("i", { style: "--k:1", text: em[1] }), h("i", { style: "--k:2", text: em[2] }), h("b", { text: "🍲" })]), say, job.list = h("div", { class: "list" })]);
+    job.after.appendChild(job.box); rows(job);
+    clearInterval(job.timer);
+    job.timer = setInterval(function () {
+      say.classList.add("sw");
+      setTimeout(function () { k++; var q = k % 2; say.textContent = q ? "“" + QUOTES[(i + (k >> 1)) % QUOTES.length] + "”" : DOING[(k >> 1) % DOING.length]; say.classList.toggle("quote", !!q); say.classList.remove("sw"); }, 260);
+    }, 2300);
+  }
+  // Each food drops in as soon as it's counted.
+  function rows(job) {
+    if (!job.list || !job.part) return;
+    (job.part.items || []).slice(job.list.children.length).forEach(function (it) {
+      job.list.appendChild(h("div", { class: "li" }, [h("div", { class: "em", text: foodEmoji(it) }), h("div", { class: "nm", text: it.name }), h("div", { class: "kc" }, [h("b", { text: fmt(it.kcal) }), " kcal"])]));
+    });
+  }
+
+  // It's confirmed and counted: show it, and save it behind the scenes.
+  function reveal(job) {
+    if (job.shown) return; job.shown = true; clearInterval(job.timer);
+    var r = job.result, id = newId(), now = new Date(), t = state.today && state.today.day === dayKey() ? state.today : null;
+    var e = job.entry = { id: id, time: now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Bangkok" }), result: r, pending: true, replaces: job.replaces, at: Date.now() };
+    if (t && job.replaces) { t = without(t, job.replaces); mine = mine.filter(function (x) { return x.id !== job.replaces; }); }
+    if (t) { t = withLog(t, e); if (!r.day) r.day = dayNote(r, t); } else if (!r.day) r.day = { verdict: "okay", summary: "" };
+    logs[id] = e; mine.push(e); if (!job.photos.length) remember(job.text || r.heard, r);
+    var b = store(BOX) || {}; b[id] = { id: id, at: now.toISOString(), quick: r, model: job.model, text: job.text, voice: job.voice, photos: job.photos.length, replaces: job.replaces }; store(BOX, b);
+    if (t) { state.today = t; store(CACHE, t); renderHome(t); }
+    send(id).catch(function (x) { e.trouble = x.message; if (e.note) e.note(); if (job.away || state.job !== job) toast(x.message, 5000); });
+    if (job.away) { state.away--; sound("done"); toast("✓ " + r.title + (r.kcal ? " · " + fmt(r.kcal) + " kcal" : "")); return; }
+    var show = function () { if (job.gone) return; job.after.textContent = ""; showResult(job, t || { day: dayKey(), goals: { kcal: 1900, protein: 100, water: 2400, budget: 240 }, kcal: r.kcal, protein: r.protein, water: r.waterMl, food: [], drinks: [], spends: [], spent: r.baht, history: [] }); };
+    if (job.box && job.box.parentNode) { job.box.classList.add("out"); setTimeout(show, 260); } else show();
+  }
+  function newId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+    return [].map.call(b, function (x, i) { return (i === 4 || i === 6 || i === 8 || i === 10 ? "-" : "") + ("0" + x.toString(16)).slice(-2); }).join("");
   }
 
   // ---------- result ----------
@@ -1391,49 +1596,19 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     var t0 = performance.now();
     (function step(now) { var k = Math.min(1, (now - t0) / 900); el.firstChild.nodeValue = fmt(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0);
   }
-  function showResult(entry, today, photos, sentText) {
-    var r = entry.result, body = $("result-body"); body.textContent = "";
-    var readAll = false;
-    photos = photos || [];
-    var photoUrl = photos[0] && photos[0].url;
+  function showResult(job, today) {
+    var entry = job.entry, r = entry.result, body = job.after, readAll = false;
     var fat = FAT[r.fat.kind] || FAT.mixed;
     var amountN = { "a little": 1, moderate: 2, "a lot": 3 }[r.fat.amount] || 2;
     var mv = VERDICT[r.meal.verdict] || VERDICT.okay, dv = VERDICT[r.day.verdict] || VERDICT.okay;
     var drink = (r.items || []).filter(function (x) { return x.waterMl > 0; })[0];
     var kcalV = h("div", { class: "v" }, ["0", h("small", { text: "kcal" })]);
     var protV = h("div", { class: "v" }, ["0", h("small", { text: "g" })]);
-    var delay = function (i) { return "animation-delay:" + (0.15 + i * 0.09).toFixed(2) + "s"; };
-    body.appendChild(h("header", {}, [
-      h("button", { class: "icon-btn", "aria-label": "Close", text: "✕", onclick: function () { if (readAll) closeResult(); else { var sh = $("result"); sh.scrollTo ? sh.scrollTo({ top: sh.scrollHeight, behavior: "smooth" }) : (sh.scrollTop = sh.scrollHeight); toast("Have a read through first, then tap Done at the bottom"); } } }),
-      h("div", { class: "muted", style: "font-size:14px", text: "Logged at " + entry.time }), h("div", { style: "width:40px" })
-    ]));
-    body.appendChild(h("div", { class: "hero" }, [
-      photoUrl ? h("img", { class: "photo reveal", src: photoUrl, alt: "" }) : null,
-      h("div", { class: "emo", text: foodEmoji({ emoji: r.emoji, name: r.title }) }),
-      h("h2", { text: r.title }),
-      r.heard ? h("p", { class: "heard", text: "I heard: “" + r.heard + "”" }) : null,
-      h("div", { class: "heardbox" }, [h("button", { class: "linkbtn", text: r.heard ? "✏️ Not correct" : "✏️ Not right? Edit", onclick: function () { openFix(); } })])
-    ]));
-    var fixCard = h("div", { class: "card fixcard hidden" });
-    body.appendChild(fixCard);
-    function openFix() {
-      fixCard.textContent = "";
-      var box = h("textarea", { "aria-label": "What you ate" });
-      box.value = r.heard || sentText || "";
-      fixCard.appendChild(h("p", { text: r.heard ? "Fix the words I heard, then tap Fix it. You can type in Thai." : "Tell me what it really was, then tap Fix it. You can type in Thai." + (photos.length ? " I'll look at your photo again too." : "") }));
-      fixCard.appendChild(box);
-      fixCard.appendChild(h("div", { class: "actions" }, [
-        h("button", { class: "btn", text: "Cancel", onclick: function () { fixCard.classList.add("hidden"); } }),
-        h("button", { class: "btn primary", text: "Fix it", onclick: function () {
-          var t = box.value.trim();
-          if (!t && !photos.length) { toast("Type what you ate first"); return; }
-          submit(null, { text: t, photos: photos, replaces: entry.id });
-        } })
-      ]));
-      fixCard.classList.remove("hidden");
-      if (fixCard.scrollIntoView) fixCard.scrollIntoView({ behavior: "smooth", block: "center" });
-      setTimeout(function () { box.focus(); }, 300);
-    }
+    var delay = function (i) { return "animation-delay:" + (0.05 + i * 0.09).toFixed(2) + "s"; };
+    job.readAll = function () {
+      if (!readAll) { var sh = $("result"); sh.scrollTo ? sh.scrollTo({ top: sh.scrollHeight, behavior: "smooth" }) : (sh.scrollTop = sh.scrollHeight); toast("Have a read through first, then tap Done at the bottom"); }
+      return readAll;
+    };
     var hasFood = (r.items || []).length > 0, spend = r.spend || [];
     if (hasFood) body.appendChild(h("div", { class: "stats reveal", style: delay(0) }, [
       h("div", { class: "stat" }, [h("div", { class: "k", text: "Calories" }), kcalV]),
@@ -1452,7 +1627,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     }
     var warns = showWarns(h("div", { class: "warns reveal", style: delay(1) + ";margin-bottom:14px" }), r.items || [], entry.time);
     if (warns.firstChild) body.appendChild(warns);
-    if (hasFood) body.appendChild(h("div", { class: "card fat reveal", style: delay(1) }, [
+    if (hasFood && r.kcal) body.appendChild(h("div", { class: "card fat reveal", style: delay(1) }, [
       h("div", { class: "badge " + fat[0] }, [fat[1], h("div", { class: "meter", "aria-label": "Amount: " + r.fat.amount },
         [1, 2, 3].map(function (k) { return h("i", { class: k <= amountN ? "on" : "" }); })),
         h("div", { style: "font-size:11px;font-weight:500;margin-top:6px", text: r.fat.amount })]),
@@ -1492,26 +1667,32 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     }
     sheetEl.onscroll = checkRead;
     setTimeout(checkRead, 1600);
-    var sv = entry.saved || {}, notes = [];
-    if (hasFood) notes.push(sv.food ? "Food saved to Notion ✓" : entry.notionError ? "Food saved in the app; Notion didn't take it (" + entry.notionError + ")" : "Food saved in the app");
-    if (spend.length) notes.push(sv.money ? "Spending saved to Notion ✓" : entry.spendError ? "Spending saved in the app; Notion didn't take it (" + entry.spendError + ")" : "Spending saved in the app");
-    body.appendChild(h("p", { class: "saved", text: notes.join(" · ") }));
+    var noteEl = h("p", { class: "saved" }); body.appendChild(noteEl);
+    entry.note = function () {
+      var sv = entry.saved;
+      noteEl.textContent = entry.trouble ? entry.trouble : !sv ? "Saving to Notion in the background…" : entry.notionError ? "Saved in Fuel. Notion didn't answer, so I'll try again next time you open the app." : sv.food || sv.money ? "Saved to Notion ✓" : "Saved in Fuel ✓";
+    };
+    entry.note();
     if (hasFood) body.appendChild(h("p", { class: "saved", text: (r.confidence === "low" ? "Rough guess. " : "") + "Calories and protein are estimates." }));
-    $("result").scrollTop = 0;
-    $("result").classList.add("show"); document.documentElement.classList.add("sheet-open");
-    $("dock").classList.add("hidden");
     if (hasFood) { countUp(kcalV, r.kcal); countUp(protV, r.protein); }
     sound("done");
     if (navigator.vibrate) navigator.vibrate(18);
   }
-  function closeResult() { document.documentElement.classList.remove("sheet-open"); $("result").classList.remove("show"); $("dock").classList.remove("hidden"); }
+  function closeResult() { if (state.job && state.job.shown) state.job = null; document.documentElement.classList.remove("sheet-open"); $("result").classList.remove("show"); $("dock").classList.remove("hidden"); }
   function undo(id, btn) {
-    if (!id) return;
-    btn.disabled = true; btn.textContent = "Undoing…";
-    api("DELETE", "/api/log?id=" + encodeURIComponent(id)).then(function (j) {
-      if (j._status !== 200) { btn.disabled = false; btn.textContent = "Undo"; toast(errText(j)); return; }
-      setToday(j.today); closeResult(); toast("Removed from today's log");
-    }, function () { btn.disabled = false; btn.textContent = "Undo"; toast("You're offline. Try again."); });
+    btn.disabled = true;
+    mine = mine.filter(function (x) { return x.id !== id; });
+    if (state.today) { state.today = without(state.today, id); store(CACHE, state.today); renderHome(state.today); }
+    closeResult(); toast("Removed from today's log");
+    state.undone = (state.undone || []).concat(id);
+    // Let it reach the server first if it's still on its way, then take it out there and on Notion.
+    (sending[id] || Promise.resolve()).catch(function () {}).then(function () {
+      var b = store(BOX) || {}; if (b[id]) { delete b[id]; store(BOX, b); }
+      return api("DELETE", "/api/log?id=" + encodeURIComponent(id));
+    }).then(function (j) {
+      state.undone = state.undone.filter(function (x) { return x !== id; });
+      if (j._status === 200) setToday(j.today); else if (j._status !== 404) { toast(errText(j) + ". It may still be in today's log.", 5000); loadToday(); }
+    }, function () { state.undone = state.undone.filter(function (x) { return x !== id; }); toast("You're offline, so it couldn't be removed yet. Undo it again later.", 5000); loadToday(); });
   }
 
   // ---------- settings ----------
@@ -1545,7 +1726,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   $("settings-btn").addEventListener("click", askKey);
   $("setup-btn").addEventListener("click", askKey);
 
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && !state.busy) loadToday(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && !state.saving) loadToday(); });
   updateSend();
   setTab(tab);
   loadToday();

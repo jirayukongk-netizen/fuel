@@ -4,7 +4,7 @@
 import { syncKeyOk, dayOf, json } from "../lib/common.mjs";
 import { removeFromNotion, removeSpends } from "../lib/notion.mjs";
 import { buildToday } from "../lib/today.mjs";
-import { entries, saveEntry } from "../lib/store.mjs";
+import { entries, saveEntry, lock } from "../lib/store.mjs";
 
 const LISTS = { food: "food", drinks: "drinks", spends: "spends" };
 
@@ -20,7 +20,10 @@ export default async (req) => {
   if (!process.env.SYNC_KEY) return json(503, { error: "not configured" });
   if (!syncKeyOk(req)) return json(401, { error: "unauthorized" });
   if (req.method !== "DELETE") return json(405, { error: "method not allowed" }, { allow: "DELETE" });
+  let release = null;
   try {
+    release = await lock("sync", 58, 20000); // not while a log is on its way to Notion
+    if (!release) return json(503, { error: "busy" });
     const u = new URL(req.url);
     const list = LISTS[u.searchParams.get("list")];
     const i = Number(u.searchParams.get("i"));
@@ -30,7 +33,8 @@ export default async (req) => {
     const t = await buildToday(day, { history: false });
     const row = t[list][i];
     // The list may have changed since the app drew it: only delete the row the person pressed.
-    if (!row || (want && row.id !== want)) return json(409, { error: "changed", today: await buildToday(day) });
+    const name = u.searchParams.get("name");
+    if (!row || (want && row.id !== want) || (!want && name && !name.startsWith(row.name || row.what))) return json(409, { error: "changed", today: await buildToday(day) });
     const todays = await entries(day);
     if (row.id) {
       if (list === "spends") await removeSpends(day, [row.id]);
@@ -55,6 +59,6 @@ export default async (req) => {
   } catch (e) {
     console.error("item delete error", e.message);
     return json(502, { error: "delete failed", detail: e.message });
-  }
+  } finally { if (release) await release(); }
 };
 
