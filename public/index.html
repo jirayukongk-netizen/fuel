@@ -230,6 +230,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .pot{position:relative;width:120px;height:96px;margin:0 auto 10px}.pot b{position:absolute;left:0;right:0;bottom:0;font-size:62px;line-height:1;font-weight:400;animation:potwig .5s ease-in-out infinite alternate}@keyframes potwig{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 .pot i{position:absolute;left:46px;bottom:40px;font-style:normal;font-size:24px;animation:toss2 1.5s cubic-bezier(.3,0,.6,1) infinite;animation-delay:calc(var(--k)*-.5s)}@keyframes toss2{0%{transform:translate(0,14px) scale(.3);opacity:0}20%{opacity:1}50%{transform:translate(calc((var(--k) - 1)*34px),-46px) rotate(140deg) scale(1)}85%{opacity:1}100%{transform:translate(calc((var(--k) - 1)*12px),14px) rotate(320deg) scale(.4);opacity:0}}
 .count .say{min-height:52px;display:grid;place-items:center;font-size:18px;font-weight:650;line-height:1.35;text-wrap:balance;transition:opacity .25s,transform .25s}.count .say.sw{opacity:0;transform:translateY(-8px)}.count .say.quote{font-weight:500;font-style:italic;color:#ddd6fe}
+.cancelbtn{min-height:44px;margin-top:12px;padding:0 20px;border-radius:22px;color:var(--muted);font-weight:600;font-size:15px;border:1px solid var(--line);background:rgba(255,255,255,.05)}
 .count .li{text-align:left;animation:rise .45s cubic-bezier(.2,1.3,.4,1) both}.count .list:not(:empty){margin-top:12px;border-top:1px solid var(--line)}
 
 /* ---------- result ---------- */
@@ -345,7 +346,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.1</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.2</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -417,7 +418,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 5.1; // same as VERSION in lib/common.mjs
+  var APP_V = 5.2; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1342,10 +1343,10 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     n = n ? NUMS[n.replace(/ an?$/, "")] || parseFloat(n) || 1 : 1;
     var water = /water/.test(what), big = /big|large/.test(size || "");
     unit = unit.replace(/^(glass|bottle|can|cup|gulp|sip).*/, "$1").replace(/^(ml|mil).*/, "ml").replace(/^l.*/, "l") || (water ? "glass" : "can");
-    var each = { glass: water ? 250 : 350, cup: 250, bottle: water ? (big ? 1500 : 600) : 510, can: 325, gulp: 30, sip: water ? 25 : 15, ml: 1, l: 1000 }[unit], ml = Math.round(n * each);
+    var each = { glass: water ? 250 : 350, cup: 250, bottle: water ? (big ? 1500 : 600) : 510, can: 325, gulp: big ? 50 : 30, sip: water ? 25 : 15, ml: 1, l: 1000 }[unit], ml = Math.round(n * each);
     if (!(ml > 0 && ml <= 4000)) return null;
     var brand = water ? "Water" : /pepsi/.test(what) ? "Pepsi Zero" : /sprite/.test(what) ? "Sprite No Sugar" : "Coke Zero", cola = !water && brand !== "Sprite No Sugar";
-    var name = brand + ", " + (unit === "ml" || unit === "l" ? fmt(ml) + " ml" : (n === .5 ? "half a " : n + " ") + (big && unit === "bottle" ? "big " : "") + unit + (n > 1 ? (unit === "glass" ? "es" : "s") : ""));
+    var name = brand + ", " + (unit === "ml" || unit === "l" ? fmt(ml) + " ml" : (n === .5 ? "half a " : n + " ") + (big && (unit === "bottle" || unit === "gulp") ? "big " : "") + unit + (n > 1 ? (unit === "glass" ? "es" : "s") : ""));
     return { title: name, emoji: water ? "💧" : "🥤", items: [{ name: name, dish: "", emoji: water ? "💧" : "🥤", kcal: 0, protein: 0, waterMl: ml, drink: water ? "water" : "soda", fatAmount: "almost none", fat: "hardly any", verdict: water ? "good" : "okay", sugary: false, soda: !water, caffeine: cola }],
       kcal: 0, protein: 0, waterMl: ml, spend: [], baht: 0, fat: { kind: "hardly any", amount: "a little", note: water ? "There's no fat in water." : "There's no fat in this." },
       meal: water ? { verdict: "good", headline: "Water is always a good call", why: "No calories, and it brings you closer to your water goal." } : { verdict: "okay", headline: "Zero sugar, but still soda", why: "It counts toward your fluids. Plain water is the better pick for the next one." }, confidence: "high" };
@@ -1458,8 +1459,14 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   function leave(job) {
     if (job.shown) { if (job.readAll && !job.readAll()) return; return closeResult(); }
     if (job.ok) { job.away = true; state.job = null; state.away = (state.away || 0) + 1; closeResult(); toast("Still counting. I'll add it when it's ready."); return; }
-    drop(job); if (job.text && !ta.value) { ta.value = job.text; updateSend(); } if (job.photos.length && !state.photos.length) { state.photos = job.photos; renderThumbs(); updateSend(); }
-    closeResult(); toast("Nothing was logged");
+    cancel(job);
+  }
+  // Stops everything about a log that isn't saved yet, and gives the words and photos back.
+  function cancel(job) {
+    if (job.shown) return;
+    drop(job); if (job.replaces) { closeResult(); toast("Cancelled. Your first log is still saved."); return; }
+    if (job.text && !ta.value) { ta.value = job.text; updateSend(); } if (job.photos.length && !state.photos.length) { state.photos = job.photos; renderThumbs(); updateSend(); }
+    closeResult(); toast("Cancelled. Nothing was logged.");
   }
   function work(job) {
     if (job.abort) job.abort.abort();
@@ -1513,10 +1520,13 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       add(h("p", { class: "q", text: job.error }));
       add(h("div", { class: "actions" }, [h("button", { class: "btn", text: "Edit", onclick: function () { edit(job); } }), h("button", { class: "btn primary", text: "Try again", onclick: function () { job.error = null; drawAsk(job); if (job.ok) counting(job); work(job); } })]));
     } else if (!job.ok) {
+      if (!title) add(cancelBtn(job));
       if (title) add(h("p", { class: "q", text: "Is this what you want to log?" }));
       if (title) add(h("div", { class: "actions" }, [h("button", { class: "btn", text: "✏️ Not quite", onclick: function () { edit(job); } }), h("button", { class: "btn primary", text: "✓ Correct", onclick: function () { yes(job); } })]));
+      if (title) add(cancelBtn(job));
     } else add(h("button", { class: "linkbtn", text: "✏️ Not right? Edit", onclick: function () { edit(job); } }));
   }
+  function cancelBtn(job) { return h("button", { class: "cancelbtn", text: "✕ Cancel", onclick: function () { cancel(job); } }); }
   function edit(job, why) {
     job.editing = true; var a = job.ask, said = job.text || (job.result && job.result.heard) || (job.part && job.part.heard) || "";
     var box = h("textarea", { "aria-label": "What you had" }); box.value = said; a.textContent = "";
@@ -1541,7 +1551,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   function counting(job) {
     var i = Math.floor(Math.random() * QUOTES.length), k = 0, say = h("div", { class: "say", text: DOING[0] }), em = ["🍚", "🥚", "🍗"];
     job.after.textContent = "";
-    job.box = h("div", { class: "count", role: "status" }, [h("div", { class: "pot", "aria-hidden": "true" }, [h("i", { style: "--k:0", text: em[0] }), h("i", { style: "--k:1", text: em[1] }), h("i", { style: "--k:2", text: em[2] }), h("b", { text: "🍲" })]), say, job.list = h("div", { class: "list" })]);
+    job.box = h("div", { class: "count", role: "status" }, [h("div", { class: "pot", "aria-hidden": "true" }, [h("i", { style: "--k:0", text: em[0] }), h("i", { style: "--k:1", text: em[1] }), h("i", { style: "--k:2", text: em[2] }), h("b", { text: "🍲" })]), say, job.list = h("div", { class: "list" }), cancelBtn(job)]);
     job.after.appendChild(job.box); rows(job);
     clearInterval(job.timer);
     job.timer = setInterval(function () {

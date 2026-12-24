@@ -215,7 +215,7 @@
     function message(kids) { cancelAnimationFrame(raf); slides = []; bars.textContent = ""; paint(["#5b21b6", "#db2777", "#f59e0b"], [pat("rays")].concat(kids)); }
     function load(p, again) {
       var me = again ? ask : ++ask;
-      if (!again) message([orbit("🎁", ["🍚", "🍣", "🍜", "🍗", "🥚", "☕"]), T("Unwrapping your " + (p ? nameOf(p) : "month")), h("p", { id: "fw-wait", text: "Reading your log in Notion. The first time takes a little longer." })]);
+      if (!again) message([orbit("🎁", ["🍚", "🍣", "🍜", "🍗", "🥚", "☕"]), T("Unwrapping your " + (p ? nameOf(p) : "month")), h("p", { id: "fw-wait", text: "Reading your log in Notion. The first time takes a little longer." }), h("button", { class: "go", text: "Cancel", onclick: close })]);
       app.api("GET", "/api/wrapped" + (p ? "?period=" + p : "")).then(function (j) {
         if (!alive || me !== ask) return;
         if (j._status !== 200) return message([T("Couldn't open it"), P(j.error === "notion failed" ? "Notion didn't answer. Try again in a moment." : j.error === "no notion" ? "Notion isn't connected to Fuel yet." : app.errText(j)), h("button", { class: "go", text: "Try again", onclick: function () { load(p); } })]);
