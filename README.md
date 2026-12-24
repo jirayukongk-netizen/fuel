@@ -9,3 +9,8 @@ Food, water and money logger. Built from the Netlify version (`fuel-netlify`) wi
   `KV_REST_API_URL` and `KV_REST_API_TOKEN` (added by the Upstash integration). Optional: `CAL_GOAL`,
   `PROTEIN_GOAL`, `WATER_GOAL`, `DAILY_BUDGET`, `FOOD_DAILY_LIMIT`, `GEMINI_MODEL`.
 - Setup steps in Thai: `SETUP-TH.md`.
+
+## Wrapped
+
+`/api/wrapped?period=2026-12` (or `2026`) reads the whole food and water log from Notion and works out the highlights (`lib/wrapped.mjs`).
+`public/wrapped.js` shows them as full-screen stories. Days already read are kept in Redis under `fuel:wrap:<day>` and read again when that day's totals change.

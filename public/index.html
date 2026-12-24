@@ -328,6 +328,10 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   #home .histbox .hist{flex:1 1 auto;display:flex;flex-direction:column}
   #home .histbox .hist .plot{flex:1 1 auto;height:auto;min-height:100px}
 }
+.wrapbtn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:var(--r);padding:14px 18px;margin-bottom:14px;color:#fff;background:linear-gradient(110deg,#7c3aed,#db2777 55%,#f59e0b);background-size:180% 100%;animation:wrapglow 6s ease-in-out infinite alternate}
+.wrapbtn b{display:block;font-size:17px}.wrapbtn small{font-size:13px;opacity:.9}.wrapbtn>span:nth-child(2){flex:1}.wrapbtn>span:last-child{font-size:26px}
+.wrapbtn .gift{font-size:32px;animation:giftwig 4s ease-in-out infinite}
+@keyframes wrapglow{to{background-position:100% 0}}@keyframes giftwig{0%,80%,100%{transform:none}84%{transform:rotate(-12deg)}88%{transform:rotate(10deg)}92%{transform:rotate(-8deg)}96%{transform:rotate(5deg)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -335,7 +339,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v4.4</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v4.5</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -348,6 +352,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   <section id="tab-food">
     <div class="pane">
     <div class="card"><h2>🔥 Calories today</h2><div id="g-food"></div></div>
+    <button class="wrapbtn" id="wrap-btn"><span class="gift" aria-hidden="true">🎁</span><span><b>Let's see your Wrapped</b><small id="wrap-sub">Your month in food, as a story</small></span><span aria-hidden="true">›</span></button>
     <div class="card"><h2 class="mtitle">This month</h2><div id="m-food"></div></div>
     </div><div class="pane">
     <div class="card"><h2>What you ate today</h2><div class="list" id="food-list"><div class="empty">Nothing logged yet today.</div></div></div>
@@ -417,7 +422,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 4.4; // same as VERSION in lib/common.mjs
+  var APP_V = 4.5; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1527,6 +1532,16 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     ])]);
     document.body.appendChild(box); setTimeout(function () { input.focus(); }, 50);
   }
+  // Wrapped lives in its own file, loaded the first time it's opened.
+  $("wrap-sub").textContent = "Your " + new Date().toLocaleDateString("en-US", { month: "long" }) + " in food, as a story";
+  $("wrap-btn").addEventListener("click", function () {
+    if (!key()) return askKey();
+    var go = function () { window.FuelWrapped({ h: h, api: api, errText: errText, toast: toast, emoji: function (n) { return foodEmoji({ name: n }); } }); };
+    if (window.FuelWrapped) return go();
+    var sc = document.createElement("script"); sc.src = "/wrapped.js?v=" + APP_V; sc.onload = go;
+    sc.onerror = function () { sc.remove(); toast("Couldn't open Wrapped. Check your internet."); };
+    document.head.appendChild(sc);
+  });
   $("settings-btn").addEventListener("click", askKey);
   $("setup-btn").addEventListener("click", askKey);
 

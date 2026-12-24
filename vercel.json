@@ -9,6 +9,9 @@
     },
     "api/item.js": {
       "maxDuration": 30
+    },
+    "api/wrapped.js": {
+      "maxDuration": 60
     }
   },
   "headers": [
