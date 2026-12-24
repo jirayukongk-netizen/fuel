@@ -1,6 +1,6 @@
 {
-  "name": "FUEL",
-  "short_name": "FUEL",
+  "name": "Fuel",
+  "short_name": "Fuel",
   "description": "Log food, water and money by photo, voice or typing.",
   "start_url": "/",
   "display": "standalone",

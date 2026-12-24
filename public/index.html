@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="FUEL">
-<title>FUEL</title>
+<meta name="apple-mobile-web-app-title" content="Fuel">
+<title>Fuel</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="/icon-192.png">
@@ -335,7 +335,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>FUEL</h1><small><span id="today-label">Today</span> · v4.3</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v4.4</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -417,7 +417,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 4.3; // same as VERSION in lib/common.mjs
+  var APP_V = 4.4; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -558,7 +558,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if (j._status === 429) return "Today's limit of " + (j.limit || "") + " logs is used up";
     if (j._status === 413) return "That's too big. Try a shorter voice note or one photo";
     if (j.error === "no gemini key") return "The Gemini key isn't set in Vercel yet";
-    if (j.error === "no storage") return "FUEL's storage (Upstash Redis) isn't connected in Vercel yet";
+    if (j.error === "no storage") return "Fuel's storage (Upstash Redis) isn't connected in Vercel yet";
     if (j.error === "not configured") return "The server isn't set up yet (SYNC_KEY is missing)";
     if (j.error === "gemini busy") return "Gemini is busy right now. I tried " + (j.tries > 1 ? j.tries + " times" : "again") + ". Try typing it instead, or try again in a moment";
     if (j.error === "gemini failed") return "Gemini didn't answer. Try again in a moment";
@@ -1280,7 +1280,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       state.rec = mr;
       $("mic-btn").classList.add("rec"); $("mic-btn").textContent = "⏹";
       $("recbar").classList.remove("hidden");
-    }, function () { toast("Allow the microphone for this site to talk to FUEL"); });
+    }, function () { toast("Allow the microphone for this site to talk to Fuel"); });
   }
   function stopRec() {
     var mr = state.rec; state.rec = null;

@@ -1,4 +1,4 @@
-# FUEL on Vercel
+# Fuel on Vercel
 
 Food, water and money logger. Built from the Netlify version (`fuel-netlify`) with only the storage swapped.
 
