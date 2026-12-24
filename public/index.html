@@ -60,6 +60,10 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 @keyframes drip{from{transform:scaleY(0);opacity:0}}
 .puddle{transform-box:fill-box;transform-origin:50% 50%;animation:puddle 1.1s cubic-bezier(.2,.8,.2,1) 1.4s both}
 @keyframes puddle{from{transform:scale(.2,.4);opacity:0}}
+.fall{animation:fall 1.7s ease-in 1.8s infinite both}
+@keyframes fall{0%{opacity:0;transform:translateY(-3px)}20%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(22px)}}
+.ooze{transform-box:fill-box;transform-origin:50% 0;animation:drip .9s cubic-bezier(.2,.8,.2,1) 1.4s both,ooze 3.4s ease-in-out 2.4s infinite}
+@keyframes ooze{50%{transform:scaleY(1.14)}}
 .steam path{animation:steam 2.7s ease-in-out infinite}
 @keyframes steam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-10px)}}
 .g-center{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%)}
@@ -331,7 +335,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>FUEL</h1><small><span id="today-label">Today</span> · v4.2</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>FUEL</h1><small><span id="today-label">Today</span> · v4.3</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -413,7 +417,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 4.2; // same as VERSION in lib/common.mjs
+  var APP_V = 4.3; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -701,16 +705,24 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       s("path", Object.assign({ d: "M148 146 q6 -5 12 0 t12 0" }, ndl)), s("path", Object.assign({ d: "M28 148 q6 -5 12 0 t12 0" }, ndl)),
       s("circle", { cx: "60", cy: "154", r: "2.6", fill: "#4ade80" }), s("circle", { cx: "136", cy: "155", r: "2.4", fill: "#4ade80" })
     ]) : null;
-    var spillOver = over ? s("g", { class: "drip" }, [
+    // Beside the pour, still on the front: two slow drips that keep letting go of drops.
+    var drop = function (x, y, d) { return s("path", { class: "fall", style: "animation-delay:" + d + "s", d: "M" + x + " " + (y - 5) + " c3 4 3.6 5.4 3.6 7 a3.6 3.6 0 0 1 -7.2 0 c0 -1.6 .6 -3 3.6 -7 Z", fill: "#f59244" }); };
+    var spillOver = over ? s("g", {}, [
+      s("path", { class: "ooze", d: "M37 80 C42 83 46 84 50 85 C48 91 48 97 48 103 C48 110 39 110 39 103 C39 95 40 88 37 80 Z", fill: "url(#" + id + "o2)" }),
+      s("path", { class: "ooze", style: "animation-delay:1.6s,2.9s", d: "M163 80 C158 83 154 84 150 85 C152 90 152 94 152 98 C152 105 161 105 161 98 C161 92 160 87 163 80 Z", fill: "url(#" + id + "o2)" }),
+      drop(43.5, 113, 1.9), drop(156.5, 108, 2.7),
+      s("g", { class: "drip" }, [
       s("path", { d: "M52 82 C76 89 124 89 148 82 C153 88 149 94 142 98 C134 103 134 110 134 117 C134 131 146 139 168 143 C146 152 54 152 32 143 C54 139 66 131 66 117 C66 110 66 103 58 98 C51 94 47 88 52 82 Z", fill: "url(#" + id + "s)" }),
       s("path", { d: "M68 95 C75 103 75 113 74 126", fill: "none", stroke: "rgba(255,255,255,.45)", "stroke-width": "4", "stroke-linecap": "round" }),
       s("path", Object.assign({ d: "M90 87 q-6 13 1 25 q5 12 -7 27" }, ndl)), s("path", Object.assign({ d: "M115 87 q6 12 -1 23 q-5 14 9 28" }, ndl)),
       s("circle", { cx: "103", cy: "112", r: "2.6", fill: "#4ade80" })
+    ])
     ]) : null;
     var svg = s("svg", { viewBox: over ? "0 0 200 164" : "0 0 200 142", role: "img", "aria-label": (over ? "Over the limit, the bowl is spilling. " : "") + "Calories: " + Math.round(frac * 100) + "% of the bowl eaten" }, [
       s("defs", {}, [
         s("radialGradient", { id: id + "b", cx: ".45", cy: ".4", r: ".7" }, [s("stop", { offset: "0", "stop-color": "#fdba74" }), s("stop", { offset: ".6", "stop-color": "#ea7a2a" }), s("stop", { offset: "1", "stop-color": "#9a3412" })]),
         s("linearGradient", { id: id + "s", x1: "0", y1: "0", x2: "0", y2: "1" }, [s("stop", { offset: "0", "stop-color": "#fdba74" }), s("stop", { offset: ".3", "stop-color": "#f59244" }), s("stop", { offset: ".7", "stop-color": "#ea7a2a" }), s("stop", { offset: "1", "stop-color": "#ea7a2a", "stop-opacity": "0" })]),
+        s("linearGradient", { id: id + "o2", x1: "0", y1: "0", x2: "0", y2: "1" }, [s("stop", { offset: "0", "stop-color": "#fdba74" }), s("stop", { offset: "1", "stop-color": "#ea7a2a" })]),
         s("linearGradient", { id: id + "u", x1: "0", y1: "0", x2: "0", y2: "1" }, [s("stop", { offset: "0", "stop-color": "#c2571a" }), s("stop", { offset: ".5", "stop-color": "#ea7a2a" }), s("stop", { offset: "1", "stop-color": "#c2571a" })]),
         s("linearGradient", { id: id + "w", x1: "0", y1: "0", x2: "0", y2: "1" }, [s("stop", { offset: "0", "stop-color": "#f87171" }), s("stop", { offset: ".55", "stop-color": "#dc2626" }), s("stop", { offset: "1", "stop-color": "#7f1d1d" })]),
         s("linearGradient", { id: id + "d", x1: "0", y1: "0", x2: "1", y2: "0" }, [s("stop", { offset: "0", "stop-color": "#fff", "stop-opacity": ".18" }), s("stop", { offset: ".45", "stop-color": "#fff", "stop-opacity": "0" }), s("stop", { offset: "1", "stop-color": "#000", "stop-opacity": ".35" })]),
