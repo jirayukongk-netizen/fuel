@@ -21,7 +21,12 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Noto Sans Thai",sans-serif;-webkit-font-smoothing:antialiased}
-body{min-height:100vh;overflow-x:hidden}
+/* The page itself never scrolls: only #scroll does, and the bar, sheets and windows are placed inside the body.
+   iOS can leave position:fixed things stranded halfway up after the keyboard closes, so nothing important uses it. */
+html{height:100%;overflow:hidden}
+body{position:relative;height:100vh;height:100dvh;overflow:hidden}
+@media (display-mode:standalone){body{height:100vh}}
+#scroll{position:absolute;inset:0;z-index:1;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:
   radial-gradient(40% 35% at 15% 10%,rgba(139,92,246,.22),transparent 70%),
   radial-gradient(35% 30% at 90% 20%,rgba(34,211,238,.14),transparent 70%),
@@ -29,7 +34,7 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:
 /* Moving background: a few big soft glows, like out-of-focus city lights, drifting slowly over the dark blue.
    To turn it off, set GLOWS to false in the script. z-index 0 with the page above it at 1, so it sits over the
    body's own dark blue but under every box. */
-.glows{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.glows{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .glows i{position:absolute;left:var(--l);top:var(--t);width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
   background:radial-gradient(circle closest-side,var(--c) 0%,var(--c2) 45%,rgba(0,0,0,0) 100%);opacity:var(--o);will-change:transform;
   animation:glow-drift var(--d) ease-in-out var(--dl) infinite alternate}
@@ -179,7 +184,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .fchip{display:inline-block;font-size:11px;font-weight:600;border-radius:10px;padding:0 7px;margin-left:6px;line-height:17px}
 
 /* ---------- input dock ---------- */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px 14px calc(14px + var(--safeB));background:linear-gradient(180deg,rgba(11,11,26,0),rgba(11,11,26,.92) 30%,#0b0b1a)}
+.dock{position:absolute;left:0;right:0;bottom:0;z-index:20;padding:12px 14px calc(14px + var(--safeB));background:linear-gradient(180deg,rgba(11,11,26,0),rgba(11,11,26,.92) 30%,#0b0b1a)}
 .dock-in{max-width:560px;margin:0 auto}
 .buttons{display:flex;align-items:center;justify-content:center;gap:22px;margin-bottom:12px}
 .round{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .15s}
@@ -230,7 +235,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .count .li{text-align:left;animation:rise .45s cubic-bezier(.2,1.3,.4,1) both}.count .list:not(:empty){margin-top:12px;border-top:1px solid var(--line)}
 
 /* ---------- result ---------- */
-.sheet{position:fixed;inset:0;z-index:40;overflow-y:auto;background:var(--bg);opacity:0;pointer-events:none;transform:translateY(24px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.sheet{position:absolute;inset:0;z-index:40;overflow-y:auto;background:var(--bg);opacity:0;pointer-events:none;transform:translateY(24px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
 .sheet.show{opacity:1;pointer-events:auto;transform:none}
 .sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 html.sheet-open,html.sheet-open body{overflow:hidden}
@@ -309,9 +314,9 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .spendrow b{color:var(--text);font-size:16px}
 
 /* ---------- misc ---------- */
-.toast{position:fixed;left:50%;top:calc(14px + var(--safeT));transform:translate(-50%,-80px);z-index:90;background:#1f1d3a;border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-size:14px;max-width:90vw;transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast{position:absolute;left:50%;top:calc(14px + var(--safeT));transform:translate(-50%,-80px);z-index:90;background:#1f1d3a;border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-size:14px;max-width:90vw;transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .toast.show{transform:translate(-50%,0)}
-.modal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.modal{position:absolute;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .modal .box{width:100%;max-width:560px;background:#16152e;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + var(--safeB));border:1px solid var(--line)}
 .modal h3{margin:0 0 6px}
 /* ---------- the photo page ---------- */
@@ -358,9 +363,9 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 </head>
 <body>
 <div class="glows" id="glows" aria-hidden="true"></div>
-<div class="wrap" id="home">
+<div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.3</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.4</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -398,7 +403,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     <div class="card"><h2>Last 7 days</h2><div class="histbox" id="history-money"><div class="empty">No days yet.</div></div></div>
     </div>
   </section>
-</div>
+</div></div>
 
 <!-- input dock -->
 <div class="dock" id="dock">
@@ -431,7 +436,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 5.3; // same as VERSION in lib/common.mjs
+  var APP_V = 5.4; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1064,7 +1069,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     try { localStorage.setItem("fuel-tab", k); } catch (e) {}
     ["food", "water", "money"].forEach(function (x) { $("tab-" + x).classList.toggle("hidden", x !== k); });
     [].forEach.call(document.querySelectorAll(".tabbar button"), function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === k); });
-    if (window.scrollTo) try { window.scrollTo(0, 0); } catch (e) {}
+    $("scroll").scrollTop = 0;
   }
   [].forEach.call(document.querySelectorAll(".tabbar button"), function (b) { b.addEventListener("click", function () { setTab(b.getAttribute("data-tab")); }); });
   (function () {
@@ -1257,7 +1262,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     var pic = h("div", { class: "pw-pic" }), row = h("div", { class: "pw-row" }), title = h("h3");
     var words = h("textarea", { id: "pw-text", placeholder: "What is it, how much did you have, what did it cost?" }); words.value = text == null ? ta.value : text;
     var vv = window.visualViewport, fit = function () { // stays above the keyboard
-      if (!vv) return; var pg = box.firstChild; pg.style.height = vv.height + "px"; pg.style.transform = "translateY(" + vv.offsetTop + "px)";
+      if (!vv) return; var pg = box.firstChild; pg.style.height = vv.height + "px"; pg.style.transform = "translateY(" + (vv.pageTop || 0) + "px)";
       box.classList.toggle("typing", document.documentElement.clientHeight - vv.height > 120);
     };
     var close = function () { if (vv) { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); } document.documentElement.classList.remove("sheet-open"); box.remove(); pw = null; };
@@ -1288,6 +1293,10 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   $("gallery-input").addEventListener("change", function (e) { addFiles(e.target.files); e.target.value = ""; });
 
   // ---------- typing ----------
+  // iOS slides the whole page up for the keyboard. Once it's gone, make sure the page is back in place.
+  function settle() { var a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return; window.scrollTo(0, 0); document.documentElement.scrollTop = document.body.scrollTop = 0; }
+  document.addEventListener("focusout", function () { setTimeout(settle, 60); setTimeout(settle, 400); });
+  window.addEventListener("orientationchange", function () { setTimeout(settle, 400); });
   var ta = $("text");
   function updateSend() { $("send-btn").classList.toggle("on", !!(ta.value.trim() || state.photos.length)); }
   ta.addEventListener("input", function () { ta.style.height = "auto"; ta.style.height = Math.min(110, ta.scrollHeight) + "px"; updateSend(); });

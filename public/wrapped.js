@@ -2,7 +2,7 @@
 // Tap the right side for the next one, the left side to go back, hold to pause, swipe down to close.
 (function () {
   "use strict";
-  var CSS = ".fw{position:fixed;inset:0;z-index:60;background:#08060f;color:#fff;touch-action:none;display:grid;place-items:center;animation:fwin .35s ease-out}" +
+  var CSS = ".fw{position:absolute;inset:0;z-index:60;background:#08060f;color:#fff;touch-action:none;display:grid;place-items:center;animation:fwin .35s ease-out}" +
     "@keyframes fwin{from{opacity:0;transform:scale(.96)}}" +
     ".fw .stage{position:relative;overflow:hidden;width:100%;height:100%;background:#5b21b6}" +
     "@media (min-width:660px){.fw .stage{width:min(100vw,calc((100vh - 32px)*.62));height:calc(100vh - 32px);border-radius:28px}}" +
