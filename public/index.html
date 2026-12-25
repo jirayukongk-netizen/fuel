@@ -369,7 +369,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   #home .fitpane{contain:size}
   #home .fitpane > .card.fit{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
   #home .fitpane > .fit > h2{flex:none}
-  #home .fitpane .fitin{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;margin-right:-8px;padding-right:8px}
+  #home .fitpane .fitin{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;margin:0 -16px;padding:0 16px} /* full card width, so dish boxes that stick out a little are not cut off */
   /* While a list scrolls, the whole card belongs to it: a swipe inside never moves the page, even at the top or bottom of the list. Swipe outside the card to move the page. */
   #home .fitpane .fitin.scrolls{overscroll-behavior:contain;touch-action:pan-y;margin:0 -16px -16px;padding:0 16px 16px}
   #home .fitpane .fit:has(.fitin.scrolls) > h2{touch-action:none;margin:-16px -16px 0;padding:16px 16px 10px}
@@ -403,7 +403,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v6.4</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v6.5</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -483,7 +483,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 6.4; // same as VERSION in lib/common.mjs
+  var APP_V = 6.5; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
