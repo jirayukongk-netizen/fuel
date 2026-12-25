@@ -30,10 +30,10 @@
     ".fw .blob{position:absolute;border-radius:50%;width:95%;aspect-ratio:1;background:var(--b);animation:fwblob 11s ease-in-out infinite alternate}" +
     ".fw .b1{left:-35%;top:-22%}.fw .b2{right:-45%;bottom:-20%;background:var(--c);animation-duration:14s;animation-direction:alternate-reverse}" +
     "@keyframes fwblob{to{transform:translate(22%,14%) scale(1.18)}}" +
-    ".fw .bars{position:absolute;z-index:4;left:14px;right:14px;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:4px;height:auto}" +
+    ".fw .bars{position:absolute;z-index:4;left:calc(14px + env(safe-area-inset-left,0px));right:calc(14px + env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:4px;height:auto}" +
     ".fw .bars span{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.32);overflow:hidden}.fw .bars i{display:block;width:100%;height:100%;background:#fff;border-radius:3px;transform-origin:0 50%;transform:scaleX(0);transition:none}" +
-    ".fw .x{position:absolute;z-index:5;right:8px;top:calc(env(safe-area-inset-top,0px) + 20px);width:48px;height:48px;font-size:22px;color:#fff}" +
-    ".fw .sl{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 76px) 28px calc(env(safe-area-inset-bottom,0px) + 40px)}" +
+    ".fw .x{position:absolute;z-index:5;right:calc(8px + env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 20px);width:48px;height:48px;font-size:22px;color:#fff}" +
+    ".fw .sl{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 76px) calc(28px + env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 40px) calc(28px + env(safe-area-inset-left,0px))}" +
     ".fw .sl>*{animation:fwup .7s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--i,0)*.16s + .08s)}@keyframes fwup{from{opacity:0;transform:translateY(38px)}}" +
     ".fw p{margin:0;font-size:19px;line-height:1.4;max-width:30ch}.fw .t{font-size:34px;line-height:1.08;font-weight:800;letter-spacing:-.025em;text-wrap:balance}" +
     ".fw .n{font-size:min(29vw,128px);line-height:.9;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}.fw .n small{font-size:.26em;letter-spacing:-.01em;margin-left:.2em}" +

@@ -18,6 +18,7 @@
   --text:#f4f2ff; --muted:#a9a6c8; --dim:#6f6c92;
   --violet:#8b5cf6; --pink:#ec4899; --teal:#22d3ee; --amber:#fbbf24; --green:#34d399; --red:#f87171; --blue:#60a5fa;
   --r:22px; --safeB:env(safe-area-inset-bottom,0px); --safeT:env(safe-area-inset-top,0px);
+  --safeL:env(safe-area-inset-left,0px); --safeR:env(safe-area-inset-right,0px); /* a closed iPhone Duo has its clock and camera down the right side */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Noto Sans Thai",sans-serif;-webkit-font-smoothing:antialiased}
@@ -42,7 +43,7 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:
 @media (prefers-reduced-motion:reduce){.glows i{animation:none!important}}
 .wrap{position:relative;z-index:1}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-.wrap{max-width:560px;margin:0 auto;padding:calc(14px + var(--safeT)) 16px calc(270px + var(--safeB))}
+.wrap{max-width:560px;margin:0 auto;padding:calc(14px + var(--safeT)) calc(16px + var(--safeR)) calc(270px + var(--safeB)) calc(16px + var(--safeL))}
 header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 14px}
 .brand{display:flex;align-items:center;gap:10px}
 .logo{width:34px;height:34px;border-radius:11px;background:conic-gradient(from 200deg,var(--violet),var(--pink),var(--amber),var(--teal),var(--violet));box-shadow:0 0 22px rgba(139,92,246,.55);display:grid;place-items:center;font-size:18px}
@@ -322,7 +323,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 /* ---------- the photo page ---------- */
 .modal.pw{display:block;overflow:hidden;background:radial-gradient(60% 34% at 50% 4%,rgba(139,92,246,.34),transparent 70%),radial-gradient(50% 34% at 90% 80%,rgba(34,211,238,.13),transparent 70%),var(--bg);animation:pagein .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes pagein{from{opacity:0;transform:translateY(40px)}}
-.pw .page{display:flex;flex-direction:column;gap:12px;height:100%;max-width:560px;margin:0 auto;padding:calc(12px + var(--safeT)) 16px calc(16px + var(--safeB))}
+.pw .page{display:flex;flex-direction:column;gap:12px;height:100%;max-width:560px;margin:0 auto;padding:calc(12px + var(--safeT)) calc(16px + var(--safeR)) calc(16px + var(--safeB)) calc(16px + var(--safeL))}
 .pw .page>*{flex:none}
 .pw-top{display:flex;align-items:center;justify-content:space-between}.pw-top h3{margin:0;font-size:22px;letter-spacing:-.02em}
 .pw .page>.pw-pic{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center}
@@ -358,6 +359,22 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   #home .histbox .hist{flex:1 1 auto;display:flex;flex-direction:column}
   #home .histbox .hist .plot{flex:1 1 auto;height:auto;min-height:100px}
 }
+/* Today: a nudge, what's next and why it's good, for food, water and money */
+#today-hello{font-size:28px;letter-spacing:-.02em;line-height:1.15;margin:4px 2px 14px;font-weight:750}
+.card.sum h2{font-size:14px;text-transform:none;letter-spacing:0;font-weight:650;margin:0 0 12px}
+.sum.f h2{color:#fdba74}.sum.w h2{color:#93c5fd}.sum.m h2{color:#6ee7b7}
+.sum .top{display:flex;align-items:center;gap:14px}.sum .top h3{margin:0;font-size:20px;letter-spacing:-.01em;line-height:1.2}.sum .top p{margin:3px 0 0;font-size:14px;color:var(--muted)}
+.sum .be{flex:none;width:60px;height:60px;border-radius:20px;display:grid;place-items:center;font-size:40px;line-height:1;background:rgba(255,255,255,.08)}
+.sum .nudge{margin:14px 0 0;font-size:17px;line-height:1.4;font-weight:600;text-wrap:pretty}
+.sum .st{margin:14px 0 6px;font-size:14px;font-weight:650;color:var(--muted)}
+.sum .ideas{margin:0;font-size:15px;line-height:1.55}
+.sum .why{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:14.5px;line-height:1.42;color:var(--muted)}.sum .why b{display:block;color:var(--text);font-weight:650}
+.sum .pbar{margin:16px 0 8px}.sum .prow{font-size:14px;gap:10px}
+.sum.f .pbar i{background:linear-gradient(90deg,#f59e0b,#ec4899);box-shadow:none}.sum.w .pbar i{background:linear-gradient(90deg,#60a5fa,#22d3ee);box-shadow:none}.sum.m .pbar i{background:linear-gradient(90deg,#34d399,#fbbf24);box-shadow:none}.sum .pbar.hot i{background:#f87171}
+.sum .go{display:block;width:100%;min-height:52px;margin-top:14px;border-radius:17px;font-weight:700;font-size:17px;color:#1b1038}
+.sum.f .go{background:linear-gradient(135deg,#fde68a,#fb923c 55%,#f9a8d4)}.sum.w .go{background:linear-gradient(135deg,#bfdbfe,#60a5fa 50%,#67e8f9)}.sum.m .go{background:linear-gradient(135deg,#a7f3d0,#34d399 50%,#fde68a)}
+.sum .go.done{background:rgba(255,255,255,.1);color:var(--text)}
+@media (max-width:480px){.tabbar{gap:2px}.tabbar button{gap:4px;font-size:13.5px;padding:0}}
 .wrapbtn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:var(--r);padding:14px 18px;margin-bottom:14px;color:#fff;background:linear-gradient(110deg,#7c3aed,#db2777 55%,#f59e0b);background-size:180% 100%;animation:wrapglow 6s ease-in-out infinite alternate}
 .wrapbtn b{display:block;font-size:17px}.wrapbtn small{font-size:13px;opacity:.9}.wrapbtn>span:nth-child(2){flex:1}.wrapbtn>span:last-child{font-size:26px}
 .wrapbtn .gift{font-size:32px;animation:giftwig 4s ease-in-out infinite}
@@ -369,7 +386,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.5</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.6</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -379,7 +396,11 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     <button class="btn primary" id="setup-btn" style="width:100%">Enter app key</button>
   </div>
 
-  <section id="tab-food">
+  <section id="tab-today">
+    <div class="pane"><h2 id="today-hello">Hello</h2><div class="card sum f" id="s-food"></div></div>
+    <div class="pane"><div class="card sum w" id="s-water"></div><div class="card sum m" id="s-money"></div></div>
+  </section>
+  <section id="tab-food" class="hidden">
     <div class="pane">
     <div class="card"><h2>🔥 Calories today</h2><div id="g-food"></div></div>
     <button class="wrapbtn" id="wrap-btn"><span class="gift" aria-hidden="true">🎁</span><span><b>Let's see your Wrapped</b><small id="wrap-sub">Your month in food, as a story</small></span><span aria-hidden="true">›</span></button>
@@ -423,7 +444,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       <button class="send" id="send-btn" aria-label="Log it">➤</button>
     </div>
     <nav class="tabbar" aria-label="Sections">
-      <button data-tab="food" class="on">🍽️ Food</button>
+      <button data-tab="today" class="on"><span id="today-emo">☀️</span> Today</button>
+      <button data-tab="food">🍽️ Food</button>
       <button data-tab="water">💧 Water</button>
       <button data-tab="money">💰 Money</button>
     </nav>
@@ -440,7 +462,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 5.5; // same as VERSION in lib/common.mjs
+  var APP_V = 5.6; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1064,14 +1086,15 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   }
 
   // ---------- home ----------
-  var tab = "food";
-  try { tab = localStorage.getItem("fuel-tab") || "food"; } catch (e) {}
-  var TABS = ["food", "water", "money"];
+  // The app opens on Today; coming back to it keeps the tab you were on.
+  var TABS = ["today", "food", "water", "money"], tab = "today";
+  try { tab = sessionStorage.getItem("fuel-tab") || "today"; } catch (e) {}
+  if (TABS.indexOf(tab) < 0) tab = "today";
   function setTab(k, dir) {
     tab = k;
     if (dir) { var sec = $("tab-" + k); sec.classList.remove("slide-l", "slide-r"); void sec.offsetWidth; sec.classList.add(dir > 0 ? "slide-l" : "slide-r"); }
-    try { localStorage.setItem("fuel-tab", k); } catch (e) {}
-    ["food", "water", "money"].forEach(function (x) { $("tab-" + x).classList.toggle("hidden", x !== k); });
+    try { sessionStorage.setItem("fuel-tab", k); } catch (e) {}
+    TABS.forEach(function (x) { $("tab-" + x).classList.toggle("hidden", x !== k); });
     [].forEach.call(document.querySelectorAll(".tabbar button"), function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === k); });
     $("scroll").scrollTop = 0;
   }
@@ -1220,7 +1243,107 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     });
     return total(t);
   }
+  // ---------- Today: food, water and money summed up, with a kind push when something is still to do ----------
+  // The lines change with the time of day and once a day, not on every refresh.
+  function dayPick(a) { return a[Math.floor(Date.parse(dayKey() + "T00:00:00Z") / 864e5) % a.length]; }
+  function hourOf(time) { var m = /(\d{1,2}):(\d{2})\s*(AM|PM)?/i.exec(time || ""); return m ? (m[3] ? (+m[1] % 12) + (/pm/i.test(m[3]) ? 12 : 0) : +m[1]) + m[2] / 60 : null; }
+  var MEALS = [ // from, to, emoji, title, ideas, lighter ideas
+    [4, 10.5, "🍳", "Breakfast time", ["Boiled eggs and fruit", "Grilled chicken with a little sticky rice", "Protein shake and a banana", "Rice soup with fish or egg"]],
+    [10.5, 14.5, "🍛", "Lunch time", ["Basil chicken with rice", "Clear noodle soup with lean pork", "Tom yum with shrimp and rice", "Grilled chicken with som tam"]],
+    [14.5, 17, "🍌", "Snack time", ["Fruit", "Plain yogurt", "Protein shake", "A boiled egg"]],
+    [17, 21, "🍲", "Dinner time", ["Grilled fish with vegetables", "Clear tofu soup with minced pork", "Stir-fried vegetables with chicken and rice", "Steamed egg and a clear soup"]]
+  ];
+  var LIGHT = ["Clear tofu soup", "Grilled chicken and salad", "Steamed fish with vegetables", "Boiled eggs and fruit"];
+  function sumFood(t, hr) {
+    var goal = t.goals.kcal, left = goal - (t.kcal || 0), pLeft = Math.max(0, t.goals.protein - (t.protein || 0));
+    var o = { e: "🌙", pct: (t.kcal || 0) / goal, hot: left < 0, l: fmt(t.kcal) + " of " + fmt(goal) + " kcal", r: fmt(t.protein) + " of " + fmt(t.goals.protein) + " g protein",
+      sub: left >= 0 ? fmt(left) + " kcal left today" : fmt(-left) + " kcal over today", why: [] };
+    var m = MEALS.filter(function (x) { return hr >= x[0] && hr < x[1]; })[0];
+    if (!m) {
+      o.title = "Kitchen's closed"; o.done = true;
+      if (hr < 4) o.nudge = "It's a new day, but it's still night. Sleep first, breakfast later 😴";
+      else if ((t.kcal || 0) < goal * .5) { o.done = false; o.title = "Did you eat enough?"; o.nudge = "Only " + fmt(t.kcal) + " kcal logged today. If you missed something, add it. If you really haven't eaten, please have a proper meal 💛"; }
+      else if (left < 0) o.nudge = "A bit over today, and that's okay. One day doesn't undo your progress. Tomorrow is a fresh plate 💛";
+      else o.nudge = dayPick(["You stayed within your calories today. Well done 👏", "Good eating today. Rest now and let your body do the work 👏"]);
+      return o;
+    }
+    o.e = m[2]; o.title = m[3];
+    var name = m[3].split(" ")[0].toLowerCase(), had = (t.food || []).some(function (r) { var x = hourOf(r.time); return x != null && x >= m[0] && x < m[1] && r.kcal > 0; });
+    if (had) {
+      o.title = m[3].split(" ")[0] + " logged"; o.done = true;
+      o.nudge = left < 0 ? "You're a little over today, and that's okay. Eat when you're hungry and keep the next one simple 💛"
+        : pLeft > 0 && hr < 17 ? "Nice, " + name + " is in 👏 Still " + fmt(pLeft) + " g of protein to go, so keep some room for it later."
+        : pLeft > 0 ? "Nice, " + name + " is in 👏 " + fmt(pLeft) + " g of protein short. Yogurt, an egg or a shake can close the gap." : "Nice, " + name + " is in, and your protein goal is done 💪";
+      return o;
+    }
+    var light = left < 400;
+    o.nudge = left < 0 ? "You're past today's calories, but don't skip food if you're hungry. Pick something light with protein 💛"
+      : light ? "Hungry? You still have " + fmt(left) + " kcal. Something light with protein will feel good 🥣"
+      : { breakfast: dayPick(["Good morning. Eat something real before the day gets busy 🍳", "Don't run on coffee alone. A good breakfast is waiting for you 🍳"]),
+        lunch: dayPick(["Take your break and eat properly. You've earned a good lunch 🍛", "Step away from work for a moment. Lunch first, then everything else 🍛"]),
+        snack: dayPick(["Afternoon dip? A small snack with protein beats something sweet 🍌", "Only if you're hungry: grab something small that keeps you going 🍌"]),
+        dinner: dayPick(["The day is nearly done. Sit down and enjoy a good dinner 🍲", "You've done a lot today. Give yourself a proper dinner 🍲"]) }[name];
+    o.ideas = [light ? "Light ideas" : "Good ideas for now", (light && name !== "snack" ? LIGHT : m[4]).map(function (x, i) { return i && !/^Tom/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x; }).join(", ")];
+    if (pLeft > 0) o.why.push(["🍗 Protein, " + fmt(pLeft) + " g to go", "Keeps you full for longer and helps your muscles recover."]);
+    o.why.push(name === "breakfast" ? ["⚡ Steady energy", "Protein and fibre keep you going longer than something sweet."] : name === "snack" ? ["🙂 Easier dinner", "A small snack now can stop you from arriving at dinner starving."] : ["🥬 Vegetables", "Their fibre fills you up for few calories and feeds your gut."]);
+    return o;
+  }
+  function sumWater(t, hr) {
+    var goal = t.goals.water, have = t.water || 0, left = goal - have, night = hr >= 21.5 || hr < 4;
+    var o = { e: "💧", pct: have / goal, l: fmt(have) + " of " + fmt(goal) + " ml", r: left > 0 ? fmt(left) + " ml to go" : "Goal reached ✓", why: [] };
+    if (left <= 0) { o.title = "Water goal reached"; o.sub = "Nothing more to do today"; o.done = true; o.nudge = dayPick(["You did it. Every cell in your body says thanks 💙", "Goal reached. Just sip when you're thirsty now 💙"]); return o; }
+    if (night) { o.title = "Winding down"; o.sub = fmt(left) + " ml short of today's goal"; o.done = true; o.nudge = hr < 4 ? "It's still night. Start fresh with a glass when you wake up 🌙" : "A few sips are enough now, so you can sleep without getting up. Tomorrow is a new glass 🌙"; return o; }
+    var pace = goal * Math.min(1, Math.max(0, (hr - 6) / 15)), cups = Math.ceil(left / 250), behind = have < pace - 300;
+    o.title = !have ? "First glass of the day" : behind ? "Time for a drink" : "You're on track"; o.sub = "About " + cups + (cups === 1 ? " glass" : " glasses") + " to go";
+    o.nudge = !have && hr < 11 ? dayPick(["Wake your body up. Drink a glass of water before anything else 💧", "You slept for hours without water. Start with one glass now 💧"])
+      : !have ? "Nothing logged yet today. Go get a glass now, or add the ones you forgot 💧"
+      : behind ? dayPick(["You're a little behind. Take a short break and drink a full glass 💧", "Your body is waiting. Stand up, stretch, and get some water 💧"])
+      : dayPick(["Nice pace. One more glass on your next break keeps it going 💧", "You're doing great. Keep your bottle close 💧"]);
+    o.ideas = ["Your next step", "One 250 ml glass brings you to " + fmt(have + 250) + " ml."];
+    o.why = [hr < 12 ? ["🧠 Clear head", "Being even a little dehydrated can make you feel tired and less focused."] : ["🔋 Afternoon energy", "Feeling tired or headachy can simply be thirst."], ["🫘 Happy kidneys", "Enough water helps them clear waste and lowers the chance of kidney stones."]];
+    return o;
+  }
+  function sumMoney(t, hr) {
+    var goal = t.goals.budget || 240, spent = t.spent || 0, left = goal - spent, list = t.spends || [];
+    var good = (t.history || []).filter(function (x) { return x.day < t.day && x.day.slice(0, 7) === t.day.slice(0, 7) && x.spent != null && x.spent <= goal; }).length;
+    var o = { e: left < 0 ? "🫙" : "💰", pct: spent / goal, hot: left < 0, l: baht(spent) + " of " + baht(goal) + " baht", r: left >= 0 ? baht(left) + " baht left" : baht(-left) + " baht over", why: [] };
+    o.title = left < 0 ? "Over today's budget" : !spent ? "Nothing spent yet" : left < goal * .25 ? "Almost used up" : baht(left) + " baht left";
+    o.sub = "Budget " + baht(goal) + " baht a day";
+    if (left < 0) o.nudge = hr >= 4 && hr < 20 ? "It happens. Hold off on anything that can wait, and let tomorrow start clean 💛" : "It happens. Tomorrow you get a fresh " + baht(goal) + " baht 💛";
+    else if (hr >= 20) { o.done = true; o.nudge = dayPick(["The day is almost over and you're still under budget 👏", "Nearly there. Keep your wallet closed and today is a win 👏"]); }
+    else if (!spent) o.nudge = dayPick(["A full budget and a fresh day. Spend it on what really feeds you 🌱", "Clean start. Decide what matters today before you buy anything 🌱"]);
+    else if (left < goal * .25) o.nudge = "Go slow now. " + baht(left) + " baht has to last until tonight, so keep it for food 🍚";
+    else o.nudge = dayPick(["You're in control today. Keep it going 💪", "Good job so far. Before the next buy, ask if you'd still want it tomorrow 💭"]);
+    if (list.length && !o.done) o.ideas = ["What you've spent on", list.map(function (r) { return (r.what || "Purchase") + " " + baht(r.baht); }).join(", ")];
+    if (left >= 0) {
+      o.why.push(["🏆 Your month", good ? good + (good === 1 ? " day" : " days") + " within budget so far. Stay within it today and it's " + (good + 1) + "." : "Stay within budget today and it's your first win this month."]);
+      if (left >= 10 && spent && !o.done) o.why.push(["🐷 It adds up", "Saving " + baht(Math.floor(left / 10) * 10) + " baht a day is about " + baht(Math.floor(left / 10) * 300) + " baht in a month."]);
+    }
+    return o;
+  }
+  function drawSum(id, head, go, to, o) {
+    var el = $(id); el.textContent = "";
+    var kids = [h("h2", { text: head }), h("div", { class: "top" }, [h("div", { class: "be", "aria-hidden": "true", text: o.e }), h("div", {}, [h("h3", { text: o.title }), h("p", { text: o.sub })])]), h("p", { class: "nudge", text: o.nudge })];
+    if (o.ideas) kids.push(h("p", { class: "st", text: o.ideas[0] }), h("p", { class: "ideas", text: o.ideas[1] }));
+    if (o.why.length) kids.push(h("p", { class: "st", text: "Why it's worth it" }), h("ul", { class: "why" }, o.why.map(function (w) { return h("li", {}, [h("b", { text: w[0] }), w[1]]); })));
+    kids.push(h("div", { class: "pbar" + (o.hot ? " hot" : "") }, [h("i", { style: "width:" + Math.min(100, Math.round(o.pct * 100)) + "%" })]), h("div", { class: "prow" }, [h("span", { text: o.l }), h("span", { text: o.r })]));
+    kids.push(h("button", { class: "go" + (o.done ? " done" : ""), text: go, onclick: function () { setTab(to, 1); } }));
+    kids.forEach(function (k) { el.appendChild(k); });
+  }
+  function renderNow(t) {
+    var n = new Date(), hr = n.getHours() + n.getMinutes() / 60;
+    $("today-hello").textContent = hr >= 4 && hr < 12 ? "Good morning" : hr >= 12 && hr < 17 ? "Good afternoon" : "Good evening";
+    $("today-emo").textContent = hr >= 6 && hr < 18 ? "☀️" : "🌙";
+    // Saved numbers from yesterday wait for today's: they'd give the wrong advice.
+    if (!t || t.day !== dayKey()) { ["s-food", "s-water", "s-money"].forEach(function (id, i) { $(id).textContent = ""; $(id).appendChild(h("h2", { text: ["🍽️ Food", "💧 Water", "💰 Money"][i] })); $(id).appendChild(h("div", { class: "empty", text: key() ? "Loading…" : "Your day shows here once the app key is set." })); }); return; }
+    drawSum("s-food", "🍽️ Food", "🍽️ Go to Food", "food", sumFood(t, hr));
+    drawSum("s-water", "💧 Water", "💧 Go to Water", "water", sumWater(t, hr));
+    drawSum("s-money", "💰 Money", "💰 Go to Money", "money", sumMoney(t, hr));
+  }
+  var shown = null;
+  setInterval(function () { if (!document.hidden && tab === "today") renderNow(shown); }, 60000);
   function renderHome(t) {
+    shown = t; renderNow(t);
     $("today-label").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
     ["g-food", "g-water", "g-money", "m-food", "m-water", "m-money"].forEach(function (id) { $(id).textContent = ""; });
     if (!t) { ["g-food", "g-water", "g-money"].forEach(function (id) { $(id).appendChild(h("div", { class: "empty", text: key() ? "Loading…" : "Your gauges show here once the app key is set." })); }); return; }
