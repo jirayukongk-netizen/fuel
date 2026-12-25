@@ -1150,7 +1150,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     var F = { food: [["name", "What you ate"], ["kcal", "Calories (kcal)"], ["protein", "Protein (g)"]], drinks: [["name", "What you drank"], ["ml", "Amount (ml)"]], spends: [["what", "What you paid for"], ["baht", "Price (baht)"], ["category", "Category"]] }[list], ins = {};
     var fields = F.map(function (f) {
       var k = f[0], el, num = /kcal|protein|ml|baht/.test(k);
-      if (k === "category") { el = h("select", { class: "field" }, Object.keys(CAT_EMOJI).map(function (c) { return h("option", { value: c, text: c }); })); el.value = CAT_EMOJI[r.category] ? r.category : "Miscellaneous"; }
+      if (k === "category") { el = h("select", { class: "field" }, Object.keys(CAT_EMOJI).concat(r.category && !CAT_EMOJI[r.category] ? r.category : []).map(function (c) { return h("option", { value: c, text: c }); })); el.value = r.category || "Miscellaneous"; }
       else { el = h("input", { class: "field", autocomplete: "off", enterkeyhint: "done", inputmode: num ? (k === "baht" ? "decimal" : "numeric") : null, maxlength: num ? 10 : 160 }); el.value = r[k] == null ? "" : num ? String(r[k]) : r[k]; el.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); save(); } }); }
       ins[k] = el; return h("label", { class: "ef" + (num && list === "food" ? " half" : "") }, [f[1], el]);
     });

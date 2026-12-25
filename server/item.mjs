@@ -55,7 +55,7 @@ function cleanSet(list, s) {
   let out;
   if (list === "food") out = { name: name(s.name), kcal: num(s.kcal, 0, 10000), protein: num(s.protein, 0, 1000) };
   else if (list === "drinks") out = { name: name(s.name), ml: num(s.ml, 1, 10000) };
-  else out = { what: name(s.what), category: SPEND_CATS.includes(s.category) ? s.category : null, baht: num(s.baht, 0.01, 1e6) };
+  else out = { what: name(s.what), category: name(s.category), baht: num(s.baht, 0.01, 1e6) };
   for (const k of ["kcal", "protein", "ml"]) if (typeof out[k] === "number") out[k] = Math.round(out[k]);
   if (typeof out.baht === "number") out.baht = Math.round(out.baht * 100) / 100;
   return Object.values(out).every((v) => v !== null && v !== "") && out.ml !== 0 && out.baht !== 0 ? out : null;
@@ -111,6 +111,8 @@ export default async (req) => {
     const row = find(t[list], todays, list, q);
     if (!row) return json(409, { error: "changed", today: await buildToday(day) });
     if (edit) {
+      // One of Fuel's own categories, or the one the row already has (the chat uses a few more).
+      if (set.category && set.category !== row.category && !SPEND_CATS.includes(set.category)) return json(400, { error: "bad request" });
       await change(day, todays, list, row, set);
       await forgetDay(day).catch(() => {});
       return json(200, { ok: true, today: await buildToday(day) });
