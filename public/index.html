@@ -362,6 +362,13 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   #home .histbox{flex:1 1 auto;display:flex;flex-direction:column}
   #home .histbox .hist{flex:1 1 auto;display:flex;flex-direction:column}
   #home .histbox .hist .plot{flex:1 1 auto;height:auto;min-height:100px}
+  /* Food, Water, Money: the left side (gauge and calendar) sets the height. A long list scrolls inside its own box instead of stretching the page. */
+  #home .fitpane{contain:size;min-height:480px}
+  #home .fitpane > .fit{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+  #home .fitpane > .fit > h2{flex:none}
+  #home .fitpane .fitin{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;margin-right:-8px;padding-right:8px}
+  #home .fitpane .fitin.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 38px),transparent);mask-image:linear-gradient(#000 calc(100% - 38px),transparent)}
+  #home .fitpane > .card:last-child{flex:1 0 auto;margin-bottom:14px}
 }
 /* Today: a nudge, what's next and why it's good, for food, water and money */
 #today-hello{font-size:28px;letter-spacing:-.02em;line-height:1.15;margin:4px 2px 14px;font-weight:750}
@@ -391,7 +398,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v6.0</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v6.1</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -414,8 +421,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     <div class="card"><h2>🔥 Calories today</h2><div id="g-food"></div></div>
     <button class="wrapbtn" id="wrap-btn"><span class="gift" aria-hidden="true">🎁</span><span><b>Let's see your Wrapped</b><small id="wrap-sub">Your month in food, as a story</small></span><span aria-hidden="true">›</span></button>
     <div class="card"><h2 class="mtitle">This month</h2><div id="m-food"></div></div>
-    </div><div class="pane">
-    <div class="card"><h2>What you ate today</h2><div class="list" id="food-list"><div class="empty">Nothing logged yet today.</div></div></div>
+    </div><div class="pane fitpane">
+    <div class="card fit"><h2>What you ate today</h2><div class="fitin"><div class="list" id="food-list"><div class="empty">Nothing logged yet today.</div></div></div></div>
     <div class="card"><h2>Last 7 days</h2><div class="histbox" id="history"><div class="empty">No days yet.</div></div></div>
     </div>
   </section>
@@ -423,8 +430,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     <div class="pane">
     <div class="card"><h2>Water today</h2><div id="g-water"></div></div>
     <div class="card"><h2 class="mtitle">This month</h2><div id="m-water"></div></div>
-    </div><div class="pane">
-    <div class="card"><h2>What you drank today</h2><div class="list" id="drink-list"></div><div class="warns" id="drink-warns"></div></div>
+    </div><div class="pane fitpane">
+    <div class="card fit"><h2>What you drank today</h2><div class="fitin"><div class="list" id="drink-list"></div><div class="warns" id="drink-warns"></div></div></div>
     <div class="card"><h2>Last 7 days</h2><div class="histbox" id="history-water"><div class="empty">No days yet.</div></div></div>
     </div>
   </section>
@@ -432,8 +439,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     <div class="pane">
     <div class="card"><h2>💰 Money today</h2><div id="g-money"></div></div>
     <div class="card"><h2 class="mtitle">This month</h2><div id="m-money"></div></div>
-    </div><div class="pane">
-    <div class="card"><h2>What you spent today</h2><div class="list" id="spend-list"></div></div>
+    </div><div class="pane fitpane">
+    <div class="card fit"><h2>What you spent today</h2><div class="fitin"><div class="list" id="spend-list"></div></div></div>
     <div class="card"><h2>Last 7 days</h2><div class="histbox" id="history-money"><div class="empty">No days yet.</div></div></div>
     </div>
   </section>
@@ -471,7 +478,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 6.0; // same as VERSION in lib/common.mjs
+  var APP_V = 6.1; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1397,6 +1404,12 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     drawSum("s-money", "💰 Money", "💰 Go to Money", "money", sumMoney(t, hr), function () { return moneyGauge(t); }, [t.spent, t.goals, t.spends]);
   }
   var shown = null;
+  // A list with more below fades out at the bottom, so it's clear that it scrolls.
+  function fitMore(el) { el.classList.toggle("more", el.scrollHeight - el.scrollTop - el.clientHeight > 6); }
+  document.querySelectorAll(".fitin").forEach(function (el) {
+    el.addEventListener("scroll", function () { fitMore(el); }, { passive: true });
+    if (window.ResizeObserver) { var ro = new ResizeObserver(function () { fitMore(el); }); ro.observe(el); [].forEach.call(el.children, function (c) { ro.observe(c); }); }
+  });
   setInterval(function () { if (!document.hidden && tab === "today") renderNow(shown); }, 60000);
   function renderHome(t) {
     shown = t; renderNow(t);
