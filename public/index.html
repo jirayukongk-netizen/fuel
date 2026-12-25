@@ -1190,7 +1190,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     }, function () { done(); toast("You're offline, so your edit wasn't saved.", 5000); if (state.today) { state.today = edited(state.today, Object.assign({}, ed, { set: r })); store(CACHE, state.today); renderHome(state.today); } }).then(function () { state.saving--; });
   }
   // Was a purchase worth it? Asked for the kind of things you buy on impulse.
-  var WORTH = { useful: ["🙌", "Must-have"], crap: ["💩", "Crap"] };
+  var WORTH = { useful: ["🙌", "Legit"], crap: ["💩", "Crap"] };
   function asksWorth(x) { return !!x.worth || x.category === "Online purchases" || x.category === "Miscellaneous"; }
   function worthButtons(now, pick) {
     return h("div", { class: "actions" }, ["useful", "crap"].map(function (k) {
@@ -1200,7 +1200,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   function askWorth(i, label, r) {
     var pick = function (k) { box.remove(); if (k === (r.worth || "")) return; saveRow("spends", i, label, r, { worth: k }); toast(k === "useful" ? "🙌 Money well spent" : k ? "💩 Noted. Next time, maybe not." : "Answer removed"); };
     var box = h("div", { class: "modal", role: "dialog", "aria-modal": "true", onclick: function (e) { if (e.target === box) box.remove(); } }, [h("div", { class: "box" }, [
-      h("h3", { text: "Crap or must-have?" }), h("div", { class: "muted", style: "font-size:14px;margin-bottom:14px", text: (r.what || "Purchase") + ", " + baht(r.baht) + " baht" }),
+      h("h3", { text: "Crap or legit?" }), h("div", { class: "muted", style: "font-size:14px;margin-bottom:14px", text: (r.what || "Purchase") + ", " + baht(r.baht) + " baht" }),
       worthButtons(r.worth, pick),
       h("button", { class: "btn", style: "width:100%;margin-top:10px", text: r.worth ? "Clear my answer" : "Not sure yet", onclick: function () { pick(""); } })
     ])]);
@@ -1209,7 +1209,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   function worthChip(i, label, r) {
     if (!asksWorth(r)) return null;
     var w = WORTH[r.worth];
-    return h("button", { class: "worth " + (w ? r.worth : ""), text: w ? w[0] + " " + w[1] : "🤔 Crap or must-have?", onclick: function () { askWorth(i, label, r); }, onpointerdown: function (e) { e.stopPropagation(); } });
+    return h("button", { class: "worth " + (w ? r.worth : ""), text: w ? w[0] + " " + w[1] : "🤔 Crap or legit?", onclick: function () { askWorth(i, label, r); }, onpointerdown: function (e) { e.stopPropagation(); } });
   }
   // Today's numbers with one row changed.
   function edited(t, ed) {
@@ -1821,7 +1821,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
           if (!asksWorth(x)) return null;
           var q = h("div", { class: "worthq" });
           (function draw() {
-            q.textContent = ""; q.appendChild(h("p", { text: (spend.length > 1 ? x.what + ": crap" : "Crap") + " or must-have?" }));
+            q.textContent = ""; q.appendChild(h("p", { text: (spend.length > 1 ? x.what + ": crap" : "Crap") + " or legit?" }));
             q.appendChild(worthButtons(x.worth, function (k) { if (x.worth === k) return; var old = Object.assign({}, x); x.worth = k; draw(); saveRow("spends", 0, "", Object.assign(old, { entry: entry.id, ix: ix }), { worth: k }); }));
           })();
           return q;
