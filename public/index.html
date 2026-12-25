@@ -370,6 +370,9 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   #home .fitpane > .card.fit{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
   #home .fitpane > .fit > h2{flex:none}
   #home .fitpane .fitin{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;margin-right:-8px;padding-right:8px}
+  /* While a list scrolls, the whole card belongs to it: a swipe inside never moves the page, even at the top or bottom of the list. Swipe outside the card to move the page. */
+  #home .fitpane .fitin.scrolls{overscroll-behavior:contain;touch-action:pan-y;margin:0 -16px -16px;padding:0 16px 16px}
+  #home .fitpane .fit:has(.fitin.scrolls) > h2{touch-action:none;margin:-16px -16px 0;padding:16px 16px 10px}
   #home .fitpane .fitin.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 38px),transparent);mask-image:linear-gradient(#000 calc(100% - 38px),transparent)}
 }
 /* Today: a nudge, what's next and why it's good, for food, water and money */
@@ -400,7 +403,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v6.3</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v6.4</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -480,7 +483,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 6.3; // same as VERSION in lib/common.mjs
+  var APP_V = 6.4; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1424,9 +1427,16 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     ["g-food", "m-food", "food-list", "g-water", "m-water", "drink-list", "drink-warns", "g-money", "m-money", "spend-list"].forEach(function (id) { wo.observe($(id)); });
   }
   // A list with more below fades out at the bottom, so it's clear that it scrolls.
-  function fitMore(el) { el.classList.toggle("more", el.scrollHeight - el.scrollTop - el.clientHeight > 6); }
+  function fitMore(el) {
+    el.classList.toggle("scrolls", WIDE.matches && el.scrollHeight - el.clientHeight > 6);
+    el.classList.toggle("more", el.scrollHeight - el.scrollTop - el.clientHeight > 6);
+  }
   document.querySelectorAll(".fitin").forEach(function (el) {
     el.addEventListener("scroll", function () { fitMore(el); }, { passive: true });
+    // Swiping on the card's title scrolls the list too.
+    var head = el.parentNode.querySelector("h2"), y = null;
+    head.addEventListener("touchstart", function (e) { y = el.classList.contains("scrolls") && e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+    head.addEventListener("touchmove", function (e) { if (y === null) return; var n = e.touches[0].clientY; el.scrollTop += y - n; y = n; }, { passive: true });
     if (window.ResizeObserver) { var ro = new ResizeObserver(function () { fitMore(el); }); ro.observe(el); [].forEach.call(el.children, function (c) { ro.observe(c); }); }
   });
   setInterval(function () { if (!document.hidden && tab === "today") renderNow(shown); }, 60000);
