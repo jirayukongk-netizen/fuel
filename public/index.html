@@ -387,7 +387,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.7</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.8</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -398,8 +398,9 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   </div>
 
   <section id="tab-today">
-    <div class="pane"><h2 id="today-hello">Hello</h2><div class="card sum f" id="s-food"></div>
+    <div class="pane"><h2 id="today-hello">Hello</h2>
     <button class="wrapbtn" id="wrap-btn2"><span class="gift" aria-hidden="true">🎁</span><span><b>Let's see your Wrapped</b><small id="wrap-sub2">Your month in food, as a story</small></span><span aria-hidden="true">›</span></button>
+    <div class="card sum f" id="s-food"></div>
     </div>
     <div class="pane"><div class="card sum w" id="s-water"></div><div class="card sum m" id="s-money"></div></div>
   </section>
@@ -465,7 +466,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 5.7; // same as VERSION in lib/common.mjs
+  var APP_V = 5.8; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1260,7 +1261,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   function sumFood(t, hr) {
     var goal = t.goals.kcal, left = goal - (t.kcal || 0), pLeft = Math.max(0, t.goals.protein - (t.protein || 0));
     var o = { e: "🌙", pct: (t.kcal || 0) / goal, hot: left < 0, l: fmt(t.kcal) + " of " + fmt(goal) + " kcal", r: fmt(t.protein) + " of " + fmt(t.goals.protein) + " g protein",
-      sub: left >= 0 ? fmt(left) + " kcal left today" : fmt(-left) + " kcal over today", had: eaten(t), why: [] };
+      sub: left >= 0 ? fmt(left) + " kcal left today" : fmt(-left) + " kcal over today", review: ["How you've eaten today", foodReview(t)], why: [] };
     var m = MEALS.filter(function (x) { return hr >= x[0] && hr < x[1]; })[0];
     if (!m) {
       o.title = "Kitchen's closed"; o.done = true;
@@ -1291,7 +1292,48 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     o.why.push(name === "breakfast" ? ["⚡ Steady energy", "Protein and fibre keep you going longer than something sweet."] : name === "snack" ? ["🙂 Easier dinner", "A small snack now can stop you from arriving at dinner starving."] : ["🥬 Vegetables", "Their fibre fills you up for few calories and feeds your gut."]);
     return o;
   }
-  function eaten(t) { return (t.food || []).filter(function (r) { return r.kcal > 0; }).map(function (r) { return (r.name || "Food") + " " + fmt(r.kcal) + " kcal"; }).join(", "); }
+  // How well you've eaten so far, instead of a list of everything.
+  function foodReview(t) {
+    var list = (t.food || []).filter(function (r) { return r.kcal > 0; }), kcal = 0, pro = 0, bad = 0, good = 0, worst = null, poor = 0, fine = 0, rated = 0, out = [];
+    if (!list.length) return out;
+    list.forEach(function (r) {
+      kcal += r.kcal; pro += r.protein || 0;
+      if (r.verdict) { rated++; if (r.verdict === "poor") poor++; if (r.verdict === "good") fine++; }
+      if (r.fat === "mostly unhealthy" && r.fatAmount !== "almost none" && r.fatAmount !== "a little") { bad += r.kcal; if (!worst || r.kcal > worst.kcal) worst = r; }
+      if (r.fat === "mostly healthy") good += r.kcal;
+    });
+    var share = pro * 4 / kcal, name = worst ? String(worst.name || "one dish") : "";
+    out.push(Math.max(pro, t.protein || 0) >= t.goals.protein ? ["👍 Protein: goal reached", "That's great for your muscles, and it keeps you full."]
+      : share >= .2 ? ["👍 Protein: good", "You've picked food that's high in protein. Keep that up."]
+      : share >= .13 ? ["😐 Protein: okay", "Not bad. Add an egg, chicken, fish or yogurt next time."]
+      : ["👎 Protein: low so far", "Mostly carbs or fat until now. Make protein the star of your next meal."]);
+    if (bad >= kcal * .3) out.push(["👎 Fats: not so good", "Biggest reason: " + name + ". Go for grilled, steamed or soup next."]);
+    else if (worst) out.push(["😐 Fats: mixed", "Mostly fine, just watch " + name + "."]);
+    else if (good >= kcal * .25) out.push(["👍 Fats: the good kind", "Healthy fats like fish, eggs or nuts are good for your heart."]);
+    else if (rated) out.push(["👍 Fats: no problem", "Nothing very fatty or deep-fried so far."]);
+    var sweet = (t.drinks || []).filter(function (d) { return d.sugary; }).length;
+    if (sweet) out.push(["👎 Sugar: " + (sweet > 1 ? sweet + " sweet drinks" : "a sweet drink"), "Those calories go down fast and don't fill you up. Make the next one water."]);
+    else if (rated > 1 && fine > rated / 2 && !poor) out.push(["🌟 Overall: eating well", "Most of what you chose today is a good choice."]);
+    return out;
+  }
+  // Only what's worth knowing about your spending: regrets, big spending, or that you're doing well.
+  function moneyReview(t, goal) {
+    var list = t.spends || [], out = [], crap = 0, gem = 0, ask = 0, cats = {};
+    if (!list.length) return out;
+    var spent = t.spent || 0, FOOD = { Food: 1, "Food and drinks": 1, Drinks: 1 };
+    list.forEach(function (r) {
+      var v = r.baht || 0, c = FOOD[r.category] ? "Food and drinks" : r.category || "Miscellaneous";
+      cats[c] = (cats[c] || 0) + v;
+      if (r.worth === "crap") crap += v; else if (r.worth === "useful") gem += v; else if (asksWorth(r)) ask++;
+    });
+    var top = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; })[0], big = cats[top] >= goal * .5;
+    if (crap) out.push(["💩 " + baht(crap) + " baht on crap", "You said it wasn't worth it. Remember that feeling before the next one."]);
+    if (big) out.push(["⚠️ Big spending: " + top.toLowerCase(), baht(cats[top]) + " baht, which is " + Math.round(cats[top] / goal * 100) + "% of your daily budget." + (top === "Food and drinks" ? " Go simple for the next meal." : "")]);
+    if (gem) out.push(["💎 " + baht(gem) + " baht on something useful", "You called it a gem, so that's money well spent."]);
+    if (ask) out.push(["🤔 " + (ask > 1 ? ask + " buys" : "1 buy") + " to rate", "Gem or crap? Tell me in the Money tab."]);
+    if (!crap && !big && spent <= goal) out.unshift(["👍 You're doing well", ask ? "No big spending so far today." : "No big spending and nothing wasteful so far today."]);
+    return out;
+  }
   function sumWater(t, hr) {
     var goal = t.goals.water, have = t.water || 0, left = goal - have, night = hr >= 21.5 || hr < 4;
     var o = { e: "💧", pct: have / goal, l: fmt(have) + " of " + fmt(goal) + " ml", r: left > 0 ? fmt(left) + " ml to go" : "Goal reached ✓", why: [] };
@@ -1308,7 +1350,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     return o;
   }
   function sumMoney(t, hr) {
-    var goal = t.goals.budget || 240, spent = t.spent || 0, left = goal - spent, list = t.spends || [];
+    var goal = t.goals.budget || 240, spent = t.spent || 0, left = goal - spent, crap = (t.spends || []).some(function (r) { return r.worth === "crap"; });
     var good = (t.history || []).filter(function (x) { return x.day < t.day && x.day.slice(0, 7) === t.day.slice(0, 7) && x.spent != null && x.spent <= goal; }).length;
     var o = { e: left < 0 ? "🫙" : "💰", pct: spent / goal, hot: left < 0, l: baht(spent) + " of " + baht(goal) + " baht", r: left >= 0 ? baht(left) + " baht left" : baht(-left) + " baht over", why: [] };
     o.title = left < 0 ? "Over today's budget" : !spent ? "Nothing spent yet" : left < goal * .25 ? "Almost used up" : baht(left) + " baht left";
@@ -1317,8 +1359,9 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     else if (hr >= 20) { o.done = true; o.nudge = dayPick(["The day is almost over and you're still under budget 👏", "Nearly there. Keep your wallet closed and today is a win 👏"]); }
     else if (!spent) o.nudge = dayPick(["A full budget and a fresh day. Spend it on what really feeds you 🌱", "Clean start. Decide what matters today before you buy anything 🌱"]);
     else if (left < goal * .25) o.nudge = "Go slow now. " + baht(left) + " baht has to last until tonight, so keep it for food 🍚";
+    else if (crap) o.nudge = "Still within budget, but one of those buys wasn't worth it. Make the next one count 💭";
     else o.nudge = dayPick(["You're in control today. Keep it going 💪", "Good job so far. Before the next buy, ask if you'd still want it tomorrow 💭"]);
-    if (list.length && !o.done) o.ideas = ["What you've spent on", list.map(function (r) { return (r.what || "Purchase") + " " + baht(r.baht); }).join(", ")];
+    o.review = ["How your spending looks", moneyReview(t, goal)];
     if (left >= 0) {
       o.why.push(["🏆 Your month", good ? good + (good === 1 ? " day" : " days") + " within budget so far. Stay within it today and it's " + (good + 1) + "." : "Stay within budget today and it's your first win this month."]);
       if (left >= 10 && spent && !o.done) o.why.push(["🐷 It adds up", "Saving " + baht(Math.floor(left / 10) * 10) + " baht a day is about " + baht(Math.floor(left / 10) * 300) + " baht in a month."]);
@@ -1332,7 +1375,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     var el = $(id), sig = JSON.stringify([o, data]); if (drawn[id] === sig) return;
     drawn[id] = sig; el.textContent = "";
     var kids = [h("h2", { text: head }), h("div", { class: "top" }, [h("div", { class: "be", "aria-hidden": "true", text: o.e }), h("div", {}, [h("h3", { text: o.title }), h("p", { text: o.sub })])]), h("p", { class: "nudge", text: o.nudge }), h("div", { class: "pic" }, [pic()])];
-    if (o.had) kids.push(h("p", { class: "st", text: "What you've eaten" }), h("p", { class: "ideas", text: o.had }));
+    if (o.review && o.review[1].length) kids.push(h("p", { class: "st", text: o.review[0] }), h("ul", { class: "why" }, o.review[1].map(function (w) { return h("li", {}, [h("b", { text: w[0] }), w[1]]); })));
     if (o.ideas) kids.push(h("p", { class: "st", text: o.ideas[0] }), h("p", { class: "ideas", text: o.ideas[1] }));
     if (o.why.length) kids.push(h("p", { class: "st", text: "Why it's worth it" }), h("ul", { class: "why" }, o.why.map(function (w) { return h("li", {}, [h("b", { text: w[0] }), w[1]]); })));
     kids.push(h("button", { class: "go" + (o.done ? " done" : ""), text: go, onclick: function () { setTab(to, 1); } }));
