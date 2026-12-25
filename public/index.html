@@ -371,7 +371,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .sum .why{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:14.5px;line-height:1.42;color:var(--muted)}.sum .why b{display:block;color:var(--text);font-weight:650}
 .sum .pbar{margin:16px 0 8px}.sum .prow{font-size:14px;gap:10px}
 .sum.f .pbar i{background:linear-gradient(90deg,#f59e0b,#ec4899);box-shadow:none}.sum.w .pbar i{background:linear-gradient(90deg,#60a5fa,#22d3ee);box-shadow:none}.sum.m .pbar i{background:linear-gradient(90deg,#34d399,#fbbf24);box-shadow:none}.sum .pbar.hot i{background:#f87171}
-.sum .pic{margin:14px 0 2px}
+.sum .pic{margin:0 0 2px;padding-top:44px} /* room above the pictures for the floating emojis */
 .sum .go{display:block;width:100%;min-height:52px;margin-top:14px;border-radius:17px;font-weight:700;font-size:17px;color:#1b1038}
 .sum.f .go{background:linear-gradient(135deg,#fde68a,#fb923c 55%,#f9a8d4)}.sum.w .go{background:linear-gradient(135deg,#bfdbfe,#60a5fa 50%,#67e8f9)}.sum.m .go{background:linear-gradient(135deg,#a7f3d0,#34d399 50%,#fde68a)}
 .sum .go.done{background:rgba(255,255,255,.1);color:var(--text)}
@@ -387,7 +387,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.8</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.9</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -466,7 +466,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 5.8; // same as VERSION in lib/common.mjs
+  var APP_V = 5.9; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
