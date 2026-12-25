@@ -19,7 +19,7 @@ The counting box picks its words by what is being logged (food, water, money): `
 ## Editing today's rows (from 5.5)
 
 Press and hold a row to edit or delete it (`server/item.mjs`). An edit changes the row on Notion, recounts that day's totals and updates Fuel's own log.
-Online and miscellaneous purchases ask "Crap or clutch?" (clutch is stored as `useful`). The answer is only kept in Redis (`worth` on the purchase, or `fuel:worth` for rows added from the chat).
+Online and miscellaneous purchases ask "Crap or must-have?" (must-have is stored as `useful`). The answer is only kept in Redis (`worth` on the purchase, or `fuel:worth` for rows added from the chat).
 
 ## Wrapped
 
