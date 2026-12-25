@@ -416,7 +416,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v6.6</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v6.7</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -496,7 +496,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 6.6; // same as VERSION in lib/common.mjs
+  var APP_V = 6.7; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1426,16 +1426,11 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   // and to the left, under the calendar, once they don't. After that the list grows down to the end of the graph, then scrolls.
   var WIDE = window.matchMedia("(orientation:landscape) and (min-width:660px) and (min-height:480px)");
   function placeWeek(sec) {
-    if (sec.classList.contains("hidden")) return;
-    if (!WIDE.matches) { sec.querySelector(".fit").style.maxHeight = ""; return; }
+    if (!WIDE.matches || sec.classList.contains("hidden")) return;
     var week = sec.querySelector(".week"), right = sec.querySelector(".fitpane"), left = sec.querySelector(".pane:not(.fitpane)"), card = right.querySelector(".fit"), box = card.querySelector(".fitin"), room = 0;
     [].forEach.call(left.children, function (c) { if (c !== week) room += c.offsetHeight + 14; });
-    // The list box ends just above the buttons at the bottom, so all of it is on screen.
-    var btns = document.querySelector("#dock .buttons");
-    if (btns.offsetHeight) card.style.maxHeight = Math.max(200, Math.floor(btns.getBoundingClientRect().top - 12 - card.getBoundingClientRect().top - $("scroll").scrollTop)) + "px";
-    var most = (parseFloat(card.style.maxHeight) || 1e5) + 14;
     var need = box.getBoundingClientRect().top - card.getBoundingClientRect().top + box.scrollHeight + 31, // 17 under the list, 14 between cards
-       to = Math.min(need, most) + week.offsetHeight + 14 <= room ? right : left;
+       to = need + week.offsetHeight + 14 <= room ? right : left;
     if (week.parentNode !== to) to.appendChild(week);
   }
   function placeWeeks() { ["tab-food", "tab-water", "tab-money"].forEach(function (id) { placeWeek($(id)); }); }
