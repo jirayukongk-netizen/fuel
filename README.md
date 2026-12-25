@@ -10,6 +10,12 @@ Food, water and money logger. Built from the Netlify version (`fuel-netlify`) wi
   `PROTEIN_GOAL`, `WATER_GOAL`, `DAILY_BUDGET`, `FOOD_DAILY_LIMIT`, `GEMINI_MODEL`.
 - Setup steps in Thai: `SETUP-TH.md`.
 
+## Photos and labels (from 5.3)
+
+A photo opens its own page with the picture and a description box; both go to Gemini together. When there's a nutrition label, Gemini copies the
+printed numbers for one serving and how many servings were had into the item's `label`, and `parseResult` does the multiplying.
+The counting box picks its words by what is being logged (food, water, money): `kinds()` in `public/index.html`.
+
 ## Wrapped
 
 `/api/wrapped?period=2026-12` (or `2026`) reads the whole food and water log from Notion and works out the highlights (`lib/wrapped.mjs`).

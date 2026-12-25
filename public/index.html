@@ -181,10 +181,6 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 /* ---------- input dock ---------- */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px 14px calc(14px + var(--safeB));background:linear-gradient(180deg,rgba(11,11,26,0),rgba(11,11,26,.92) 30%,#0b0b1a)}
 .dock-in{max-width:560px;margin:0 auto}
-.thumbs{display:flex;gap:8px;margin:0 4px 10px;overflow-x:auto}
-.thumb{position:relative;flex:none;width:62px;height:62px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-.thumb img{width:100%;height:100%;object-fit:cover}
-.thumb button{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.6);font-size:12px;line-height:20px}
 .buttons{display:flex;align-items:center;justify-content:center;gap:22px;margin-bottom:12px}
 .round{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .15s}
 .round:active{transform:scale(.93)}
@@ -212,7 +208,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .flow{max-width:560px;margin:0 auto}
 .flowtop{display:flex;justify-content:flex-end;height:44px}
 .ask{position:relative;z-index:2;border-radius:28px;padding:22px 20px;text-align:center;background:linear-gradient(160deg,#2c2456,#1a1836 70%);border:1px solid rgba(167,139,250,.45);box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 40px rgba(139,92,246,.25);transition:transform .6s cubic-bezier(.3,1.25,.4,1);animation:askin .45s cubic-bezier(.2,1.4,.4,1)}
-.mid .ask{transform:translateY(calc(36vh - 50%))}
+.mid .ask{transform:translateY(max(0px,calc(36vh - 50%)))}
 @keyframes askin{from{opacity:0;scale:.8}}
 .ask .em{font-size:68px;line-height:1.1;display:block;transition:font-size .4s}
 .ask .ph{display:block;width:100%;max-height:210px;object-fit:cover;border-radius:18px;margin-bottom:12px;transition:max-height .5s}
@@ -318,6 +314,24 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .modal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .modal .box{width:100%;max-width:560px;background:#16152e;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + var(--safeB));border:1px solid var(--line)}
 .modal h3{margin:0 0 6px}
+/* ---------- the photo page ---------- */
+.modal.pw{display:block;overflow:hidden;background:radial-gradient(60% 34% at 50% 4%,rgba(139,92,246,.34),transparent 70%),radial-gradient(50% 34% at 90% 80%,rgba(34,211,238,.13),transparent 70%),var(--bg);animation:pagein .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pagein{from{opacity:0;transform:translateY(40px)}}
+.pw .page{display:flex;flex-direction:column;gap:12px;height:100%;max-width:560px;margin:0 auto;padding:calc(12px + var(--safeT)) 16px calc(16px + var(--safeB))}
+.pw .page>*{flex:none}
+.pw-top{display:flex;align-items:center;justify-content:space-between}.pw-top h3{margin:0;font-size:22px;letter-spacing:-.02em}
+.pw .page>.pw-pic{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center}
+.pw-pic img{display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:20px;border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.pw-row{display:flex;gap:8px;align-items:center}
+.pw-row button{width:52px;height:52px;flex:none;border-radius:14px;overflow:hidden;border:2px solid transparent;background:rgba(255,255,255,.09);font-size:22px}
+.pw-row button.on{border-color:var(--violet)}.pw-row img{width:100%;height:100%;object-fit:cover;display:block}
+.pw-row .wide{width:auto;height:44px;padding:0 14px;font-size:14px;color:var(--muted)}.pw-row .rm{margin-left:auto}
+.pw label{font-weight:650;font-size:16px;margin-bottom:-4px}
+.pw textarea{width:100%;height:132px;resize:none;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:18px;color:var(--text);font:inherit;font-size:17px;line-height:1.4;padding:14px;outline:0}
+.pw textarea:focus{border-color:rgba(167,139,250,.7)}
+.pw .tip{margin:0 2px;font-size:13px;color:var(--muted)}
+.pw.typing .tip,.pw.typing .pw-row{display:none}.pw.typing .page{padding-bottom:12px;gap:10px}.pw.typing textarea{height:92px}
+.ask .fromlabel{display:inline-block;margin:8px 0;padding:6px 12px;border-radius:12px;font-size:14px;color:#a7f3d0;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3)}
 .field{width:100%;height:48px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text);font:inherit;padding:0 14px;margin:10px 0;outline:0}
 .empty{text-align:center;color:var(--dim);font-size:14px;padding:10px 0}
 .setup p{margin:4px 0 10px;color:var(--muted);font-size:14.5px}
@@ -346,7 +360,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.2</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.3</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -389,7 +403,6 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <!-- input dock -->
 <div class="dock" id="dock">
   <div class="dock-in">
-    <div class="thumbs" id="thumbs"></div>
     <div class="recbar hidden" id="recbar"><div class="bars" id="bars"></div><span id="rectime">0:00</span><button class="reccancel" id="rec-cancel">✕ Cancel</button><span class="rechint">Tap ⏹ when you're done</span></div>
     <div class="buttons">
       <button class="round" id="gallery-btn" aria-label="Choose a photo">🌄</button>
@@ -418,7 +431,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 5.2; // same as VERSION in lib/common.mjs
+  var APP_V = 5.3; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1217,11 +1230,14 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     return new Promise(function (ok, bad) {
       var url = URL.createObjectURL(file), img = new Image();
       img.onload = function () {
-        var max = 1280, w = img.naturalWidth, hh = img.naturalHeight, k = Math.min(1, max / Math.max(w, hh));
-        var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(hh * k);
-        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        // Sharp enough for the small print on a nutrition label. Four of them still fit in one request.
+        var max = 2000, w = img.naturalWidth, hh = img.naturalHeight, c = document.createElement("canvas"), dataUrl;
+        do {
+          var k = Math.min(1, max / Math.max(w, hh)); c.width = Math.round(w * k); c.height = Math.round(hh * k);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          dataUrl = c.toDataURL("image/jpeg", 0.85); max = Math.min(max, Math.max(w, hh)) * 0.8;
+        } while (dataUrl.length > 900000 && max > 500);
         URL.revokeObjectURL(url);
-        var dataUrl = c.toDataURL("image/jpeg", 0.82);
         ok({ url: dataUrl, mime: "image/jpeg", data: dataUrl.split(",")[1] });
       };
       img.onerror = function () { URL.revokeObjectURL(url); bad(new Error("photo")); };
@@ -1231,15 +1247,40 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   function addFiles(files) {
     var list = [].slice.call(files || []).slice(0, 4 - state.photos.length);
     if (!list.length) { if (files && files.length) toast("Up to 4 photos at a time"); return; }
-    Promise.all(list.map(resize)).then(function (ps) { state.photos = state.photos.concat(ps); renderThumbs(); updateSend(); },
+    Promise.all(list.map(resize)).then(function (ps) { state.photos = state.photos.concat(ps).slice(0, 4); openPhotos(state.photos.length - 1); },
       function () { toast("Couldn't open that photo"); });
   }
-  function renderThumbs() {
-    var t = $("thumbs"); t.textContent = "";
-    state.photos.forEach(function (p, i) {
-      t.appendChild(h("div", { class: "thumb" }, [h("img", { src: p.url, alt: "Photo " + (i + 1) }),
-        h("button", { "aria-label": "Remove photo", text: "✕", onclick: function () { state.photos.splice(i, 1); renderThumbs(); updateSend(); } })]));
-    });
+  // The photo page: the picture up close, with room to describe it. Photos only ever live here, never on the home screen.
+  var pw = null;
+  function openPhotos(at, text) {
+    if (pw) { pw.show(at); return; }
+    var pic = h("div", { class: "pw-pic" }), row = h("div", { class: "pw-row" }), title = h("h3");
+    var words = h("textarea", { id: "pw-text", placeholder: "What is it, how much did you have, what did it cost?" }); words.value = text == null ? ta.value : text;
+    var vv = window.visualViewport, fit = function () { // stays above the keyboard
+      if (!vv) return; var pg = box.firstChild; pg.style.height = vv.height + "px"; pg.style.transform = "translateY(" + vv.offsetTop + "px)";
+      box.classList.toggle("typing", document.documentElement.clientHeight - vv.height > 120);
+    };
+    var close = function () { if (vv) { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); } document.documentElement.classList.remove("sheet-open"); box.remove(); pw = null; };
+    var toss = function () { state.photos = []; close(); updateSend(); };
+    var box = h("div", { class: "modal pw", role: "dialog", "aria-modal": "true", "aria-label": "Your photo" }, [h("div", { class: "page" }, [
+      h("div", { class: "pw-top" }, [title, h("button", { class: "icon-btn", "aria-label": "Close and remove the photo", text: "✕", onclick: toss })]),
+      pic, row, h("label", { for: "pw-text", text: "Describe it" }), words,
+      h("p", { class: "tip", text: "Optional. I'll use the photo and your words together, and read the nutrition label if there is one." }),
+      h("div", { class: "actions" }, [h("button", { class: "btn", text: "Cancel", onclick: toss }), h("button", { class: "btn primary", text: "Log this", onclick: function () {
+        if (!key()) { askKey(); return; }
+        ta.value = words.value; close(); submit();
+      } })])
+    ])]);
+    pw = { show: function (i) {
+      var n = state.photos.length; if (!n) return toss(); i = Math.max(0, Math.min(i || 0, n - 1));
+      title.textContent = n > 1 ? "Photo " + (i + 1) + " of " + n : "Your photo";
+      pic.textContent = ""; pic.appendChild(h("img", { src: state.photos[i].url, alt: "Photo " + (i + 1) })); row.textContent = "";
+      if (n > 1) state.photos.forEach(function (p, k) { row.appendChild(h("button", { class: k === i ? "on" : "", "aria-label": "Show photo " + (k + 1), onclick: function () { pw.show(k); } }, [h("img", { src: p.url, alt: "" })])); });
+      if (n < 4) row.appendChild(h("button", { class: n > 1 ? "" : "wide", "aria-label": "Add another photo", text: n > 1 ? "＋" : "＋ Add another photo", onclick: function () { $("gallery-input").click(); } }));
+      if (n > 1) row.appendChild(h("button", { class: "wide rm", text: "Remove", onclick: function () { state.photos.splice(i, 1); pw.show(i); } }));
+    } };
+    document.documentElement.classList.add("sheet-open"); document.body.appendChild(box); pw.show(at);
+    if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); fit(); }
   }
   $("camera-btn").addEventListener("click", function () { $("camera-input").click(); });
   $("gallery-btn").addEventListener("click", function () { $("gallery-input").click(); });
@@ -1437,8 +1478,41 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   }
 
   // ---------- log something: ask, count, show ----------
-  var DOING = ["Counting calories…", "Weighing up the protein…", "Checking the fats…", "Guessing the portion…", "Comparing with the rest of your day…"];
-  var QUOTES = ["Small notes today, big changes later.", "You can't steer what you don't track.", "One meal never ruins a week.", "Every baht you write down is one you notice.", "Protein first, regrets later.", "Honest logs beat perfect days.", "Tomorrow is always a clean page.", "A glass of water is the easiest win there is.", "Knowing beats guessing.", "Spend it, eat it, but write it down."];
+  // What the counting box says and shows, by what is being logged. "any" is for when that isn't clear yet.
+  var DOING = {
+    food: ["Counting calories…", "Weighing up the protein…", "Checking the fats…", "Working out the portion…", "Comparing with the rest of your day…"],
+    water: ["Measuring your drink…", "Counting the millilitres…", "Topping up today's water…", "Checking how far your water goal is…"],
+    money: ["Counting your baht…", "Writing down what you paid…", "Finding the right category…", "Checking what's left of today's budget…"],
+    photo: ["Taking a good look at your photo…", "Looking for a label to read…", "Working out what's in the picture…"],
+    any: ["Reading your note…", "Sorting out what goes where…", "Getting the details right…"]
+  };
+  var QUOTES = {
+    any: ["Small notes today, big changes later.", "You can't steer what you don't track.", "Honest logs beat perfect days.", "Tomorrow is always a clean page.", "Knowing beats guessing."],
+    food: ["One meal never ruins a week.", "Protein first, regrets later."],
+    water: ["A glass of water is the easiest win there is.", "Sip now, thank yourself later."],
+    money: ["Every baht you write down is one you notice.", "Small spends add up, and so do small savings.", "A budget is just a plan for your baht."]
+  };
+  var POT = { food: ["🍲", "🍚", "🥚", "🍗"], water: ["🥤", "💧", "🧊", "💧"], money: ["👛", "💵", "🪙", "🧾"], any: ["📒", "✏️", "✨", "📝"], photo: ["📷", "🔎", "✨", "🏷️"] };
+  var W_MONEY = /\d\s*(?:baht|thb|b)\b|฿|บาท|จ่าย|\b(?:baht|paid|pay|spent|spend|cost)\b/i;
+  var W_SPENDONLY = /\b(?:gas|petrol|fuel|taxi|grab|bolt|bts|mrt|bus|train|parking|toll|shopee|lazada|online|rent|bill|electricity|phone|clothes|shirt|shoes|haircut|laundry|groceries)\b/gi;
+  var W_DRINK = /\b(?:water|coke|cola|pepsi|sprite|soda|coffee|latte|americano|espresso|cappuccino|mocha|tea|matcha|milk|juice|beer|wine)\b|น้ำ(?:เปล่า)?|กาแฟ|ชา(?:เย็น|เขียว)?|นม/gi;
+  var W_FILL = /\b(?:i|i've|we|just|had|have|drank|drink|drinks|food|foods|meal|breakfast|lunch|dinner|snacks?|ate|got|bought|buy|paid|pay|spent|spend|cost|costs|baht|thb|b|for|on|at|in|to|of|the|a|an|and|with|my|some|it|was|is|like|about|around|today|this|morning|afternoon|evening|tonight|now|zero|iced|hot|cold|green|big|small|large|glass|glasses|cups?|bottles?|cans?|ml|l|liters?|litres?|one|two|three|half|total|money|only)\b|บาท|฿|จ่าย|ค่า|อาหาร|แก้ว|ขวด|[\d.,!?'’+&-]/gi;
+  // Which of food, water and money this log is about: from the answer as it comes in, and before that from the words.
+  function kinds(job) {
+    var r = job.result || job.part || {}, items = r.items || [], said = job.text || r.heard || "", out = [], paid = W_MONEY.test(said) || r.money || (r.spend || []).length > 0;
+    if (items.length) {
+      if (items.some(function (x) { return !x.drink || x.drink === "none" || x.drink === "alcohol"; })) out.push("food");
+      if (items.some(function (x) { return x.waterMl > 0; })) out.push("water");
+    } else if (!r.money && !(job.result && paid)) {
+      var spendOnly = paid && said.search(W_SPENDONLY) >= 0, drink = said.search(W_DRINK) >= 0, rest = said.replace(W_DRINK, " ").replace(W_FILL, " ").trim();
+      if (job.photos.length) out.push("photo");
+      else if (!spendOnly) { if (drink) out.push("water"); if (rest || !said) out.push("any"); }
+    }
+    if (paid) out.push("money");
+    return out.length ? out : ["any"];
+  }
+  // One line from each kind in turn, so a meal with a price talks about both.
+  function mix(ks, from) { var out = [], i, n = 0; ks.forEach(function (k) { n = Math.max(n, from[k] ? from[k].length : 0); }); for (i = 0; i < n; i++) ks.forEach(function (k) { if (from[k] && from[k][i]) out.push(from[k][i]); }); return out; }
   // audio: a recording, or a promise of one. fix: { text, photos, replaces } when corrected words replace an earlier log.
   function submit(audio, fix) {
     if (!key()) { askKey(); return; }
@@ -1446,7 +1520,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if (!text && !photos.length && !audio) { toast("Take a photo, talk, or type what you ate"); return; }
     if (state.job) drop(state.job);
     var job = state.job = { text: text, photos: photos, audio: audio, voice: !!audio, replaces: fix && fix.replaces, ok: !!fix, part: null, result: null };
-    if (!fix) { ta.value = ""; ta.style.height = "auto"; state.photos = []; renderThumbs(); updateSend(); }
+    if (!fix) { ta.value = ""; ta.style.height = "auto"; state.photos = []; updateSend(); }
     $("result-body").textContent = "";
     job.el = h("div", { class: "flow" + (fix ? "" : " mid") }); job.ask = h("div", { class: "ask", "aria-live": "polite" }); job.after = h("div", { id: "after" });
     job.el.appendChild(h("div", { class: "flowtop" }, [h("button", { class: "icon-btn", "aria-label": "Close", text: "✕", onclick: function () { leave(job); } })]));
@@ -1465,8 +1539,9 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   function cancel(job) {
     if (job.shown) return;
     drop(job); if (job.replaces) { closeResult(); toast("Cancelled. Your first log is still saved."); return; }
-    if (job.text && !ta.value) { ta.value = job.text; updateSend(); } if (job.photos.length && !state.photos.length) { state.photos = job.photos; renderThumbs(); updateSend(); }
-    closeResult(); toast("Cancelled. Nothing was logged.");
+    closeResult();
+    if (job.photos.length) { state.photos = job.photos; openPhotos(0, job.text); } else if (job.text && !ta.value) { ta.value = job.text; updateSend(); }
+    toast("Cancelled. Nothing was logged.");
   }
   function work(job) {
     if (job.abort) job.abort.abort();
@@ -1484,7 +1559,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
           job.part = j;
           // Heard something the app knows by itself: no need to wait for the rest.
           var q = j.heard && !job.photos.length && !job.text && known(j.heard); if (q) { q.heard = j.heard; got(job, q, "app"); ctl.abort(); return; }
-          if (!job.editing) drawAsk(job); if (job.ok) rows(job);
+          if (!job.editing) drawAsk(job); if (job.ok) { rows(job); if (job.theme) job.theme(); }
         } else if (j.t === "done") got(job, j.entry.result, j.model);
         else if (j.t === "error") fail(job, errText(j));
       }, ctl.signal);
@@ -1505,7 +1580,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 
   // The first box: what I think you want to log.
   function drawAsk(job) {
-    var a = job.ask, r = job.result || job.part || {}, said = job.text || r.heard || "", items = r.items || [], title = r.title && items.length ? r.title : (r.title && job.result ? r.title : said);
+    var a = job.ask, r = job.result || job.part || {}, said = job.text || r.heard || "", items = r.items || [], title = r.title && (items.length || r.money || job.result) ? r.title : said;
     a.textContent = ""; var add = function (e) { if (e) a.appendChild(e); };
     if (job.photos[0]) add(h("img", { class: "ph", src: job.photos[0].url, alt: "" }));
     if (!title) {
@@ -1514,6 +1589,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     } else {
       if (!job.photos[0] || items.length) add(h("span", { class: "em", text: foodEmoji({ emoji: r.emoji, name: title }) }));
       add(h("h2", { text: title.charAt(0).toUpperCase() + title.slice(1) }));
+      items.filter(function (x) { return x.label; }).forEach(function (x) { add(h("p", { class: "fromlabel", text: "🏷️ " + (items.length > 1 ? x.name + ": " : "") + labelText(x) })); });
       if (said && said.toLowerCase() !== title.toLowerCase()) add(h("p", { text: (job.voice ? "I heard: “" : "You wrote: “") + said + "”" }));
     }
     if (job.error) {
@@ -1526,10 +1602,13 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       if (title) add(cancelBtn(job));
     } else add(h("button", { class: "linkbtn", text: "✏️ Not right? Edit", onclick: function () { edit(job); } }));
   }
+  // "Label: 150 kcal per 1 pack (30 g) × 2 = 300 kcal"
+  function labelText(it) { var l = it.label, n = function (v) { return String(Math.round(v * 100) / 100); }; return "Label: " + n(l.kcal) + " kcal" + (l.protein !== null ? ", " + n(l.protein) + " g protein" : "") + " per " + l.serving + (l.servings === 1 ? "" : " × " + n(l.servings) + " = " + fmt(it.kcal) + " kcal" + (l.protein !== null ? ", " + fmt(it.protein) + " g" : "")); }
   function cancelBtn(job) { return h("button", { class: "cancelbtn", text: "✕ Cancel", onclick: function () { cancel(job); } }); }
   function edit(job, why) {
     job.editing = true; var a = job.ask, said = job.text || (job.result && job.result.heard) || (job.part && job.part.heard) || "";
     var box = h("textarea", { "aria-label": "What you had" }); box.value = said; a.textContent = "";
+    if (job.photos[0]) a.appendChild(h("img", { class: "ph", src: job.photos[0].url, alt: "" }));
     a.appendChild(h("h2", { text: why || "What was it?" })); a.appendChild(h("p", { text: "You can type in Thai too." + (job.photos.length ? " I'll look at your photo again." : "") })); a.appendChild(box);
     a.appendChild(h("div", { class: "actions" }, [
       h("button", { class: "btn", text: "Cancel", onclick: function () { job.editing = false; if (!job.result && !job.part && why) return leave(job); if (why) return leave(job); drawAsk(job); } }),
@@ -1549,14 +1628,22 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 
   // The second box: what's going on while Gemini counts.
   function counting(job) {
-    var i = Math.floor(Math.random() * QUOTES.length), k = 0, say = h("div", { class: "say", text: DOING[0] }), em = ["🍚", "🥚", "🍗"];
+    var i = Math.floor(Math.random() * 20), k = 0, now = "", doing, quotes, say = h("div", { class: "say" }), pot = [0, 1, 2].map(function (n) { return h("i", { style: "--k:" + n }); }).concat(h("b"));
+    // Follows what's being logged, and changes when the answer shows it's something else.
+    job.theme = function () {
+      var ks = kinds(job), id = ks.join(); if (id === now) return; now = id; k = 0;
+      doing = mix(ks, DOING); quotes = mix(["any"].concat(ks.filter(function (x) { return x !== "any"; })), QUOTES);
+      var p = POT[ks[0]]; pot[3].textContent = p[0]; [0, 1, 2].forEach(function (n) { pot[n].textContent = p[n + 1]; });
+      say.classList.remove("quote"); say.textContent = doing[0];
+    };
+    job.theme();
     job.after.textContent = "";
-    job.box = h("div", { class: "count", role: "status" }, [h("div", { class: "pot", "aria-hidden": "true" }, [h("i", { style: "--k:0", text: em[0] }), h("i", { style: "--k:1", text: em[1] }), h("i", { style: "--k:2", text: em[2] }), h("b", { text: "🍲" })]), say, job.list = h("div", { class: "list" }), cancelBtn(job)]);
+    job.box = h("div", { class: "count", role: "status" }, [h("div", { class: "pot", "aria-hidden": "true" }, pot), say, job.list = h("div", { class: "list" }), cancelBtn(job)]);
     job.after.appendChild(job.box); rows(job);
     clearInterval(job.timer);
     job.timer = setInterval(function () {
       say.classList.add("sw");
-      setTimeout(function () { k++; var q = k % 2; say.textContent = q ? "“" + QUOTES[(i + (k >> 1)) % QUOTES.length] + "”" : DOING[(k >> 1) % DOING.length]; say.classList.toggle("quote", !!q); say.classList.remove("sw"); }, 260);
+      setTimeout(function () { k++; var q = k % 2; say.textContent = q ? "“" + quotes[(i + (k >> 1)) % quotes.length] + "”" : doing[(k >> 1) % doing.length]; say.classList.toggle("quote", !!q); say.classList.remove("sw"); }, 260);
     }, 2300);
   }
   // Each food drops in as soon as it's counted.
@@ -1668,7 +1755,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       body.appendChild(h("div", { class: "card reveal", style: delay(6) }, [h("h2", { text: "What I counted" }),
         h("div", { class: "list" }, foodRows(r.items, function (it) {
           return h("div", { class: "li" }, [rateIcon(it), h("div", { class: "em", text: foodEmoji(it) }),
-            h("div", { class: "nm" }, [it.name, it.waterMl ? h("small", { text: DRINK_EMOJI[drinkOf(it)] + " " + fmt(it.waterMl) + " ml counted as water" }) : null]),
+            h("div", { class: "nm" }, [it.name, it.waterMl ? h("small", { text: DRINK_EMOJI[drinkOf(it)] + " " + fmt(it.waterMl) + " ml counted as water" }) : null, it.label ? h("small", { text: "🏷️ " + labelText(it) }) : null]),
             h("div", { class: "kc" }, [h("b", { text: fmt(it.kcal) }), " kcal", h("br"), fmt(it.protein) + " g protein"].concat(fatLines(it)))]);
         }))]));
     }
@@ -1688,7 +1775,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       noteEl.textContent = entry.trouble ? entry.trouble : !sv ? "Saving to Notion in the background…" : entry.notionError ? "Saved in Fuel. Notion didn't answer, so I'll try again next time you open the app." : sv.food || sv.money ? "Saved to Notion ✓" : "Saved in Fuel ✓";
     };
     entry.note();
-    if (hasFood) body.appendChild(h("p", { class: "saved", text: (r.confidence === "low" ? "Rough guess. " : "") + "Calories and protein are estimates." }));
+    if (hasFood) body.appendChild(h("p", { class: "saved", text: r.items.every(function (x) { return x.label && x.label.protein !== null; }) ? "Calories and protein come from the nutrition label." : (r.confidence === "low" ? "Rough guess. " : "") + (r.items.some(function (x) { return x.label; }) ? "Read from the label where there was one. The rest is an estimate." : "Calories and protein are estimates.") }));
     if (hasFood) { countUp(kcalV, r.kcal); countUp(protV, r.protein); }
     sound("done");
     if (navigator.vibrate) navigator.vibrate(18);
