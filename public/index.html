@@ -360,17 +360,13 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   #home section:not(.hidden){display:flex;gap:18px;align-items:stretch;justify-content:center}
   #home .pane{flex:1 1 0;max-width:528px;display:flex;flex-direction:column}
   #home .pane > .card:last-child{flex:1 1 auto}
-  /* Today: the summary cards keep their own height, and the chart fills whatever is left under Food. */
+  /* Today: the summary cards keep their own height, with the 7-day graph under Food. */
   #home #tab-today .pane > .card.sum{flex:0 0 auto}
   .card.wide-only{display:block}
-  /* The last-7-days chart grows to fill its box, so it ends level with the calendar beside it. */
-  #home .pane > .card:last-child:has(.histbox){display:flex;flex-direction:column}
-  #home .histbox{flex:1 1 auto;display:flex;flex-direction:column}
-  #home .histbox .hist{flex:1 1 auto;display:flex;flex-direction:column}
-  #home .histbox .hist .plot{flex:1 1 auto;height:auto;min-height:100px}
+  /* The last-7-days graph keeps its normal height. It never stretches to make both sides end level (Kanajii prefers uneven sides). */
+  #home .pane > .card:has(.histbox){flex:0 0 auto}
   /* Food, Water, Money: the left side sets the height. placeWeek() puts the 7-day graph under a short list, or on the left once the list needs the room. A long list scrolls inside its own box instead of stretching the page. */
   #home .fitpane{contain:size}
-  #home .pane > .week .histbox .hist .plot{min-height:120px}
   #home .fitpane > .card.fit{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
   #home .fitpane > .fit > h2{flex:none}
   #home .fitpane .fitin{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;margin-right:-8px;padding-right:8px}
@@ -404,7 +400,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v6.2</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v6.3</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -484,7 +480,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 6.2; // same as VERSION in lib/common.mjs
+  var APP_V = 6.3; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1418,7 +1414,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     var week = sec.querySelector(".week"), right = sec.querySelector(".fitpane"), left = sec.querySelector(".pane:not(.fitpane)"), card = right.querySelector(".fit"), box = card.querySelector(".fitin"), room = 0;
     [].forEach.call(left.children, function (c) { if (c !== week) room += c.offsetHeight + 14; });
     var need = box.getBoundingClientRect().top - card.getBoundingClientRect().top + box.scrollHeight + 31, // 17 under the list, 14 between cards
-       to = need + 276 <= room ? right : left; // 276: the graph's own height and gap
+       to = need + week.offsetHeight + 14 <= room ? right : left;
     if (week.parentNode !== to) to.appendChild(week);
   }
   function placeWeeks() { ["tab-food", "tab-water", "tab-money"].forEach(function (id) { placeWeek($(id)); }); }
