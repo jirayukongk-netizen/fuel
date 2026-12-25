@@ -16,6 +16,11 @@ A photo opens its own page with the picture and a description box; both go to Ge
 printed numbers for one serving and how many servings were had into the item's `label`, and `parseResult` does the multiplying.
 The counting box picks its words by what is being logged (food, water, money): `kinds()` in `public/index.html`.
 
+## Editing today's rows (from 5.5)
+
+Press and hold a row to edit or delete it (`server/item.mjs`). An edit changes the row on Notion, recounts that day's totals and updates Fuel's own log.
+Online and miscellaneous purchases ask "Crap or clutch?" (clutch is stored as `useful`). The answer is only kept in Redis (`worth` on the purchase, or `fuel:worth` for rows added from the chat).
+
 ## Wrapped
 
 `/api/wrapped?period=2026-12` (or `2026`) reads the whole food and water log from Notion and works out the highlights (`lib/wrapped.mjs`).

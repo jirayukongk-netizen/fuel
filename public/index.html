@@ -338,6 +338,10 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .pw.typing .tip,.pw.typing .pw-row{display:none}.pw.typing .page{padding-bottom:12px;gap:10px}.pw.typing textarea{height:92px}
 .ask .fromlabel{display:inline-block;margin:8px 0;padding:6px 12px;border-radius:12px;font-size:14px;color:#a7f3d0;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3)}
 .field{width:100%;height:48px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text);font:inherit;padding:0 14px;margin:10px 0;outline:0}
+.worth{display:inline-block;margin-top:7px;min-height:34px;padding:0 13px;border-radius:17px;font-size:13px;font-weight:650;color:#ddd6fe;background:rgba(139,92,246,.18);border:1px solid rgba(167,139,250,.45)}
+.worth.useful,.wb.useful.on{color:#6ee7b7;background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.5)}.worth.crap,.wb.crap.on{color:#fcd9a8;background:rgba(180,110,50,.26);border-color:rgba(217,150,80,.55)}
+.wb span{font-size:21px;vertical-align:-2px}.worthq{border-top:1px solid var(--line);padding:12px 0;margin-top:4px}.worthq p{margin:0 0 8px;font-weight:650}
+.efs{display:flex;flex-wrap:wrap;gap:0 10px;margin-top:6px}.ef{flex:1 1 100%;min-width:0;font-size:14px;color:var(--muted)}.ef.half{flex:1 1 40%}.ef .field{display:block;margin:5px 0 12px;font-size:17px}select.field{-webkit-appearance:none;appearance:none}select.field option{color:#111}
 .empty{text-align:center;color:var(--dim);font-size:14px;padding:10px 0}
 .setup p{margin:4px 0 10px;color:var(--muted);font-size:14.5px}
 /* Landscape on a big screen (iPad, iPhone Duo, Galaxy Z Fold opened): the same phone-size boxes, set out as a left and a right panel.
@@ -365,7 +369,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.4</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.5</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -436,7 +440,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 5.4; // same as VERSION in lib/common.mjs
+  var APP_V = 5.5; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -456,7 +460,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       box.appendChild(el);
     });
   })();
-  var state = { photos: [], today: null, job: null, saving: 0, undone: [], rec: null };
+  var state = { photos: [], today: null, job: null, saving: 0, undone: [], edits: [], rec: null };
 
   // ---------- small DOM helper (text is always set as text, never as HTML) ----------
   function h(tag, attrs, kids) {
@@ -1104,38 +1108,117 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     }
     return out;
   }
-  // Press and hold a row in today's lists to delete it.
-  function holdToDelete(el, list, i, label, rowId) {
+  // Press and hold a row in today's lists to edit or delete it.
+  function holdRow(el, list, i, label, r) {
     var tm = 0, sx = 0, sy = 0;
     el.classList.add("holdable");
     function cancel() { clearTimeout(tm); tm = 0; el.classList.remove("holding"); }
     el.addEventListener("pointerdown", function (e) {
       if (e.button > 0) return;
       sx = e.clientX; sy = e.clientY; el.classList.add("holding");
-      tm = setTimeout(function () { tm = 0; el.classList.remove("holding"); if (navigator.vibrate) navigator.vibrate(15); askDelete(list, i, label, rowId); }, 550);
+      tm = setTimeout(function () { tm = 0; el.classList.remove("holding"); if (navigator.vibrate) navigator.vibrate(15); askRow(list, i, label, r); }, 550);
     });
     el.addEventListener("pointermove", function (e) { if (tm && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 10) cancel(); });
     ["pointerup", "pointercancel", "pointerleave"].forEach(function (n) { el.addEventListener(n, cancel); });
     el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     return el;
   }
-  function askDelete(list, i, label, rowId) {
-    var box = h("div", { class: "modal", onclick: function (e) { if (e.target === box) box.remove(); } }, [h("div", { class: "box" }, [
-      h("h3", { text: "Delete this?" }),
-      h("div", { class: "muted", style: "font-size:14px;margin-bottom:14px", text: label }),
+  // Which row it is, in a way the server can find again even if the list has moved on.
+  function rowKey(list, i, label, r) { return { list: list, i: i, id: r.id || "", entry: r.id ? "" : r.entry || "", ix: r.id || r.ix == null ? null : r.ix, name: label || "" }; }
+  function askRow(list, i, label, r) {
+    var box = h("div", { class: "modal", role: "dialog", "aria-modal": "true", onclick: function (e) { if (e.target === box) box.remove(); } }, [h("div", { class: "box" }, [
+      h("h3", { text: r.name || r.what || "This item" }),
+      h("div", { class: "muted", style: "font-size:14px;margin-bottom:14px", text: list === "food" ? fmt(r.kcal) + " kcal, " + fmt(r.protein) + " g protein" : list === "drinks" ? fmt(r.ml) + " ml" : baht(r.baht) + " baht" }),
       h("div", { class: "actions" }, [
-        h("button", { class: "btn", text: "Cancel", onclick: function () { box.remove(); } }),
+        h("button", { class: "btn primary", text: "✏️ Edit", onclick: function () { box.remove(); editRow(list, i, label, r); } }),
         h("button", { class: "btn", style: "background:rgba(248,113,113,.18);border-color:rgba(248,113,113,.45);color:#fca5a5", text: "🗑️ Delete", onclick: function () {
-          box.remove();
-          api("DELETE", "/api/item?list=" + list + "&i=" + i + (rowId ? "&id=" + encodeURIComponent(rowId) : "&name=" + encodeURIComponent(label || ""))).then(function (j) {
+          box.remove(); var k = rowKey(list, i, label, r);
+          (sending[r.entry] || Promise.resolve()).catch(function () {}).then(function () {
+            return api("DELETE", "/api/item?" + Object.keys(k).filter(function (x) { return k[x] != null && k[x] !== ""; }).map(function (x) { return x + "=" + encodeURIComponent(k[x]); }).join("&"));
+          }).then(function (j) {
             if (j._status === 409) { if (j.today) setToday(j.today); toast("That list just changed, so nothing was deleted. Try again."); return; }
             if (j._status !== 200) { toast(errText(j)); return; }
             setToday(j.today); toast("Deleted from today");
           }, function () { toast("You're offline. Try again."); });
         } })
-      ])
+      ]),
+      h("button", { class: "btn", style: "width:100%;margin-top:10px", text: "Cancel", onclick: function () { box.remove(); } })
     ])]);
     document.body.appendChild(box);
+  }
+  function editRow(list, i, label, r) {
+    var F = { food: [["name", "What you ate"], ["kcal", "Calories (kcal)"], ["protein", "Protein (g)"]], drinks: [["name", "What you drank"], ["ml", "Amount (ml)"]], spends: [["what", "What you paid for"], ["baht", "Price (baht)"], ["category", "Category"]] }[list], ins = {};
+    var fields = F.map(function (f) {
+      var k = f[0], el, num = /kcal|protein|ml|baht/.test(k);
+      if (k === "category") { el = h("select", { class: "field" }, Object.keys(CAT_EMOJI).map(function (c) { return h("option", { value: c, text: c }); })); el.value = CAT_EMOJI[r.category] ? r.category : "Miscellaneous"; }
+      else { el = h("input", { class: "field", autocomplete: "off", enterkeyhint: "done", inputmode: num ? (k === "baht" ? "decimal" : "numeric") : null, maxlength: num ? 10 : 160 }); el.value = r[k] == null ? "" : num ? String(r[k]) : r[k]; el.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); save(); } }); }
+      ins[k] = el; return h("label", { class: "ef" + (num && list === "food" ? " half" : "") }, [f[1], el]);
+    });
+    var vv = window.visualViewport, fit = function () { if (!vv) return; box.style.bottom = "auto"; box.style.height = vv.height + "px"; box.style.transform = "translateY(" + (vv.pageTop || 0) + "px)"; }; // above the keyboard
+    var close = function () { if (vv) { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); } box.remove(); };
+    function save() {
+      var set = {}, bad = "";
+      F.forEach(function (f) {
+        var k = f[0], v = ins[k].value.trim();
+        if (/kcal|protein|ml|baht/.test(k)) { v = v.replace(/,/g, ""); if (!/^\d+(\.\d+)?$/.test(v) || (/ml|baht/.test(k) && !(+v > 0))) bad = bad || "Check the number for " + f[1].replace(/ \(.*/, "").toLowerCase(); v = k === "baht" ? Math.round(v * 100) / 100 : Math.round(v); }
+        else if (!v) bad = bad || "Type a name first";
+        set[k] = v;
+      });
+      if (!bad && (set.kcal > 10000 || set.protein > 1000 || set.ml > 10000 || set.baht > 1e6)) bad = "That number looks too big";
+      if (bad) { toast(bad); return; }
+      close();
+      if (F.every(function (f) { return set[f[0]] === r[f[0]]; })) return;
+      saveRow(list, i, label, r, set); toast("✓ Changed");
+    }
+    var box = h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Edit" }, [h("div", { class: "box" }, [
+      h("h3", { text: "Edit" }), h("div", { class: "efs" }, fields),
+      h("div", { class: "actions" }, [h("button", { class: "btn", text: "Cancel", onclick: close }), h("button", { class: "btn primary", text: "Save", onclick: save })])
+    ])]);
+    document.body.appendChild(box);
+    if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); fit(); }
+  }
+  function saveRow(list, i, label, r, set) {
+    // Shown right away; the server and Notion follow.
+    var ed = { list: list, id: r.id, entry: r.entry, ix: r.ix, set: set }, done = function () { state.edits = state.edits.filter(function (x) { return x !== ed; }); };
+    state.edits.push(ed); if (state.today) { state.today = edited(state.today, ed); store(CACHE, state.today); renderHome(state.today); }
+    state.saving++;
+    (sending[r.entry] || Promise.resolve()).catch(function () {}).then(function () { return api("PATCH", "/api/item", Object.assign(rowKey(list, i, label, r), { set: set })); }).then(function (j) {
+      done();
+      if (j._status === 200) { setToday(j.today); return; }
+      toast(j._status === 409 ? "That list just changed, so your edit wasn't saved. Try again." : errText(j) + ". Your edit wasn't saved.", 5000);
+      if (j.today) setToday(j.today); else loadToday();
+    }, function () { done(); toast("You're offline, so your edit wasn't saved.", 5000); if (state.today) { state.today = edited(state.today, Object.assign({}, ed, { set: r })); store(CACHE, state.today); renderHome(state.today); } }).then(function () { state.saving--; });
+  }
+  // Was a purchase worth it? Asked for the kind of things you buy on impulse.
+  var WORTH = { useful: ["🙌", "Clutch"], crap: ["💩", "Crap"] };
+  function asksWorth(x) { return !!x.worth || x.category === "Online purchases" || x.category === "Miscellaneous"; }
+  function worthButtons(now, pick) {
+    return h("div", { class: "actions" }, ["useful", "crap"].map(function (k) {
+      return h("button", { class: "btn wb " + k + (now === k ? " on" : ""), "aria-pressed": String(now === k), onclick: function () { pick(k); } }, [h("span", { text: WORTH[k][0] }), " " + WORTH[k][1]]);
+    }));
+  }
+  function askWorth(i, label, r) {
+    var pick = function (k) { box.remove(); if (k === (r.worth || "")) return; saveRow("spends", i, label, r, { worth: k }); toast(k === "useful" ? "🙌 Clutch. Money well spent." : k ? "💩 Noted. Next time, maybe not." : "Answer removed"); };
+    var box = h("div", { class: "modal", role: "dialog", "aria-modal": "true", onclick: function (e) { if (e.target === box) box.remove(); } }, [h("div", { class: "box" }, [
+      h("h3", { text: "Crap or clutch?" }), h("div", { class: "muted", style: "font-size:14px;margin-bottom:14px", text: (r.what || "Purchase") + ", " + baht(r.baht) + " baht" }),
+      worthButtons(r.worth, pick),
+      h("button", { class: "btn", style: "width:100%;margin-top:10px", text: r.worth ? "Clear my answer" : "Not sure yet", onclick: function () { pick(""); } })
+    ])]);
+    document.body.appendChild(box);
+  }
+  function worthChip(i, label, r) {
+    if (!asksWorth(r)) return null;
+    var w = WORTH[r.worth];
+    return h("button", { class: "worth " + (w ? r.worth : ""), text: w ? w[0] + " " + w[1] : "🤔 Crap or clutch?", onclick: function () { askWorth(i, label, r); }, onpointerdown: function (e) { e.stopPropagation(); } });
+  }
+  // Today's numbers with one row changed.
+  function edited(t, ed) {
+    t = JSON.parse(JSON.stringify(t));
+    (t[ed.list] || []).forEach(function (x) {
+      if (ed.id ? x.id !== ed.id : !ed.entry || x.id || x.entry !== ed.entry || x.ix !== ed.ix) return;
+      Object.keys(ed.set).forEach(function (k) { if (/^(name|kcal|protein|ml|what|category|baht|worth)$/.test(k)) x[k] = ed.set[k]; });
+    });
+    return total(t);
   }
   function renderHome(t) {
     $("today-label").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
@@ -1152,22 +1235,22 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     listOrEmpty($("food-list"), [], (t.food || []).length ? "" : "Nothing logged yet today.");
     if ((t.food || []).length) $("food-list").textContent = "";
     foodRows(t.food || [], function (r, i) {
-      return holdToDelete(h("div", { class: "li" }, [rateIcon(r), h("div", { class: "em", text: foodEmoji(r) }),
+      return holdRow(h("div", { class: "li" }, [rateIcon(r), h("div", { class: "em", text: foodEmoji(r) }),
         h("div", { class: "nm" }, [r.name || "Food", h("small", { text: r.time || "" })]),
-        h("div", { class: "kc" }, [h("b", { text: fmt(r.kcal) }), " kcal", h("br"), fmt(r.protein) + " g protein"].concat(fatLines(r)))]), "food", i, (r.name || "Food") + ", " + fmt(r.kcal) + " kcal", r.id);
+        h("div", { class: "kc" }, [h("b", { text: fmt(r.kcal) }), " kcal", h("br"), fmt(r.protein) + " g protein"].concat(fatLines(r)))]), "food", i, (r.name || "Food") + ", " + fmt(r.kcal) + " kcal", r);
     }).forEach(function (x) { $("food-list").appendChild(x); });
     listOrEmpty($("drink-list"), t.drinks || [], "No drinks logged yet today.", function (r, i) {
-      return holdToDelete(h("div", { class: "li" }, [h("div", { class: "em", text: DRINK_EMOJI[drinkOf(r)] }),
+      return holdRow(h("div", { class: "li" }, [h("div", { class: "em", text: DRINK_EMOJI[drinkOf(r)] }),
         h("div", { class: "nm" }, [r.name || "Drink", h("small", { text: r.time || "" })].concat(drinkWarns(r, r.time).map(function (k) { return h("span", { class: "wl", text: "⚠️ " + WARN[k].tag }); }))),
-        h("div", { class: "kc" }, [h("b", { text: fmt(r.ml) }), " ml"])]), "drinks", i, (r.name || "Drink") + ", " + fmt(r.ml) + " ml", r.id);
+        h("div", { class: "kc" }, [h("b", { text: fmt(r.ml) }), " ml"])]), "drinks", i, (r.name || "Drink") + ", " + fmt(r.ml) + " ml", r);
     });
     showWarns($("drink-warns"), t.drinks || []);
     var runB = 0, budB = t.goals.budget || 240;
     listOrEmpty($("spend-list"), t.spends || [], "Nothing spent yet today.", function (r, i) {
       runB += r.baht || 0;
-      return holdToDelete(h("div", { class: "li" }, [h("div", { class: "em", text: r.emoji || CAT_EMOJI[r.category] || "💸" }),
-        h("div", { class: "nm" }, [r.what || "Purchase", h("small", {}, [r.category || "", runB > budB ? h("span", { class: "fchip f-bad", text: "🚨 Overspent" }) : null])]),
-        h("div", { class: "kc baht" }, [h("b", { text: baht(r.baht) }), " baht"])]), "spends", i, (r.what || "Purchase") + ", " + baht(r.baht) + " baht", r.id);
+      return holdRow(h("div", { class: "li" }, [h("div", { class: "em", text: r.emoji || CAT_EMOJI[r.category] || "💸" }),
+        h("div", { class: "nm" }, [r.what || "Purchase", h("small", {}, [r.category || "", runB > budB ? h("span", { class: "fchip f-bad", text: "🚨 Overspent" }) : null]), worthChip(i, (r.what || "Purchase") + ", " + baht(r.baht) + " baht", r)]),
+        h("div", { class: "kc baht" }, [h("b", { text: baht(r.baht) }), " baht"])]), "spends", i, (r.what || "Purchase") + ", " + baht(r.baht) + " baht", r);
     });
     if ((t.spent || 0) > budB) $("spend-list").appendChild(h("div", { class: "dim", style: "font-size:12px;margin-top:8px", text: "You went " + baht(t.spent - budB) + " baht over your " + baht(budB) + " baht limit. Rows marked Overspent pushed you over, so mind them next time." }));
     if (t.notionError) $("food-list").appendChild(h("div", { class: "empty", text: "Couldn't read Notion just now, so this shows the app's own log." }));
@@ -1225,6 +1308,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     mine = mine.filter(function (e) { return !have[e.id] && Date.now() - e.at < 36 * 3600000 && dayKey() === t.day; });
     mine.forEach(function (e) { if (e.replaces) t = without(t, e.replaces); t = withLog(t, e); });
     (state.undone || []).forEach(function (id) { t = without(t, id); });
+    state.edits.forEach(function (ed) { t = edited(t, ed); });
     state.today = t;
     try { localStorage.setItem(CACHE, JSON.stringify(t)); } catch (e) {}
     renderHome(t);
@@ -1732,6 +1816,15 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
           return h("div", { class: "li" }, [h("div", { class: "em", text: x.emoji || CAT_EMOJI[x.category] || "💸" }),
             h("div", { class: "nm" }, [x.what, h("small", { text: x.category })]),
             h("div", { class: "kc baht" }, [h("b", { text: baht(x.baht) }), " baht"])]);
+        })),
+        h("div", {}, spend.map(function (x, ix) {
+          if (!asksWorth(x)) return null;
+          var q = h("div", { class: "worthq" });
+          (function draw() {
+            q.textContent = ""; q.appendChild(h("p", { text: (spend.length > 1 ? x.what + ": crap" : "Crap") + " or clutch?" }));
+            q.appendChild(worthButtons(x.worth, function (k) { if (x.worth === k) return; var old = Object.assign({}, x); x.worth = k; draw(); saveRow("spends", 0, "", Object.assign(old, { entry: entry.id, ix: ix }), { worth: k }); }));
+          })();
+          return q;
         })),
         h("div", { class: "spendrow" }, [h("span", { text: leftB >= 0 ? "Left today" : "Over today" }), h("b", { style: leftB >= 0 ? "" : "color:var(--red)", text: baht(Math.abs(leftB)) + " baht" })])
       ]));
