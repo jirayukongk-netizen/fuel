@@ -371,6 +371,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .sum .why{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:14.5px;line-height:1.42;color:var(--muted)}.sum .why b{display:block;color:var(--text);font-weight:650}
 .sum .pbar{margin:16px 0 8px}.sum .prow{font-size:14px;gap:10px}
 .sum.f .pbar i{background:linear-gradient(90deg,#f59e0b,#ec4899);box-shadow:none}.sum.w .pbar i{background:linear-gradient(90deg,#60a5fa,#22d3ee);box-shadow:none}.sum.m .pbar i{background:linear-gradient(90deg,#34d399,#fbbf24);box-shadow:none}.sum .pbar.hot i{background:#f87171}
+.sum .pic{margin:14px 0 2px}
 .sum .go{display:block;width:100%;min-height:52px;margin-top:14px;border-radius:17px;font-weight:700;font-size:17px;color:#1b1038}
 .sum.f .go{background:linear-gradient(135deg,#fde68a,#fb923c 55%,#f9a8d4)}.sum.w .go{background:linear-gradient(135deg,#bfdbfe,#60a5fa 50%,#67e8f9)}.sum.m .go{background:linear-gradient(135deg,#a7f3d0,#34d399 50%,#fde68a)}
 .sum .go.done{background:rgba(255,255,255,.1);color:var(--text)}
@@ -386,7 +387,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.6</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.7</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -397,7 +398,9 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   </div>
 
   <section id="tab-today">
-    <div class="pane"><h2 id="today-hello">Hello</h2><div class="card sum f" id="s-food"></div></div>
+    <div class="pane"><h2 id="today-hello">Hello</h2><div class="card sum f" id="s-food"></div>
+    <button class="wrapbtn" id="wrap-btn2"><span class="gift" aria-hidden="true">🎁</span><span><b>Let's see your Wrapped</b><small id="wrap-sub2">Your month in food, as a story</small></span><span aria-hidden="true">›</span></button>
+    </div>
     <div class="pane"><div class="card sum w" id="s-water"></div><div class="card sum m" id="s-money"></div></div>
   </section>
   <section id="tab-food" class="hidden">
@@ -462,7 +465,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 5.6; // same as VERSION in lib/common.mjs
+  var APP_V = 5.7; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1257,7 +1260,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   function sumFood(t, hr) {
     var goal = t.goals.kcal, left = goal - (t.kcal || 0), pLeft = Math.max(0, t.goals.protein - (t.protein || 0));
     var o = { e: "🌙", pct: (t.kcal || 0) / goal, hot: left < 0, l: fmt(t.kcal) + " of " + fmt(goal) + " kcal", r: fmt(t.protein) + " of " + fmt(t.goals.protein) + " g protein",
-      sub: left >= 0 ? fmt(left) + " kcal left today" : fmt(-left) + " kcal over today", why: [] };
+      sub: left >= 0 ? fmt(left) + " kcal left today" : fmt(-left) + " kcal over today", had: eaten(t), why: [] };
     var m = MEALS.filter(function (x) { return hr >= x[0] && hr < x[1]; })[0];
     if (!m) {
       o.title = "Kitchen's closed"; o.done = true;
@@ -1288,6 +1291,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     o.why.push(name === "breakfast" ? ["⚡ Steady energy", "Protein and fibre keep you going longer than something sweet."] : name === "snack" ? ["🙂 Easier dinner", "A small snack now can stop you from arriving at dinner starving."] : ["🥬 Vegetables", "Their fibre fills you up for few calories and feeds your gut."]);
     return o;
   }
+  function eaten(t) { return (t.food || []).filter(function (r) { return r.kcal > 0; }).map(function (r) { return (r.name || "Food") + " " + fmt(r.kcal) + " kcal"; }).join(", "); }
   function sumWater(t, hr) {
     var goal = t.goals.water, have = t.water || 0, left = goal - have, night = hr >= 21.5 || hr < 4;
     var o = { e: "💧", pct: have / goal, l: fmt(have) + " of " + fmt(goal) + " ml", r: left > 0 ? fmt(left) + " ml to go" : "Goal reached ✓", why: [] };
@@ -1321,12 +1325,16 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     }
     return o;
   }
-  function drawSum(id, head, go, to, o) {
-    var el = $(id); el.textContent = "";
-    var kids = [h("h2", { text: head }), h("div", { class: "top" }, [h("div", { class: "be", "aria-hidden": "true", text: o.e }), h("div", {}, [h("h3", { text: o.title }), h("p", { text: o.sub })])]), h("p", { class: "nudge", text: o.nudge })];
+  // The picture gauges (ramen bowl, water glass, money jar) sit in the middle of each card.
+  // A card is only redrawn when something in it changed, so the pictures don't restart every minute.
+  var drawn = {};
+  function drawSum(id, head, go, to, o, pic, data) {
+    var el = $(id), sig = JSON.stringify([o, data]); if (drawn[id] === sig) return;
+    drawn[id] = sig; el.textContent = "";
+    var kids = [h("h2", { text: head }), h("div", { class: "top" }, [h("div", { class: "be", "aria-hidden": "true", text: o.e }), h("div", {}, [h("h3", { text: o.title }), h("p", { text: o.sub })])]), h("p", { class: "nudge", text: o.nudge }), h("div", { class: "pic" }, [pic()])];
+    if (o.had) kids.push(h("p", { class: "st", text: "What you've eaten" }), h("p", { class: "ideas", text: o.had }));
     if (o.ideas) kids.push(h("p", { class: "st", text: o.ideas[0] }), h("p", { class: "ideas", text: o.ideas[1] }));
     if (o.why.length) kids.push(h("p", { class: "st", text: "Why it's worth it" }), h("ul", { class: "why" }, o.why.map(function (w) { return h("li", {}, [h("b", { text: w[0] }), w[1]]); })));
-    kids.push(h("div", { class: "pbar" + (o.hot ? " hot" : "") }, [h("i", { style: "width:" + Math.min(100, Math.round(o.pct * 100)) + "%" })]), h("div", { class: "prow" }, [h("span", { text: o.l }), h("span", { text: o.r })]));
     kids.push(h("button", { class: "go" + (o.done ? " done" : ""), text: go, onclick: function () { setTab(to, 1); } }));
     kids.forEach(function (k) { el.appendChild(k); });
   }
@@ -1335,10 +1343,10 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     $("today-hello").textContent = hr >= 4 && hr < 12 ? "Good morning" : hr >= 12 && hr < 17 ? "Good afternoon" : "Good evening";
     $("today-emo").textContent = hr >= 6 && hr < 18 ? "☀️" : "🌙";
     // Saved numbers from yesterday wait for today's: they'd give the wrong advice.
-    if (!t || t.day !== dayKey()) { ["s-food", "s-water", "s-money"].forEach(function (id, i) { $(id).textContent = ""; $(id).appendChild(h("h2", { text: ["🍽️ Food", "💧 Water", "💰 Money"][i] })); $(id).appendChild(h("div", { class: "empty", text: key() ? "Loading…" : "Your day shows here once the app key is set." })); }); return; }
-    drawSum("s-food", "🍽️ Food", "🍽️ Go to Food", "food", sumFood(t, hr));
-    drawSum("s-water", "💧 Water", "💧 Go to Water", "water", sumWater(t, hr));
-    drawSum("s-money", "💰 Money", "💰 Go to Money", "money", sumMoney(t, hr));
+    if (!t || t.day !== dayKey()) { drawn = {}; ["s-food", "s-water", "s-money"].forEach(function (id, i) { $(id).textContent = ""; $(id).appendChild(h("h2", { text: ["🍽️ Food", "💧 Water", "💰 Money"][i] })); $(id).appendChild(h("div", { class: "empty", text: key() ? "Loading…" : "Your day shows here once the app key is set." })); }); return; }
+    drawSum("s-food", "🍽️ Food", "🍽️ Go to Food", "food", sumFood(t, hr), function () { return h("div", { class: "solo" }, [calorieGauge(t)]); }, [t.kcal, t.protein, t.goals, t.food]);
+    drawSum("s-water", "💧 Water", "💧 Go to Water", "water", sumWater(t, hr), function () { return waterGauge(t); }, [t.water, t.goals, t.drinks]);
+    drawSum("s-money", "💰 Money", "💰 Go to Money", "money", sumMoney(t, hr), function () { return moneyGauge(t); }, [t.spent, t.goals, t.spends]);
   }
   var shown = null;
   setInterval(function () { if (!document.hidden && tab === "today") renderNow(shown); }, 60000);
@@ -2041,7 +2049,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     document.body.appendChild(box); setTimeout(function () { input.focus(); }, 50);
   }
   // Wrapped lives in its own file, loaded the first time it's opened.
-  $("wrap-sub").textContent = "Your " + new Date().toLocaleDateString("en-US", { month: "long" }) + " in food, as a story";
+  $("wrap-sub").textContent = $("wrap-sub2").textContent = "Your " + new Date().toLocaleDateString("en-US", { month: "long" }) + " in food, as a story";
+  $("wrap-btn2").addEventListener("click", function () { $("wrap-btn").click(); });
   $("wrap-btn").addEventListener("click", function () {
     if (!key()) return askKey();
     var go = function () { window.FuelWrapped({ h: h, api: api, errText: errText, toast: toast, emoji: function (n) { return foodEmoji({ name: n }); } }); };
