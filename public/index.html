@@ -348,11 +348,15 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 /* Landscape on a big screen (iPad, iPhone Duo, Galaxy Z Fold opened): the same phone-size boxes, set out as a left and a right panel.
    Portrait stays one phone-style column. A normal iPhone in landscape is under 480 px tall (about 440 at most), so it stays one column too. */
 .pane{min-width:0}
+.card.wide-only{display:none}
 @media (orientation:landscape) and (min-width:660px) and (min-height:480px){
   .wrap{max-width:1110px}
   #home section:not(.hidden){display:flex;gap:18px;align-items:stretch;justify-content:center}
   #home .pane{flex:1 1 0;max-width:528px;display:flex;flex-direction:column}
   #home .pane > .card:last-child{flex:1 1 auto}
+  /* Today: the summary cards keep their own height, and the chart fills whatever is left under Food. */
+  #home #tab-today .pane > .card.sum{flex:0 0 auto}
+  .card.wide-only{display:block}
   /* The last-7-days chart grows to fill its box, so it ends level with the calendar beside it. */
   #home .pane > .card:last-child:has(.histbox){display:flex;flex-direction:column}
   #home .histbox{flex:1 1 auto;display:flex;flex-direction:column}
@@ -387,7 +391,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v5.9</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v6.0</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -401,6 +405,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     <div class="pane"><h2 id="today-hello">Hello</h2>
     <button class="wrapbtn" id="wrap-btn2"><span class="gift" aria-hidden="true">🎁</span><span><b>Let's see your Wrapped</b><small id="wrap-sub2">Your month in food, as a story</small></span><span aria-hidden="true">›</span></button>
     <div class="card sum f" id="s-food"></div>
+    <div class="card wide-only"><h2>Calories, last 7 days</h2><div class="histbox" id="history-today"></div></div>
     </div>
     <div class="pane"><div class="card sum w" id="s-water"></div><div class="card sum m" id="s-money"></div></div>
   </section>
@@ -466,7 +471,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 5.9; // same as VERSION in lib/common.mjs
+  var APP_V = 6.0; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1429,8 +1434,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if ((t.spent || 0) > budB) $("spend-list").appendChild(h("div", { class: "dim", style: "font-size:12px;margin-top:8px", text: "You went " + baht(t.spent - budB) + " baht over your " + baht(budB) + " baht limit. Rows marked Overspent pushed you over, so mind them next time." }));
     if (t.notionError) $("food-list").appendChild(h("div", { class: "empty", text: "Couldn't read Notion just now, so this shows the app's own log." }));
     // last 7 days: calories, water and money
-    drawHist($("history"), t, { key: "kcal", goal: t.goals.kcal, label: "Limit " + fmt(t.goals.kcal), show: fmt, kind: function (v) { return v > t.goals.kcal ? "over" : ""; },
-      note: "The dashed line is your " + fmt(t.goals.kcal) + " kcal limit; red bars went over it." });
+    ["history", "history-today"].forEach(function (id) { drawHist($(id), t, { key: "kcal", goal: t.goals.kcal, label: "Limit " + fmt(t.goals.kcal), show: fmt, kind: function (v) { return v > t.goals.kcal ? "over" : ""; },
+      note: "The dashed line is your " + fmt(t.goals.kcal) + " kcal limit; red bars went over it." }); });
     drawHist($("history-water"), t, { key: "water", goal: t.goals.water, label: "Goal " + fmt(t.goals.water) + " ml", show: fmt, kind: function (v) { return v >= t.goals.water ? "reach" : "short"; },
       note: "The dashed line is your " + fmt(t.goals.water) + " ml goal; blue bars reached it or went past it, pale bars fell short." });
     var budH = t.goals.budget || 240;
