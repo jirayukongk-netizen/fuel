@@ -200,6 +200,17 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .typebar textarea::placeholder{color:var(--dim)}
 .send{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--pink));font-size:18px;flex:none;opacity:.35;transition:opacity .2s}
 .send.on{opacity:1;box-shadow:0 0 16px rgba(236,72,153,.55)}
+/* Quick add: one tap logs something they have often. */
+.typebar{position:relative;padding-left:6px}
+.qk{width:40px;height:40px;border-radius:50%;flex:none;font-size:19px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.35)}
+.qk.on{background:rgba(250,204,21,.28)}
+.quick{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:30;padding:8px;border-radius:18px;background:rgba(24,22,44,.98);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.quick h3{margin:2px 8px 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.quick button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px;border-radius:12px;color:var(--text)}
+.quick button:active{background:rgba(255,255,255,.08)}
+.quick .qe{font-size:26px;width:34px;text-align:center}
+.quick b{display:block;font-size:15px}
+.quick small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
 /* Recording: its own solid box, so the wave and the words don't sit on top of the page. */
 .recbar{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;margin:0 0 10px;padding:10px 14px;color:#fecdd3;font-size:14px;
   background:rgba(24,16,38,.96);border:1px solid rgba(251,113,133,.5);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 18px rgba(251,113,133,.18);
@@ -416,7 +427,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v6.7</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v6.9</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -474,6 +485,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       <button class="round" id="mic-btn" aria-label="Talk">🎙️</button>
     </div>
     <div class="typebar">
+      <button class="qk" id="quick-btn" aria-label="Quick add" aria-expanded="false" aria-controls="quick-menu">⚡</button>
+      <div class="quick hidden" id="quick-menu" role="menu" aria-label="Quick add"></div>
       <textarea id="text" rows="1" placeholder="Type what you ate, drank or paid…" enterkeyhint="send"></textarea>
       <button class="send" id="send-btn" aria-label="Log it">➤</button>
     </div>
@@ -496,7 +509,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 6.7; // same as VERSION in lib/common.mjs
+  var APP_V = 6.9; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1699,11 +1712,17 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   var RE_A = new RegExp("^(?:" + NUM + "\\s*)?(?:(big|large|small|little)\\s+)?(?:" + UNIT + "\\s+(?:of\\s+)?)?" + DRINK + "$"), RE_B = new RegExp("^" + DRINK + ",?\\s+" + NUM + "\\s*(?:(big|large|small|little)\\s+)?" + UNIT + "$");
   function normal(t) {
     return String(t || "").toLowerCase().replace(/[.!]+$/, "").replace(/\s+/g, " ").trim()
-      .replace(/^(?:(?:i|i've|just|had|drank|have|got|log|and|okay|ok|please|so|now)\s+)+/, "").replace(/\s+(?:please|just now|now)$/, "").trim();
+      .replace(/^(?:(?:i|i've|just|had|drank|drunk|finished|have|got|log|and|okay|ok|please|so|now)\s+)+/, "").replace(/\s+(?:please|just now|now)$/, "").trim();
+  }
+  // Their own bottles: "small bottle" (600 ml) and "big bottle" (1,500 ml) mean water even without the word.
+  function bottleWords(t) {
+    t = t.replace(/\bmy\s+/g, "").replace(/\b(small|little|big|large)\s+water\s+bottles?\b/, "$1 bottle of water").replace(/^water\s+bottle$/, "bottle of water");
+    var m = /^((?:\d+(?:\.\d+)?|half an?|half|an?|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:of\s+)?)?(small|little|big|large)\s+(bottles?)$/.exec(t);
+    return m ? (m[1] || "") + m[2] + " " + m[3] + " of water" : t;
   }
   function knownDrink(text) {
-    var t = normal(text), th = /^น้ำ(?:เปล่า)?\s*(\d+)?\s*(แก้ว|ขวด|มล)?\.?$/.exec(t), m, n, size, unit, what;
-    if (th) { n = th[1]; unit = { "แก้ว": "glass", "ขวด": "bottle", "มล": "ml" }[th[2]] || ""; what = "water"; }
+    var t = bottleWords(normal(text)), th = /^(?:น้ำ(?:เปล่า)?\s*(\d+)?\s*(แก้ว|ขวด|มล)?|น้ำ(?:เปล่า)?\s*(\d+)?\s*ขวด(เล็ก|ใหญ่)|ขวด(เล็ก|ใหญ่))\.?$/.exec(t), m, n, size, unit, what;
+    if (th) { n = th[1] || th[3]; unit = th[4] || th[5] ? "bottle" : { "แก้ว": "glass", "ขวด": "bottle", "มล": "ml" }[th[2]] || ""; size = (th[4] || th[5]) === "ใหญ่" ? "big" : ""; what = "water"; }
     else if ((m = RE_A.exec(t))) { n = m[1]; size = m[2]; unit = m[3] || ""; what = m[4]; }
     else if ((m = RE_B.exec(t))) { what = m[1]; n = m[2]; size = m[3]; unit = m[4]; }
     else return null;
@@ -1714,7 +1733,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     var each = { glass: water ? 250 : 350, cup: 250, bottle: water ? (big ? 1500 : 600) : 510, can: 325, gulp: big ? 50 : 30, sip: water ? 25 : 15, ml: 1, l: 1000 }[unit], ml = Math.round(n * each);
     if (!(ml > 0 && ml <= 4000)) return null;
     var brand = water ? "Water" : /pepsi/.test(what) ? "Pepsi Zero" : /sprite/.test(what) ? "Sprite No Sugar" : "Coke Zero", cola = !water && brand !== "Sprite No Sugar";
-    var name = brand + ", " + (unit === "ml" || unit === "l" ? fmt(ml) + " ml" : (n === .5 ? "half a " : n + " ") + (big && (unit === "bottle" || unit === "gulp") ? "big " : "") + unit + (n > 1 ? (unit === "glass" ? "es" : "s") : ""));
+    var name = brand + ", " + (unit === "ml" || unit === "l" ? fmt(ml) + " ml" : (n === .5 ? "half a " : n + " ") + (water && unit === "bottle" ? (big ? "big " : "small ") : big && unit === "gulp" ? "big " : "") + unit + (n > 1 ? (unit === "glass" ? "es" : "s") : ""));
     return { title: name, emoji: water ? "💧" : "🥤", items: [{ name: name, dish: "", emoji: water ? "💧" : "🥤", kcal: 0, protein: 0, waterMl: ml, drink: water ? "water" : "soda", fatAmount: "almost none", fat: "hardly any", verdict: water ? "good" : "okay", sugary: false, soda: !water, caffeine: cola }],
       kcal: 0, protein: 0, waterMl: ml, spend: [], baht: 0, fat: { kind: "hardly any", amount: "a little", note: water ? "There's no fat in water." : "There's no fat in this." },
       meal: water ? { verdict: "good", headline: "Water is always a good call", why: "No calories, and it brings you closer to your water goal." } : { verdict: "okay", headline: "Zero sugar, but still soda", why: "It counts toward your fluids. Plain water is the better pick for the next one." }, confidence: "high" };
@@ -1722,12 +1741,33 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   // Words logged before get the same answer again, right away.
   var SEEN = "fuel-seen";
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+  // Things they have often, on the ⚡ menu and also known when typed.
+  var FAVS = [
+    { say: "small bottle of water", emoji: "💧", name: "Small bottle of water", note: "600 ml" },
+    { say: "protein milk", emoji: "🥛", name: "Protein milk", note: "350 ml · 230 kcal · 31 g protein", re: /^(?:an?\s+|one\s+|1\s+)?(?:bottle\s+of\s+|box\s+of\s+|carton\s+of\s+)?(?:protein\s+milk|milk\s+protein|high[- ]protein\s+milk)(?:\s+drink)?$/,
+      r: function () { var name = "Protein milk, 350 ml"; return { title: name, emoji: "🥛",
+        items: [{ name: name, dish: "", emoji: "🥛", kcal: 230, protein: 31, waterMl: 350, drink: "milk", fatAmount: "a little", fat: "mixed", verdict: "good", sugary: false, soda: false, caffeine: false }],
+        kcal: 230, protein: 31, waterMl: 350, spend: [], baht: 0, fat: { kind: "mixed", amount: "a little", note: "A little fat from the milk." },
+        meal: { verdict: "good", headline: "An easy 31 g of protein", why: "Lots of protein for 230 kcal, and it counts toward your water too." }, confidence: "high" }; } }
+  ];
+  function knownFav(text) { var t = normal(text); for (var i = 0; i < FAVS.length; i++) if (FAVS[i].re && FAVS[i].re.test(t)) return FAVS[i].r(); return null; }
+  // ---------- ⚡ quick add ----------
+  function quickOpen(on) { $("quick-menu").classList.toggle("hidden", !on); $("quick-btn").classList.toggle("on", on); $("quick-btn").setAttribute("aria-expanded", on ? "true" : "false"); }
+  (function () {
+    var menu = $("quick-menu"); menu.appendChild(h("h3", { text: "Quick add" }));
+    FAVS.forEach(function (f) {
+      menu.appendChild(h("button", { role: "menuitem", onclick: function (e) { e.stopPropagation(); quickOpen(false); if (navigator.vibrate) navigator.vibrate(10); submit(undefined, undefined, f.say); } },
+        [h("span", { class: "qe", text: f.emoji }), h("span", {}, [h("b", { text: f.name }), h("small", { text: f.note })])]));
+    });
+    $("quick-btn").addEventListener("click", function (e) { e.stopPropagation(); quickOpen(menu.classList.contains("hidden")); });
+    document.addEventListener("click", function (e) { if (!menu.classList.contains("hidden") && !menu.contains(e.target)) quickOpen(false); });
+  })();
   function known(text) {
-    var d = knownDrink(text); if (d) return d;
+    var d = knownDrink(text) || knownFav(text); if (d) return d;
     var x = (store(SEEN) || {})[normal(text)]; return x ? JSON.parse(JSON.stringify(x.r)) : null;
   }
   function remember(text, r) {
-    var k = normal(text); if (!k || k.length > 90 || r.confidence === "low" || (r.spend || []).length || knownDrink(text) || /\b(it|that|this|same|again|half|rest|another|more|yesterday|earlier)\b/.test(k)) return;
+    var k = normal(text); if (!k || k.length > 90 || r.confidence === "low" || (r.spend || []).length || knownDrink(text) || knownFav(text) || /\b(it|that|this|same|again|half|rest|another|more|yesterday|earlier)\b/.test(k)) return;
     var all = store(SEEN) || {}, c = JSON.parse(JSON.stringify(r)); delete c.day; delete c.heard; all[k] = { r: c, at: Date.now() };
     var ks = Object.keys(all).sort(function (a, b) { return all[b].at - all[a].at; }); ks.slice(80).forEach(function (x) { delete all[x]; }); store(SEEN, all);
   }
@@ -1841,13 +1881,14 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   // One line from each kind in turn, so a meal with a price talks about both.
   function mix(ks, from) { var out = [], i, n = 0; ks.forEach(function (k) { n = Math.max(n, from[k] ? from[k].length : 0); }); for (i = 0; i < n; i++) ks.forEach(function (k) { if (from[k] && from[k][i]) out.push(from[k][i]); }); return out; }
   // audio: a recording, or a promise of one. fix: { text, photos, replaces } when corrected words replace an earlier log.
-  function submit(audio, fix) {
+  // preset: words from the ⚡ menu, logged right away without the "Is this what you want to log?" step.
+  function submit(audio, fix, preset) {
     if (!key()) { askKey(); return; }
-    var text = fix ? fix.text : ta.value.trim(), photos = fix ? fix.photos : state.photos.slice();
+    var text = preset || (fix ? fix.text : ta.value.trim()), photos = preset ? [] : fix ? fix.photos : state.photos.slice();
     if (!text && !photos.length && !audio) { toast("Take a photo, talk, or type what you ate"); return; }
     if (state.job) drop(state.job);
-    var job = state.job = { text: text, photos: photos, audio: audio, voice: !!audio, replaces: fix && fix.replaces, ok: !!fix, part: null, result: null };
-    if (!fix) { ta.value = ""; ta.style.height = "auto"; state.photos = []; updateSend(); }
+    var job = state.job = { text: text, photos: photos, audio: audio, voice: !!audio, replaces: fix && fix.replaces, ok: !!fix || !!preset, part: null, result: null };
+    if (!fix && !preset) { ta.value = ""; ta.style.height = "auto"; state.photos = []; updateSend(); }
     $("result-body").textContent = "";
     job.el = h("div", { class: "flow" + (fix ? "" : " mid") }); job.ask = h("div", { class: "ask", "aria-live": "polite" }); job.after = h("div", { id: "after" });
     job.el.appendChild(h("div", { class: "flowtop" }, [h("button", { class: "icon-btn", "aria-label": "Close", text: "✕", onclick: function () { leave(job); } })]));
