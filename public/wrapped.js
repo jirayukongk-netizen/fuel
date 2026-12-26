@@ -2,10 +2,11 @@
 // Tap the right side for the next one, the left side to go back, hold to pause, swipe down to close.
 (function () {
   "use strict";
-  var CSS = ".fw{position:absolute;inset:0;z-index:60;background:#08060f;color:#fff;touch-action:none;display:grid;place-items:center;animation:fwin .35s ease-out}" +
+  // --gut: the empty space beside the card on a wide screen. Side safe areas only count for the part that reaches past it.
+  var CSS = ".fw{--gut:0px;position:absolute;inset:0;z-index:60;background:#08060f;color:#fff;touch-action:none;display:grid;place-items:center;animation:fwin .35s ease-out}" +
     "@keyframes fwin{from{opacity:0;transform:scale(.96)}}" +
     ".fw .stage{position:relative;overflow:hidden;width:100%;height:100%;background:#5b21b6}" +
-    "@media (min-width:660px){.fw .stage{width:min(100vw,calc((100vh - 32px)*.62));height:calc(100vh - 32px);border-radius:28px}}" +
+    "@media (min-width:660px){.fw{--gut:calc((100vw - min(100vw,(100vh - 32px)*.62))/2)}.fw .stage{width:min(100vw,calc((100vh - 32px)*.62));height:calc(100vh - 32px);border-radius:28px}}" +
     ".fw .scene{position:absolute;inset:0;overflow:hidden;background:var(--a)}.fw .scene.in{animation:fwopen .75s cubic-bezier(.5,0,.15,1) both}@keyframes fwopen{from{clip-path:circle(0% at var(--x) var(--y))}to{clip-path:circle(150% at var(--x) var(--y))}}" +
     // moving patterns behind each screen
     ".fw .pat{position:absolute;z-index:1;pointer-events:none}.fw .rays{left:50%;top:var(--py,34%);width:260vmax;height:260vmax;margin:-130vmax;background:repeating-conic-gradient(rgba(255,255,255,.13) 0 9deg,transparent 9deg 18deg);animation:fwspin 38s linear infinite}@keyframes fwspin{to{transform:rotate(360deg)}}" +
@@ -30,10 +31,10 @@
     ".fw .blob{position:absolute;border-radius:50%;width:95%;aspect-ratio:1;background:var(--b);animation:fwblob 11s ease-in-out infinite alternate}" +
     ".fw .b1{left:-35%;top:-22%}.fw .b2{right:-45%;bottom:-20%;background:var(--c);animation-duration:14s;animation-direction:alternate-reverse}" +
     "@keyframes fwblob{to{transform:translate(22%,14%) scale(1.18)}}" +
-    ".fw .bars{position:absolute;z-index:4;left:calc(14px + env(safe-area-inset-left,0px));right:calc(14px + env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:4px;height:auto}" +
+    ".fw .bars{position:absolute;z-index:4;left:calc(14px + max(0px,env(safe-area-inset-left,0px) - var(--gut)));right:calc(14px + max(0px,env(safe-area-inset-right,0px) - var(--gut)));top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:4px;height:auto}" +
     ".fw .bars span{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.32);overflow:hidden}.fw .bars i{display:block;width:100%;height:100%;background:#fff;border-radius:3px;transform-origin:0 50%;transform:scaleX(0);transition:none}" +
-    ".fw .x{position:absolute;z-index:5;right:calc(8px + env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 20px);width:48px;height:48px;font-size:22px;color:#fff}" +
-    ".fw .sl{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 76px) calc(28px + env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 40px) calc(28px + env(safe-area-inset-left,0px))}" +
+    ".fw .x{position:absolute;z-index:5;right:calc(8px + max(0px,env(safe-area-inset-right,0px) - var(--gut)));top:calc(env(safe-area-inset-top,0px) + 20px);width:48px;height:48px;font-size:22px;color:#fff}" +
+    ".fw .sl{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 76px) calc(28px + max(0px,env(safe-area-inset-right,0px) - var(--gut))) calc(env(safe-area-inset-bottom,0px) + 40px) calc(28px + max(0px,env(safe-area-inset-left,0px) - var(--gut)))}" +
     ".fw .sl>*{animation:fwup .7s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--i,0)*.16s + .08s)}@keyframes fwup{from{opacity:0;transform:translateY(38px)}}" +
     ".fw p{margin:0;font-size:19px;line-height:1.4;max-width:30ch}.fw .t{font-size:34px;line-height:1.08;font-weight:800;letter-spacing:-.025em;text-wrap:balance}" +
     ".fw .n{font-size:min(29vw,128px);line-height:.9;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}.fw .n small{font-size:.26em;letter-spacing:-.01em;margin-left:.2em}" +
