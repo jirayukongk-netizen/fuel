@@ -12,6 +12,9 @@
     },
     "api/wrapped.js": {
       "maxDuration": 60
+    },
+    "api/slip.js": {
+      "maxDuration": 60
     }
   },
   "headers": [
