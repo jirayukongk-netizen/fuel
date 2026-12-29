@@ -332,6 +332,23 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .dock.slim:not(:has(.rec)) .buttons,.dock.slim:not(:has(.rec)) .typebar{display:none}
 .toast button{margin-left:12px;min-height:32px;font-weight:700;color:#fcd34d}
 
+/* ---------- glass ---------- */
+.glassbar{touch-action:none}
+.glassbar>button{position:relative;z-index:1;-webkit-user-select:none;user-select:none}
+.gpill{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:999px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.12));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.18),inset 0 0 0 .5px rgba(255,255,255,.28),0 4px 14px rgba(0,0,0,.25);transition:transform .38s cubic-bezier(.3,1.35,.5,1),width .3s,scale .25s}
+@supports (transition-timing-function:linear(0,1)){.gpill{transition:transform .75s linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1),width .3s,scale .25s}}
+.glassbar.held button.under{color:#fff!important}.held button:not(.under){color:var(--muted)!important}
+.held .gpill{transition:transform .08s linear,scale .2s;scale:1.08 1.14}
+.tabbar,.tabs.mint{position:relative;border-radius:999px;border-color:transparent;background:rgba(255,255,255,.09);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 0 .5px rgba(255,255,255,.18),0 10px 30px rgba(0,0,0,.32)}
+.tabbar button,.tabs.mint button{border-radius:999px}
+.tabbar button.on,.tabs.mint button.on{background:none;box-shadow:none}
+.dock{background:linear-gradient(180deg,rgba(11,11,26,0),rgba(11,11,26,.55) 60%,rgba(11,11,26,.72))}
+.typebar,.round:not(.main):not(.rec){background:rgba(255,255,255,.1);border-color:transparent;-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 0 .5px rgba(255,255,255,.18),0 10px 30px rgba(0,0,0,.32)}
+.round.main{box-shadow:inset 0 2px 1px rgba(255,255,255,.5),inset 0 -3px 8px rgba(46,16,101,.5),0 0 0 6px rgba(139,92,246,.16),0 0 32px rgba(139,92,246,.6)}
+.card{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 .5px rgba(255,255,255,.07)}
+.btn:not(.primary),.icon-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+
 /* ---------- misc ---------- */
 .toast{position:absolute;left:50%;top:calc(14px + var(--safeT));transform:translate(-50%,-80px);z-index:90;background:#1f1d3a;border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-size:14px;max-width:90vw;transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .toast.show{transform:translate(-50%,0)}
@@ -397,9 +414,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 @media (orientation:landscape) and (min-width:660px) and (min-height:480px) and (max-height:700px){
   .dock-in{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 10px;max-width:640px}
   .dock .recbar,.dock .tabbar{flex:1 0 100%}
-  .dock .typebar{flex:1 1 0;min-width:0;order:1;background:#1b1a30}
-  .dock .round:not(.main):not(.rec){background:#1b1a30}
-  .dock .tabbar{background:#1b1a30}
+  .dock .typebar{flex:1 1 0;min-width:0;order:1}
   .dock .buttons{order:2;gap:10px;margin:0}
   .dock .tabbar{order:3}
   .dock .round,.dock .round.main{width:54px;height:54px;font-size:24px}
@@ -434,7 +449,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v7.0</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v7.1</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -519,7 +534,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 7; // same as VERSION in lib/common.mjs
+  var APP_V = 7.1; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1589,7 +1604,11 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     state.today = t;
     try { localStorage.setItem(CACHE, JSON.stringify(t)); } catch (e) {}
     renderHome(t);
+    // In the iPhone app (ios/): today's numbers go to Apple Health, the Lock Screen and the Dynamic Island.
+    native({ type: "today", day: t.day, kcal: +t.kcal || 0, protein: +t.protein || 0, water: +t.water || 0, spent: +t.spent || 0, goals: t.goals, partial: !!t.notionError,
+      history: (t.history || []).map(function (x) { return { day: x.day, kcal: +x.kcal || 0, protein: +x.protein || 0, water: +x.water || 0 }; }) });
   }
+  function native(m) { try { if (window.NativeApp) window.NativeApp.post(m); } catch (e) {} }
 
   // ---------- photos ----------
   function resize(file) {
@@ -2218,7 +2237,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
           try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); localStorage.removeItem(CACHE); } catch (e) {}
           box.remove(); loadToday(); if (kept) kept.sync();
         } })
-      ])
+      ]),
+      window.NativeApp ? h("button", { class: "btn", style: "width:100%;margin-top:10px", text: "📱 Health, Dynamic Island and reminders", onclick: function () { box.remove(); native({ type: "settings" }); } }) : null
     ])]);
     document.body.appendChild(box); setTimeout(function () { input.focus(); }, 50);
   }
@@ -2239,6 +2259,42 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   document.addEventListener("visibilitychange", function () { if (document.hidden) return; if (!state.saving) loadToday(); if (kept) kept.sync(); });
   updateSend();
   setTab(tab);
+  // Glass tab bar: one pill slides between the tabs, stretches a little like jelly, and can be dragged.
+  (function(){
+    function glassBar(bar){
+      if(!bar)return;
+      var pill=document.createElement("i");pill.className="gpill";pill.setAttribute("aria-hidden","true");bar.insertBefore(pill,bar.firstChild);bar.classList.add("glassbar");
+      var btns=[].slice.call(bar.querySelectorAll("button")),still=window.matchMedia("(prefers-reduced-motion:reduce)"),down=null,drag=false,last=-1,over=-1;
+      function on(){for(var i=0;i<btns.length;i++)if(btns[i].classList.contains("on")||btns[i].getAttribute("aria-selected")==="true")return i;return -1}
+      function put(x,w){pill.style.width=w+"px";pill.style.transform="translateX("+x+"px)"}
+      function place(){
+        if(drag)return;var i=on(),b=btns[i];pill.style.opacity=b?1:0;if(!b||!b.offsetWidth)return;
+        if(last<0){pill.style.transition="none";put(b.offsetLeft,b.offsetWidth);void pill.offsetWidth;pill.style.transition=""}else put(b.offsetLeft,b.offsetWidth);
+        if(last>=0&&last!==i&&!still.matches&&pill.animate)pill.animate([{scale:"1 1"},{scale:"1.16 .88",offset:.3},{scale:".97 1.05",offset:.65},{scale:"1 1"}],{duration:520,easing:"ease-out"});
+        last=i;
+      }
+      function at(x){for(var i=0,k=0,d=1e9;i<btns.length;i++){var r=btns[i].getBoundingClientRect(),m=Math.abs(x-r.left-r.width/2);if(m<d){d=m;k=i}}return k}
+      bar.addEventListener("pointerdown",function(e){if(e.button>0)return;down={x:e.clientX,id:e.pointerId}});
+      bar.addEventListener("pointermove",function(e){
+        if(!down||e.pointerId!==down.id)return;
+        if(!drag){if(Math.abs(e.clientX-down.x)<8)return;drag=true;over=on();try{bar.setPointerCapture(e.pointerId)}catch(x){}bar.classList.add("held")}
+        var r=bar.getBoundingClientRect(),w=pill.offsetWidth,a=btns[0].offsetLeft,z=btns[btns.length-1],x=e.clientX-r.left-bar.clientLeft-w/2;
+        put(Math.max(a,Math.min(z.offsetLeft+z.offsetWidth-w,x)),w);
+        var i=at(e.clientX);btns.forEach(function(b,j){b.classList.toggle("under",j===i)});if(i!==over){over=i;try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}}
+      });
+      function end(e){if(!down)return;down=null;if(!drag)return;drag=false;bar.classList.remove("held");btns.forEach(function(b){b.classList.remove("under")});
+        if(e.type==="pointerup"&&btns[over]&&over!==on()){last=over;btns[over].click()}
+        place();bar.dataset.dragged="1";setTimeout(function(){delete bar.dataset.dragged},60)}
+      bar.addEventListener("pointerup",end);bar.addEventListener("pointercancel",end);
+      // The tap that ends a drag must not pick a second tab, and a drag here is not a swipe on the page.
+      bar.addEventListener("click",function(e){if(bar.dataset.dragged&&e.isTrusted){e.stopPropagation();e.preventDefault()}},true);
+      bar.addEventListener("touchstart",function(e){e.stopPropagation()},{passive:true});
+      new MutationObserver(place).observe(bar,{subtree:true,attributes:true,attributeFilter:["class","aria-selected"]});
+      if(window.ResizeObserver)new ResizeObserver(function(){last=-1;place()}).observe(bar);
+      place();
+    }
+    [".tabbar", "#mint-tabs"].forEach(function(s){glassBar(document.querySelector(s))});
+  })();
   loadToday();
 })();
 </script>
