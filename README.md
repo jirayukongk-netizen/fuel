@@ -10,6 +10,12 @@ Food, water and money logger. Built from the Netlify version (`fuel-netlify`) wi
   `PROTEIN_GOAL`, `WATER_GOAL`, `DAILY_BUDGET`, `FOOD_DAILY_LIMIT`, `GEMINI_MODEL`.
 - Setup steps in Thai: `SETUP-TH.md`.
 
+## The tabs (from 7.0)
+
+Today, Bite (food), Gulp (water) and Mint (money). In the code they are still `food`, `water` and `money`. Mint has three parts:
+Spent (`money`), Kept (`kept`, saving with the pig) and Sprout (`sprout`, investing, locked until enough is kept).
+Kept and Sprout are in `public/kept.js`, each in a shadow root with its own styles. Records are saved one by one through `/api/save` (`server/save.mjs`) in the Redis hash `fuel:save`.
+
 ## Photos and labels (from 5.3)
 
 A photo opens its own page with the picture and a description box; both go to Gemini together. When there's a nutrition label, Gemini copies the

@@ -325,6 +325,13 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .spendrow{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;font-size:14px;color:var(--muted)}
 .spendrow b{color:var(--text);font-size:16px}
 
+/* Mint has three parts: Spent, Kept (saving) and Sprout (investing). Kept and Sprout have nothing to photograph or type, so the dock is only the tabs there. */
+.tabs.mint{max-width:560px;margin:0 auto 14px;border:1px solid var(--line);border-radius:18px;padding:4px}
+.tabs.mint button{height:44px;border-radius:14px}
+.part{width:100%}
+.dock.slim:not(:has(.rec)) .buttons,.dock.slim:not(:has(.rec)) .typebar{display:none}
+.toast button{margin-left:12px;min-height:32px;font-weight:700;color:#fcd34d}
+
 /* ---------- misc ---------- */
 .toast{position:absolute;left:50%;top:calc(14px + var(--safeT));transform:translate(-50%,-80px);z-index:90;background:#1f1d3a;border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-size:14px;max-width:90vw;transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .toast.show{transform:translate(-50%,0)}
@@ -427,7 +434,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v6.93</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v7.0</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -464,6 +471,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     <div class="card fit"><h2>What you drank today</h2><div class="fitin"><div class="list" id="drink-list"></div><div class="warns" id="drink-warns"></div></div></div>
     </div>
   </section>
+  <div class="tabs mint hidden" id="mint-tabs" role="group" aria-label="Mint"><button data-tab="money">💸 Spent</button><button data-tab="kept">🐷 Kept</button><button data-tab="sprout">🌱 Sprout</button></div>
   <section id="tab-money" class="hidden">
     <div class="pane">
     <div class="card"><h2>💰 Money today</h2><div id="g-money"></div></div>
@@ -473,6 +481,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     <div class="card fit"><h2>What you spent today</h2><div class="fitin"><div class="list" id="spend-list"></div></div></div>
     </div>
   </section>
+  <section id="tab-kept" class="hidden"><div class="part" id="kept"><div class="empty">Loading…</div></div></section>
+  <section id="tab-sprout" class="hidden"><div class="part" id="sprout"><div class="empty">Loading…</div></div></section>
 </div></div>
 
 <!-- input dock -->
@@ -492,9 +502,9 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     </div>
     <nav class="tabbar" aria-label="Sections">
       <button data-tab="today" class="on"><span id="today-emo">☀️</span> Today</button>
-      <button data-tab="food">🍽️ Food</button>
-      <button data-tab="water">💧 Water</button>
-      <button data-tab="money">💰 Money</button>
+      <button data-tab="food">🍽️ Bite</button>
+      <button data-tab="water">💧 Gulp</button>
+      <button data-tab="money">💰 Mint</button>
     </nav>
   </div>
   <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
@@ -509,7 +519,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 6.93; // same as VERSION in lib/common.mjs
+  var APP_V = 7; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -622,13 +632,14 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     } catch (e) {}
   }
   document.addEventListener("pointerdown", function (e) {
-    var el = e.target && e.target.closest ? e.target : null; if (!el) return;
+    var el = e.composedPath ? e.composedPath()[0] : e.target; if (!el || !el.closest) return; // Kept and Sprout are in shadow roots
     if (el.closest(".floaty,.drink-pic")) { sound("grab"); return; }
     var b = el.closest("button"); if (!b || b.disabled) return;
     sound(b.closest(".tabbar,.tabs") ? "tab" : "tap");
   }, true);
-  function toast(msg, ms) {
+  function toast(msg, ms, undo) {
     var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    if (undo) t.appendChild(h("button", { text: "Undo", onclick: function () { t.classList.remove("show"); undo(); } }));
     clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("show"); }, ms || 3200);
   }
 
@@ -1134,7 +1145,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 
   // ---------- home ----------
   // The app opens on Today; coming back to it keeps the tab you were on.
-  var TABS = ["today", "food", "water", "money"], tab = "today";
+  var TABS = ["today", "food", "water", "money", "kept", "sprout"], MINT = ["money", "kept", "sprout"], tab = "today";
   try { tab = sessionStorage.getItem("fuel-tab") || "today"; } catch (e) {}
   if (TABS.indexOf(tab) < 0) tab = "today";
   function setTab(k, dir) {
@@ -1142,10 +1153,29 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if (dir) { var sec = $("tab-" + k); sec.classList.remove("slide-l", "slide-r"); void sec.offsetWidth; sec.classList.add(dir > 0 ? "slide-l" : "slide-r"); }
     try { sessionStorage.setItem("fuel-tab", k); } catch (e) {}
     TABS.forEach(function (x) { $("tab-" + x).classList.toggle("hidden", x !== k); });
-    [].forEach.call(document.querySelectorAll(".tabbar button"), function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === k); });
+    var mint = MINT.indexOf(k) >= 0, part = mint && k !== "money";
+    [].forEach.call(document.querySelectorAll(".tabbar button"), function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === (mint ? "money" : k)); });
+    [].forEach.call(document.querySelectorAll("#mint-tabs button"), function (b) { var on = b.getAttribute("data-tab") === k; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    $("mint-tabs").classList.toggle("hidden", !mint);
+    $("dock").classList.toggle("slim", part);
     $("scroll").scrollTop = 0;
+    if (part) openKept();
   }
-  [].forEach.call(document.querySelectorAll(".tabbar button"), function (b) { b.addEventListener("click", function () { setTab(b.getAttribute("data-tab")); }); });
+  // Kept and Sprout live in their own file, loaded the first time one of them is opened.
+  var kept = null, keptAsked = false;
+  function openKept() {
+    if (kept) { kept.place(); kept.refresh(); kept.sync(); return; }
+    if (keptAsked) return; keptAsked = true;
+    var sc = document.createElement("script"); sc.src = "/kept.js?v=" + APP_V;
+    sc.onload = function () {
+      kept = window.FuelKept({ api: api, errText: errText, toast: function (msg, undo) { toast(msg, undo ? 7000 : 3200, undo); }, scroller: $("scroll"), kept: $("kept"), sprout: $("sprout"),
+        hasKey: function () { return !!key(); }, budget: function () { return shown && shown.goals.budget || 240; }, on: function () { return tab === "kept"; }, go: setTab });
+      kept.place(); kept.sync();
+    };
+    sc.onerror = function () { sc.remove(); keptAsked = false; toast("Couldn't open this part. Check your internet, then tap it again."); };
+    document.head.appendChild(sc);
+  }
+  [].forEach.call(document.querySelectorAll(".tabbar button,#mint-tabs button"), function (b) { b.addEventListener("click", function () { setTab(b.getAttribute("data-tab")); }); });
   (function () {
     var sx = 0, sy = 0, on = false;
     $("home").addEventListener("touchstart", function (e) { if (e.touches.length !== 1) { on = false; return; } on = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
@@ -1373,7 +1403,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if (crap) out.push(["💩 " + baht(crap) + " baht on crap", "You said it wasn't worth it. Remember that feeling before the next one."]);
     if (big) out.push(["⚠️ Big spending: " + top.toLowerCase(), baht(cats[top]) + " baht, which is " + Math.round(cats[top] / goal * 100) + "% of your daily budget." + (top === "Food and drinks" ? " Go simple for the next meal." : "")]);
     if (gem) out.push(["💎 " + baht(gem) + " baht on something useful", "You called it a gem, so that's money well spent."]);
-    if (ask) out.push(["🤔 " + (ask > 1 ? ask + " buys" : "1 buy") + " to rate", "Gem or crap? Tell me in the Money tab."]);
+    if (ask) out.push(["🤔 " + (ask > 1 ? ask + " buys" : "1 buy") + " to rate", "Gem or crap? Tell me in Mint, under Spent."]);
     if (!crap && !big && spent <= goal) out.unshift(["👍 You're doing well", ask ? "No big spending so far today." : "No big spending and nothing wasteful so far today."]);
     return out;
   }
@@ -1429,10 +1459,10 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     $("today-hello").textContent = hr >= 4 && hr < 12 ? "Good morning" : hr >= 12 && hr < 17 ? "Good afternoon" : "Good evening";
     $("today-emo").textContent = hr >= 6 && hr < 18 ? "☀️" : "🌙";
     // Saved numbers from yesterday wait for today's: they'd give the wrong advice.
-    if (!t || t.day !== dayKey()) { drawn = {}; ["s-food", "s-water", "s-money"].forEach(function (id, i) { $(id).textContent = ""; $(id).appendChild(h("h2", { text: ["🍽️ Food", "💧 Water", "💰 Money"][i] })); $(id).appendChild(h("div", { class: "empty", text: key() ? "Loading…" : "Your day shows here once the app key is set." })); }); return; }
-    drawSum("s-food", "🍽️ Food", "🍽️ Go to Food", "food", sumFood(t, hr), function () { return h("div", { class: "solo" }, [calorieGauge(t)]); }, [t.kcal, t.protein, t.goals, t.food]);
-    drawSum("s-water", "💧 Water", "💧 Go to Water", "water", sumWater(t, hr), function () { return waterGauge(t); }, [t.water, t.goals, t.drinks]);
-    drawSum("s-money", "💰 Money", "💰 Go to Money", "money", sumMoney(t, hr), function () { return moneyGauge(t); }, [t.spent, t.goals, t.spends]);
+    if (!t || t.day !== dayKey()) { drawn = {}; ["s-food", "s-water", "s-money"].forEach(function (id, i) { $(id).textContent = ""; $(id).appendChild(h("h2", { text: ["🍽️ Bite", "💧 Gulp", "💰 Mint"][i] })); $(id).appendChild(h("div", { class: "empty", text: key() ? "Loading…" : "Your day shows here once the app key is set." })); }); return; }
+    drawSum("s-food", "🍽️ Bite", "🍽️ Go to Bite", "food", sumFood(t, hr), function () { return h("div", { class: "solo" }, [calorieGauge(t)]); }, [t.kcal, t.protein, t.goals, t.food]);
+    drawSum("s-water", "💧 Gulp", "💧 Go to Gulp", "water", sumWater(t, hr), function () { return waterGauge(t); }, [t.water, t.goals, t.drinks]);
+    drawSum("s-money", "💰 Mint", "💰 Go to Mint", "money", sumMoney(t, hr), function () { return moneyGauge(t); }, [t.spent, t.goals, t.spends]);
   }
   var shown = null;
   // Sideways, the 7-day graph goes where there's room: under today's list while both fit beside the gauge and calendar,
@@ -2186,7 +2216,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
         h("button", { class: "btn primary", text: "Save", onclick: function () {
           var v = input.value.trim();
           try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); localStorage.removeItem(CACHE); } catch (e) {}
-          box.remove(); loadToday();
+          box.remove(); loadToday(); if (kept) kept.sync();
         } })
       ])
     ])]);
@@ -2206,7 +2236,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   $("settings-btn").addEventListener("click", askKey);
   $("setup-btn").addEventListener("click", askKey);
 
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && !state.saving) loadToday(); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) return; if (!state.saving) loadToday(); if (kept) kept.sync(); });
   updateSend();
   setTab(tab);
   loadToday();
