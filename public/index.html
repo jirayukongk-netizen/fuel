@@ -449,7 +449,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v7.1</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v7.11</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -461,7 +461,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 
   <section id="tab-today">
     <div class="pane"><h2 id="today-hello">Hello</h2>
-    <button class="wrapbtn" id="wrap-btn2"><span class="gift" aria-hidden="true">🎁</span><span><b>Let's see your Wrapped</b><small id="wrap-sub2">Your month in food, as a story</small></span><span aria-hidden="true">›</span></button>
+    <button class="wrapbtn" id="wrap-btn"><span class="gift" aria-hidden="true">🎁</span><span><b>Let's see your Wrapped</b><small id="wrap-sub">Your month in food, as a story</small></span><span aria-hidden="true">›</span></button>
     <div class="card sum f" id="s-food"></div>
     <div class="card wide-only"><h2>Calories, last 7 days</h2><div class="histbox" id="history-today"></div></div>
     </div>
@@ -470,7 +470,6 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   <section id="tab-food" class="hidden">
     <div class="pane">
     <div class="card"><h2>🔥 Calories today</h2><div id="g-food"></div></div>
-    <button class="wrapbtn" id="wrap-btn"><span class="gift" aria-hidden="true">🎁</span><span><b>Let's see your Wrapped</b><small id="wrap-sub">Your month in food, as a story</small></span><span aria-hidden="true">›</span></button>
     <div class="card"><h2 class="mtitle">This month</h2><div id="m-food"></div></div>
     <div class="card week"><h2>Last 7 days</h2><div class="histbox" id="history"><div class="empty">No days yet.</div></div></div>
     </div><div class="pane fitpane">
@@ -534,7 +533,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 7.1; // same as VERSION in lib/common.mjs
+  var APP_V = 7.11; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -2238,8 +2237,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     document.body.appendChild(box); setTimeout(function () { input.focus(); }, 50);
   }
   // Wrapped lives in its own file, loaded the first time it's opened.
-  $("wrap-sub").textContent = $("wrap-sub2").textContent = "Your " + new Date().toLocaleDateString("en-US", { month: "long" }) + " in food, as a story";
-  $("wrap-btn2").addEventListener("click", function () { $("wrap-btn").click(); });
+  $("wrap-sub").textContent = "Your " + new Date().toLocaleDateString("en-US", { month: "long" }) + " in food, as a story";
   $("wrap-btn").addEventListener("click", function () {
     if (!key()) return askKey();
     var go = function () { window.FuelWrapped({ h: h, api: api, errText: errText, toast: toast, emoji: function (n) { return foodEmoji({ name: n }); } }); };
