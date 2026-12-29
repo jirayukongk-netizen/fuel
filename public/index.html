@@ -1604,11 +1604,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     state.today = t;
     try { localStorage.setItem(CACHE, JSON.stringify(t)); } catch (e) {}
     renderHome(t);
-    // In the iPhone app (ios/): today's numbers go to Apple Health, the Lock Screen and the Dynamic Island.
-    native({ type: "today", day: t.day, kcal: +t.kcal || 0, protein: +t.protein || 0, water: +t.water || 0, spent: +t.spent || 0, goals: t.goals, partial: !!t.notionError,
-      history: (t.history || []).map(function (x) { return { day: x.day, kcal: +x.kcal || 0, protein: +x.protein || 0, water: +x.water || 0 }; }) });
   }
-  function native(m) { try { if (window.NativeApp) window.NativeApp.post(m); } catch (e) {} }
 
   // ---------- photos ----------
   function resize(file) {
@@ -2237,8 +2233,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
           try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); localStorage.removeItem(CACHE); } catch (e) {}
           box.remove(); loadToday(); if (kept) kept.sync();
         } })
-      ]),
-      window.NativeApp ? h("button", { class: "btn", style: "width:100%;margin-top:10px", text: "📱 Health, Dynamic Island and reminders", onclick: function () { box.remove(); native({ type: "settings" }); } }) : null
+      ])
     ])]);
     document.body.appendChild(box); setTimeout(function () { input.focus(); }, 50);
   }
