@@ -441,17 +441,21 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .movebtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;margin-top:16px;padding:8px 14px;border-radius:17px;font-size:15.5px;font-weight:650;color:#bbf7d0;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 .movebtn:active{transform:scale(.98)}.movebtn span{font-size:22px;line-height:1}
 .mvhint{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--muted)}.mvgain{min-height:24px;margin:0 0 12px;font-size:16px;font-weight:650;color:#6ee7b7}
-/* The number wheels, like the pickers in old iOS: ivory drums in a dark metal frame, under a strip of glass. */
-.drums{position:relative;display:flex;height:204px;margin:14px 0 12px;padding:9px;border-radius:18px;background:linear-gradient(#6d6f80,#33343f 9%,#1b1c24 50%,#2c2d37 91%,#5a5c6b);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(0,0,0,.55),0 10px 26px rgba(0,0,0,.5)}
-.drum{position:relative;flex:1;min-width:0;height:186px;border-left:2px solid #15161c;border-right:1px solid #15161c;overflow:hidden;background:linear-gradient(#55534c,#a8a499 14%,#e6e3d8 32%,#fffef8 50%,#e6e3d8 68%,#a8a499 86%,#55534c);outline-offset:-3px}
-.drum:first-child{border-radius:9px 0 0 9px;border-left:0}.drum:nth-child(4){border-radius:0 9px 9px 0;border-right:0}
-.drum::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(10,9,20,.8),rgba(10,9,20,.18) 28%,transparent 42%,transparent 58%,rgba(10,9,20,.18) 72%,rgba(10,9,20,.8)),linear-gradient(90deg,rgba(0,0,0,.28),transparent 12%,transparent 88%,rgba(0,0,0,.28))}
-.drum>div{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+/* The number wheels, like the pickers in old iOS but in clear glass: see-through drums under a bright glass lens. */
+.drums{position:relative;display:flex;gap:7px;height:204px;margin:12px 0;padding:9px;border-radius:28px;background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.05) 40%,rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.22),inset 0 0 0 .5px rgba(255,255,255,.32),0 12px 30px rgba(0,0,0,.28)}
+.drum{position:relative;flex:1;min-width:0;height:186px;overflow:hidden;border-radius:20px;outline-offset:-3px;background:linear-gradient(rgba(6,5,24,.42),rgba(255,255,255,.07) 30%,rgba(255,255,255,.17) 50%,rgba(255,255,255,.07) 70%,rgba(6,5,24,.42));box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22)}
+.drum::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,.24),rgba(255,255,255,.03) 14%,transparent 34%,transparent 80%,rgba(255,255,255,.12))}
+.drum>div{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.62) 32%,#000 40%,#000 60%,rgba(0,0,0,.62) 68%,transparent);mask-image:linear-gradient(transparent,rgba(0,0,0,.62) 32%,#000 40%,#000 60%,rgba(0,0,0,.62) 68%,transparent)}
 .drum>div::-webkit-scrollbar{display:none}
 .drum i{display:block;height:44px;scroll-snap-align:center;font-style:normal;cursor:pointer}
-.drum i b{display:block;text-align:center;font:700 33px/44px "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1c1b22;text-shadow:0 1px 0 rgba(255,255,255,.9);will-change:transform}
-.lens{position:absolute;left:5px;right:5px;top:50%;height:50px;margin-top:-25px;border-radius:7px;pointer-events:none;background:linear-gradient(rgba(190,205,255,.5),rgba(140,160,235,.24) 49%,rgba(95,115,205,.3) 50%,rgba(140,165,245,.3));border:1px solid rgba(40,45,90,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.3),0 2px 5px rgba(0,0,0,.35)}
-.modal .box.fitbox{max-height:100%;overflow-y:auto}
+.drum i b{display:block;text-align:center;font:700 34px/44px -apple-system,"SF Pro Rounded","Helvetica Neue",Arial,sans-serif;color:#fff;text-shadow:0 1px 5px rgba(10,8,40,.55);will-change:transform}
+.lens{position:absolute;left:3px;right:3px;top:50%;height:52px;margin-top:-26px;border-radius:26px;pointer-events:none;background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.07) 48%,rgba(255,255,255,.03) 52%,rgba(255,255,255,.16));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.5),0 6px 18px rgba(0,0,0,.28)}
+.modal:not(.pw):not(.redeem){background:rgba(6,5,20,.38);padding:0 8px calc(8px + var(--safeB))}
+.modal .box{border-radius:34px;padding:22px 18px 18px;border-color:transparent;background:linear-gradient(165deg,rgba(150,140,235,.3),rgba(42,38,88,.5) 38%,rgba(28,26,62,.6));-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 .5px rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.12),0 24px 60px rgba(0,0,0,.5);animation:glassup .42s cubic-bezier(.2,1.15,.35,1)}
+@keyframes glassup{from{opacity:0;transform:translateY(60px) scale(.97)}}
+.modal .btn{border-radius:26px;border-color:transparent}.modal .btn:not(.primary){background:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 0 .5px rgba(255,255,255,.2)}
+.modal .btn.primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 6px rgba(80,10,90,.35),0 6px 22px rgba(139,92,246,.5)}
+.fitbox{display:flex;flex-direction:column;max-height:100%}.fitbox>*{flex:none}.fitbox>.mvlist{flex:0 1 auto;min-height:56px;overflow-y:auto}.fitbox .mvhint,.fitbox .mvlab{color:rgba(255,255,255,.78)}
 @media (max-height:620px){.drums{height:154px}.drum{height:136px}.fitbox .mvhint{display:none}}
 /* What was burned today, under the bowl, with Undo beside it. */
 .moved{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 12px 12px 14px;border-radius:17px;text-align:left;background:rgba(52,211,153,.13);border:1px solid rgba(52,211,153,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
@@ -461,13 +465,13 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 /* Calories redeemed: a golden ticket pops out of a burst of light. */
 .redeem{align-items:center;padding:20px;overflow:hidden;background:rgba(6,5,18,.8);animation:rdin .25s ease-out}@keyframes rdin{from{opacity:0}}
 .redeem .sun{position:absolute;left:50%;top:50%;width:1200px;height:1200px;margin:-600px;border-radius:50%;background:repeating-conic-gradient(rgba(253,224,71,.24) 0 9deg,transparent 9deg 18deg);-webkit-mask-image:radial-gradient(closest-side,#000 15%,transparent 72%);mask-image:radial-gradient(closest-side,#000 15%,transparent 72%);animation:rdsun 26s linear infinite}@keyframes rdsun{to{transform:rotate(360deg)}}
-.ticket{position:relative;z-index:2;width:100%;max-width:340px;padding:44px 20px 20px;border-radius:24px;text-align:center;color:#4a2503;background:linear-gradient(160deg,#fffbe0,#fde047 32%,#f59e0b 74%,#fbbf24);box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset 0 -3px 0 rgba(146,64,14,.35),0 24px 70px rgba(0,0,0,.6),0 0 70px rgba(251,191,36,.5);animation:rdpop .75s cubic-bezier(.2,1.7,.35,1) .08s both}
+.ticket{position:relative;z-index:2;width:100%;max-width:340px;padding:44px 20px 20px;border-radius:34px;text-shadow:0 1px 6px rgba(70,30,0,.55);text-align:center;color:#fff;-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);background:linear-gradient(160deg,rgba(255,214,90,.6),rgba(226,135,18,.6) 45%,rgba(170,82,10,.7));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.35),inset 0 0 0 .5px rgba(255,255,255,.55),0 24px 70px rgba(0,0,0,.6),0 0 70px rgba(251,191,36,.5);animation:rdpop .75s cubic-bezier(.2,1.7,.35,1) .08s both}
 @keyframes rdpop{from{opacity:0;transform:scale(.25) rotate(-14deg)}}
-.ticket::before{content:"";position:absolute;inset:7px;border-radius:18px;border:2px dashed rgba(120,53,15,.35);pointer-events:none}
+.ticket::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(rgba(255,255,255,.3),transparent 34%);pointer-events:none}
 .ticket .medal{position:absolute;left:50%;top:-44px;width:84px;height:84px;margin-left:-42px;border-radius:50%;display:grid;place-items:center;font-size:44px;background:radial-gradient(circle at 35% 25%,#bbf7d0,#22c55e 55%,#15803d);box-shadow:inset 0 2px 2px rgba(255,255,255,.8),0 0 0 5px #fffbe0,0 8px 20px rgba(0,0,0,.4);animation:rdpop .8s cubic-bezier(.2,1.9,.35,1) .32s both}
-.ticket h3{margin:6px 0 0;font-size:19px;letter-spacing:-.01em}.ticket .got{font-size:66px;font-weight:800;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(255,255,255,.65)}
-.ticket .got small{font-size:21px;letter-spacing:0;margin-left:5px}.ticket p{position:relative;margin:4px 6px 0;font-size:15.5px;line-height:1.45}.ticket p.lim{font-size:14px;opacity:.85}
-.ticket .actions{position:relative;margin-top:16px}.ticket .btn{color:#4a2503;background:rgba(255,255,255,.5);border-color:rgba(120,53,15,.3)}.ticket .btn.primary{color:#fff;background:linear-gradient(#22a55a,#15803d);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px rgba(20,83,45,.4)}
+.ticket h3{margin:6px 0 0;font-size:19px;letter-spacing:-.01em}.ticket .got{font-size:66px;font-weight:800;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px rgba(70,30,0,.6)}
+.ticket .got small{font-size:21px;letter-spacing:0;margin-left:5px}.ticket p{position:relative;margin:4px 6px 0;font-size:15.5px;line-height:1.45}.ticket p.lim{font-size:14px;opacity:.95}
+.ticket .actions{position:relative;margin-top:16px}.redeem .ticket .btn:not(.primary){background:rgba(255,255,255,.22)}.redeem .ticket .btn.primary{color:#7c3a02;text-shadow:none;background:linear-gradient(rgba(255,255,255,.96),rgba(255,244,205,.86));box-shadow:inset 0 1px 0 #fff,0 6px 16px rgba(20,83,45,.4)}
 .bit{position:absolute;z-index:3;left:50%;top:46%;font-style:normal;pointer-events:none;animation:rdbit var(--d) cubic-bezier(.12,.75,.4,1) var(--w) both}
 @keyframes rdbit{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}8%{opacity:1}55%{opacity:1;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--x) * 1.15),calc(-50% + var(--y) + 340px)) rotate(calc(var(--r) * 2)) scale(.9)}}
 @media (prefers-reduced-motion:reduce){.bit{display:none}}
@@ -484,7 +488,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v7.13</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v7.14</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -568,7 +572,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 7.13; // same as VERSION in lib/common.mjs
+  var APP_V = 7.14; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1486,7 +1490,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
         return h("div", { class: "li" }, [h("div", { class: "nm" }, [fmt(x.kcal) + " kcal burned", h("small", { text: "Added " + time })]), h("button", { class: "mvx", "aria-label": "Remove " + fmt(x.kcal) + " kcal", text: "✕", onclick: function () { close(); saveMove(x.id, 0); toast("Exercise removed"); } })]);
       })) : null,
       h("p", { class: "mvlab", text: list.length ? "Add another workout (Active Calories)" : "Active Calories on your Apple Watch" }), wheel.el, gain,
-      h("div", { class: "actions" }, [h("button", { class: "btn", text: list.length ? "Close" : "Cancel", onclick: close }), h("button", { class: "btn primary", text: "Add", onclick: save })])
+      h("div", { class: "actions" }, [h("button", { class: "btn", text: list.length ? "Close" : "Cancel", onclick: close }), h("button", { class: "btn primary", text: "✓ Add to today", onclick: save })])
     ])]);
     document.body.appendChild(box); wheel.start(); tell(0);
   }
