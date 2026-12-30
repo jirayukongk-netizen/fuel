@@ -143,7 +143,7 @@
         return [pat("rings"), h("div", { class: "e lift", "aria-hidden": "true", text: "🏋️" }), P("Your longest protein streak"), count(s.n, "days in a row"), run(s), P(all ? "You reached " + g.protein + " g every single day you logged." : "You reached " + g.protein + " g on " + w.protein.hits + " of " + days(w.days) + ".")].concat(confetti(s.n > 4 ? 46 : 20));
       });
       if (w.closest) add(["#166534", "#22c55e", "#0ea5e9"], function () {
-        var d = w.closest; return [pat("rings"), target(), P("Your best aim"), T(date(d.day)), count(d.kcal, "kcal", true), P(d.diff ? "Only " + num(-d.diff) + " kcal under your " + num(g.kcal) + " limit. That's how it's done." : "Exactly on your " + num(g.kcal) + " limit."), foods(d.foods.slice(0, 3))].concat(confetti(30));
+        var d = w.closest; return [pat("rings"), target(), P("Your best aim"), T(date(d.day)), count(d.kcal, "kcal", true), P(d.diff ? "Only " + num(-d.diff) + " kcal under your " + num(d.limit || g.kcal) + " limit. That's how it's done." : "Exactly on your " + num(d.limit || g.kcal) + " limit."), foods(d.foods.slice(0, 3))].concat(confetti(30));
       });
       if (w.almost && w.almost.diff <= g.kcal * .25) add(["#1d4ed8", "#8b5cf6", "#f472b6"], function () {
         var d = w.almost; return [pat("stripes"), overshoot(), T("So, so close"), P(date(d.day) + " went over by just"), count(d.diff, "kcal", true), P("Without the " + low(d.foods.filter(function (f) { return f.kcal >= d.diff && !/protein/i.test(f.name); }).pop() || d.foods[0]) + ", you'd have made it.")];
@@ -161,7 +161,7 @@
       if (w.bestMonth) add(["#4c1d95", "#14b8a6", "#fde047"], function () { return [pat("rays"), E("🏆"), P("Your best month"), T(date(w.bestMonth.month + "-15", { month: "long" })), P("You hit a goal on " + w.bestMonth.hits + " of " + days(w.bestMonth.days) + ".")].concat(confetti(46)); });
       add(["#5b21b6", "#db2777", "#22d3ee"], function () {
         var c = function (b, x) { return h("div", {}, [h("b", { text: b }), x]); };
-        return [pat("polka"), T(name + " in one look"), h("div", { class: "grid" }, [c(w.protein.hits + " of " + w.days, "days with enough protein"), c(w.water.hits + " of " + w.water.days, "days with enough water"), c(w.kcal.hits + " of " + w.days, "days within " + num(g.kcal) + " kcal"), c(w.favs[0] ? w.favs[0].emoji + " " + w.favs[0].name : "–", "your number one")]),
+        return [pat("polka"), T(name + " in one look"), h("div", { class: "grid" }, [c(w.protein.hits + " of " + w.days, "days with enough protein"), c(w.water.hits + " of " + w.water.days, "days with enough water"), c(w.kcal.hits + " of " + w.days, "days within your calories"), c(w.favs[0] ? w.favs[0].emoji + " " + w.favs[0].name : "–", "your number one")]),
           P("Calories are estimates, measured against today's goals.", "foot"), h("div", { class: "chips" }, [h("button", { text: "Play again", onclick: function () { show(0); } }), h("button", { class: "on", text: "Done", onclick: close })])].concat(confetti(46));
       }, true);
       return S;

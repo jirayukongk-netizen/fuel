@@ -438,6 +438,10 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .sum.f .go{background:linear-gradient(135deg,#fde68a,#fb923c 55%,#f9a8d4)}.sum.w .go{background:linear-gradient(135deg,#bfdbfe,#60a5fa 50%,#67e8f9)}.sum.m .go{background:linear-gradient(135deg,#a7f3d0,#34d399 50%,#fde68a)}
 .sum .go.done{background:rgba(255,255,255,.1);color:var(--text)}
 @media (max-width:480px){.tabbar{gap:2px}.tabbar button{gap:4px;font-size:13.5px;padding:0}}
+.movebtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;margin-top:16px;padding:8px 14px;border-radius:17px;font-size:15.5px;font-weight:650;color:#bbf7d0;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.movebtn:active{transform:scale(.98)}.movebtn span{font-size:22px;line-height:1}
+.mvhint{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--muted)}.mvgain{min-height:24px;margin:0 0 12px;font-size:16px;font-weight:650;color:#6ee7b7}
+.mvx{width:44px;height:44px;margin:-6px -8px -6px 0;border-radius:50%;font-size:16px;color:var(--muted)}.mvlist{margin:10px 0 4px}
 .wrapbtn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:var(--r);padding:14px 18px;margin-bottom:14px;color:#fff;background:linear-gradient(110deg,#7c3aed,#db2777 55%,#f59e0b);background-size:180% 100%;animation:wrapglow 6s ease-in-out infinite alternate}
 .wrapbtn b{display:block;font-size:17px}.wrapbtn small{font-size:13px;opacity:.9}.wrapbtn>span:nth-child(2){flex:1}.wrapbtn>span:last-child{font-size:26px}
 .wrapbtn .gift{font-size:32px;animation:giftwig 4s ease-in-out infinite}
@@ -449,7 +453,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v7.11</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v7.12</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -533,7 +537,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 7.11; // same as VERSION in lib/common.mjs
+  var APP_V = 7.12; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1102,6 +1106,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     kcal: { tab: "🔥 Calories", names: { a: ["c-ok", "On target"], b: ["c-close", "Close"], c: ["c-over", "Over"] } },
     money: { tab: "💰 Money", names: { a: ["c-ok", "Success"], c: ["c-over", "Failed"] } }
   };
+  function kcalBase(goals) { return goals.kcalBase || goals.kcal; }
+  function kcalLimit(d, goals) { return d.limit || kcalBase(goals); }
   function rateOf(kind, h, goals) {
     if (kind === "water") {
       if (h.water == null) return null;
@@ -1112,7 +1118,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       return h.spent <= (goals.budget || 240) ? "c-ok" : "c-over";
     }
     if (h.kcal == null || !h.kcal) return null;
-    return h.kcal <= goals.kcal ? "c-ok" : h.kcal <= goals.kcal * 1.1 ? "c-close" : "c-over";
+    var lim = kcalLimit(h, goals); // a day with exercise has a higher limit
+    return h.kcal <= lim ? "c-ok" : h.kcal <= lim * 1.1 ? "c-close" : "c-over";
   }
   // opts.kind picks one calendar; opts.tabs shows all three with tabs, starting on opts.kind.
   function monthCard(t, opts) {
@@ -1124,7 +1131,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       var monthName = new Date(Date.UTC(y, m, 15)).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
       var by = {}; (t.history || []).forEach(function (x) { by[x.day] = x; });
       // Today's live totals win over the saved lines.
-      by[day] = Object.assign({}, by[day] || { day: day }, { kcal: t.kcal, protein: t.protein, water: t.water, spent: t.spent });
+      by[day] = Object.assign({}, by[day] || { day: day }, { kcal: t.kcal, protein: t.protein, water: t.water, spent: t.spent, limit: t.goals.kcal });
       var names = KINDS[kind].names;
       var count = { a: 0, b: 0, c: 0 }, tracked = 0;
       var cells = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(function (d) { return h("div", { class: "dow", text: d.slice(0, 2) }); });
@@ -1151,7 +1158,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       wrap.appendChild(h("div", { class: "cal-note", text: kind === "water"
         ? "Reached is " + fmt(t.goals.water) + " ml or more, almost is " + fmt(t.goals.water * 0.8) + " ml or more. Today (dashed) counts tomorrow."
         : kind === "money" ? "Success is " + baht(t.goals.budget || 240) + " baht or less in a day. Today (dashed) counts tomorrow."
-        : "On target is " + fmt(t.goals.kcal) + " kcal or less, close is up to " + fmt(t.goals.kcal * 1.1) + ". Today (dashed) counts tomorrow." }));
+        : "On target is " + fmt(kcalBase(t.goals)) + " kcal or less, close is up to " + fmt(kcalBase(t.goals) * 1.1) + ". Exercise raises that day's limit. Today (dashed) counts tomorrow." }));
     }
     draw();
     return wrap;
@@ -1325,6 +1332,57 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     var w = WORTH[r.worth];
     return h("button", { class: "worth " + (w ? r.worth : ""), text: w ? w[0] + " " + w[1] : "🤔 Crap or gem?", onclick: function () { askWorth(i, label, r); }, onpointerdown: function (e) { e.stopPropagation(); } });
   }
+  // ---------- exercise: half of what the Apple Watch says was burned is added to today's calories ----------
+  function burned(list) { return (list || []).reduce(function (n, x) { return n + (x.kcal || 0); }, 0); }
+  function withMoves(t, list) {
+    t = JSON.parse(JSON.stringify(t)); t.goals.kcalBase = kcalBase(t.goals);
+    t.goals.kcal = t.goals.kcalBase + Math.round(burned(list) / 2); t.exercise = list;
+    return t;
+  }
+  function moveBtn(t) {
+    var b = burned(t.exercise);
+    return h("button", { class: "movebtn", onclick: askMove }, [h("span", { "aria-hidden": "true", text: "🏃" }), b ? fmt(b) + " kcal burned, +" + fmt(Math.round(b / 2)) + " to eat" : "I exercised today"]);
+  }
+  function saveMove(id, kcal) {
+    var t = state.today; if (!t || t.day !== dayKey()) return;
+    var old = t.exercise || [], mv = state.moves = { day: t.day, busy: true, at: Date.now(), list: old.filter(function (x) { return x.id !== id; }).concat(kcal ? { id: id, kcal: kcal, at: new Date().toISOString() } : []) };
+    var show = function (list) { if (state.today && state.today.day === mv.day) { state.today = withMoves(state.today, list); store(CACHE, state.today); renderHome(state.today); } };
+    show(mv.list); state.saving++;
+    var fail = function (msg) { if (state.moves === mv) { state.moves = null; show(old); } toast(msg, 5000); };
+    // One at a time, so the last answer is the newest one.
+    saveMove.last = (saveMove.last || Promise.resolve()).then(function () { return api("POST", "/api/exercise", { id: id, kcal: kcal, day: mv.day }); }).then(function (j) {
+      if (j._status !== 200) { fail(j._status === 409 ? "It's a new day now, so that wasn't saved." : errText(j) + ". Your exercise wasn't saved."); if (j._status !== 409) loadToday(); return; }
+      if (state.moves === mv) { mv.busy = false; mv.at = Date.now(); mv.list = j.exercise; show(j.exercise); }
+    }, function () { fail("You're offline, so your exercise wasn't saved."); }).then(function () { state.saving--; });
+  }
+  function askMove() {
+    if (!key()) return askKey();
+    var t = state.today; if (!t || t.day !== dayKey()) { toast("Still loading today. Try again in a moment."); return; }
+    var input = h("input", { class: "field", inputmode: "numeric", autocomplete: "off", enterkeyhint: "done", maxlength: 6, placeholder: "For example 400" });
+    var gain = h("div", { class: "mvgain", "aria-live": "polite" });
+    var read = function () { var v = input.value.trim().replace(/,/g, ""); return /^\d+(\.\d+)?$/.test(v) ? Math.round(+v) : 0; };
+    input.addEventListener("input", function () { var n = read(); gain.textContent = n > 0 && n <= 5000 ? "+" + fmt(Math.round(n / 2)) + " kcal to eat today" : ""; });
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); save(); } });
+    var list = t.exercise || [], vv = window.visualViewport, fit = function () { if (!vv) return; box.style.bottom = "auto"; box.style.height = vv.height + "px"; box.style.transform = "translateY(" + (vv.pageTop || 0) + "px)"; }; // above the keyboard
+    var close = function () { if (vv) { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); } box.remove(); };
+    function save() {
+      var n = read(); if (!(n > 0)) { toast("Type the calories from your watch first"); return; } if (n > 5000) { toast("That number looks too big"); return; }
+      close(); saveMove(newId(), n); toast("🏃 Nice work. " + fmt(Math.round(n / 2)) + " kcal added to today");
+    }
+    var box = h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Exercise", onclick: function (e) { if (e.target === box) close(); } }, [h("div", { class: "box" }, [
+      h("h3", { text: list.length ? "🏃 Exercise today" : "🏃 I exercised today" }),
+      h("p", { class: "mvhint", text: "Half of what you burned is added to what you can eat today." }),
+      list.length ? h("div", { class: "list mvlist" }, list.map(function (x) {
+        var time = x.at ? new Date(x.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Bangkok" }) : "";
+        return h("div", { class: "li" }, [h("div", { class: "nm" }, [fmt(x.kcal) + " kcal burned", h("small", { text: "Added " + time })]), h("button", { class: "mvx", "aria-label": "Remove " + fmt(x.kcal) + " kcal", text: "✕", onclick: function () { close(); saveMove(x.id, 0); toast("Exercise removed"); } })]);
+      })) : null,
+      h("div", { class: "efs" }, [h("label", { class: "ef" }, [list.length ? "Add another workout (Active Calories)" : "Active Calories on your Apple Watch", input])]), gain,
+      h("div", { class: "actions" }, [h("button", { class: "btn", text: list.length ? "Close" : "Cancel", onclick: close }), h("button", { class: "btn primary", text: "Add", onclick: save })])
+    ])]);
+    document.body.appendChild(box);
+    if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); fit(); }
+    if (!list.length) input.focus();
+  }
   // Today's numbers with one row changed.
   function edited(t, ed) {
     t = JSON.parse(JSON.stringify(t));
@@ -1474,7 +1532,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     $("today-emo").textContent = hr >= 6 && hr < 18 ? "☀️" : "🌙";
     // Saved numbers from yesterday wait for today's: they'd give the wrong advice.
     if (!t || t.day !== dayKey()) { drawn = {}; ["s-food", "s-water", "s-money"].forEach(function (id, i) { $(id).textContent = ""; $(id).appendChild(h("h2", { text: ["🍽️ Bite", "💧 Gulp", "💰 Mint"][i] })); $(id).appendChild(h("div", { class: "empty", text: key() ? "Loading…" : "Your day shows here once the app key is set." })); }); return; }
-    drawSum("s-food", "🍽️ Bite", "🍽️ Go to Bite", "food", sumFood(t, hr), function () { return h("div", { class: "solo" }, [calorieGauge(t)]); }, [t.kcal, t.protein, t.goals, t.food]);
+    drawSum("s-food", "🍽️ Bite", "🍽️ Go to Bite", "food", sumFood(t, hr), function () { return h("div", {}, [h("div", { class: "solo" }, [calorieGauge(t)]), moveBtn(t)]); }, [t.kcal, t.protein, t.goals, t.food, t.exercise]);
     drawSum("s-water", "💧 Gulp", "💧 Go to Gulp", "water", sumWater(t, hr), function () { return waterGauge(t); }, [t.water, t.goals, t.drinks]);
     drawSum("s-money", "💰 Mint", "💰 Go to Mint", "money", sumMoney(t, hr), function () { return moneyGauge(t); }, [t.spent, t.goals, t.spends]);
   }
@@ -1517,7 +1575,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if (!t) { ["g-food", "g-water", "g-money"].forEach(function (id) { $(id).appendChild(h("div", { class: "empty", text: key() ? "Loading…" : "Your gauges show here once the app key is set." })); }); return; }
     var month = new Date(t.day + "T12:00:00").toLocaleDateString("en-US", { month: "long" }) + " success rate";
     [].forEach.call(document.querySelectorAll(".mtitle"), function (x) { x.textContent = month; });
-    $("g-food").appendChild(h("div", { class: "solo" }, [calorieGauge(t)]));
+    $("g-food").appendChild(h("div", { class: "solo" }, [calorieGauge(t)])); $("g-food").appendChild(moveBtn(t));
     $("g-water").appendChild(waterGauge(t));
     $("g-money").appendChild(moneyGauge(t));
     $("m-food").appendChild(monthCard(t, { kind: "kcal" }));
@@ -1546,8 +1604,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if ((t.spent || 0) > budB) $("spend-list").appendChild(h("div", { class: "dim", style: "font-size:12px;margin-top:8px", text: "You went " + baht(t.spent - budB) + " baht over your " + baht(budB) + " baht limit. Rows marked Overspent pushed you over, so mind them next time." }));
     if (t.notionError) $("food-list").appendChild(h("div", { class: "empty", text: "Couldn't read Notion just now, so this shows the app's own log." }));
     // last 7 days: calories, water and money
-    ["history", "history-today"].forEach(function (id) { drawHist($(id), t, { key: "kcal", goal: t.goals.kcal, label: "Limit " + fmt(t.goals.kcal), show: fmt, kind: function (v) { return v > t.goals.kcal ? "over" : ""; },
-      note: "The dashed line is your " + fmt(t.goals.kcal) + " kcal limit; red bars went over it." }); });
+    ["history", "history-today"].forEach(function (id) { drawHist($(id), t, { key: "kcal", goal: kcalBase(t.goals), label: "Limit " + fmt(kcalBase(t.goals)), show: fmt, kind: function (v, d) { return v > (d.day === t.day ? t.goals.kcal : kcalLimit(d, t.goals)) ? "over" : ""; },
+      note: "The dashed line is your " + fmt(kcalBase(t.goals)) + " kcal limit. Red bars went over that day's limit, which exercise raises." }); });
     drawHist($("history-water"), t, { key: "water", goal: t.goals.water, label: "Goal " + fmt(t.goals.water) + " ml", show: fmt, kind: function (v) { return v >= t.goals.water ? "reach" : "short"; },
       note: "The dashed line is your " + fmt(t.goals.water) + " ml goal; blue bars reached it or went past it, pale bars fell short." });
     var budH = t.goals.budget || 240;
@@ -1562,7 +1620,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if (!days.length) { el.appendChild(h("div", { class: "empty", text: "No days yet." })); return; }
     var max = Math.max(o.goal * 1.2, Math.max.apply(null, days.map(function (d) { return d[o.key] || 0; })));
     var cols = days.map(function (d) {
-      var v = d[o.key] || 0, pct = Math.max(2, v / max * 100).toFixed(1), k = o.kind(v);
+      var v = d[o.key] || 0, pct = Math.max(2, v / max * 100).toFixed(1), k = o.kind(v, d);
       return h("div", { class: "col" }, [
         h("div", { class: "bar" + (k ? " " + k : ""), style: "height:" + pct + "%" }),
         h("div", { class: "val", style: "bottom:calc(" + pct + "% + 3px)", text: v ? o.show(v) : "–" })
@@ -1600,6 +1658,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     mine.forEach(function (e) { if (e.replaces) t = without(t, e.replaces); t = withLog(t, e); });
     (state.undone || []).forEach(function (id) { t = without(t, id); });
     state.edits.forEach(function (ed) { t = edited(t, ed); });
+    // Exercise that was just changed: these numbers may have been read before it was saved.
+    if (state.moves && state.moves.day === t.day && (state.moves.busy || Date.now() - state.moves.at < 30000)) t = withMoves(t, state.moves.list);
     state.today = t;
     try { localStorage.setItem(CACHE, JSON.stringify(t)); } catch (e) {}
     renderHome(t);

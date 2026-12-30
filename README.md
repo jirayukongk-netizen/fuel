@@ -27,6 +27,12 @@ The counting box picks its words by what is being logged (food, water, money): `
 Press and hold a row to edit or delete it (`server/item.mjs`). An edit changes the row on Notion, recounts that day's totals and updates Fuel's own log.
 Online and miscellaneous purchases ask "Crap or gem?" (gem is stored as `useful`). The answer is only kept in Redis (`worth` on the purchase, or `fuel:worth` for rows added from the chat).
 
+## Exercise (from 7.12)
+
+"I exercised today" takes the calories burned from the Apple Watch and adds half of them to that day's limit: `server/exercise.mjs`, kept in the
+Redis hash `fuel:move`. `/api/today` sends the raised limit as `goals.kcal`, the normal one as `goals.kcalBase`, and past days with exercise carry their own `limit`.
+The calendar, the charts, Wrapped, Gemini's advice and "Calories left" on Notion all use the day's own limit.
+
 ## Wrapped
 
 `/api/wrapped?period=2026-12` (or `2026`) reads the whole food and water log from Notion and works out the highlights (`lib/wrapped.mjs`).

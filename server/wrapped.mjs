@@ -1,9 +1,9 @@
 // GET /api/wrapped?period=2026-12 (a month) or 2026 (a year). Header x-sync-key.
 // Reads the food and water log from Notion. Days already read are kept, so only new or changed days are fetched.
 // When there is too much to read in one go it answers { partial: true, done, total } and the app asks again.
-import { syncKeyOk, dayOf, json } from "../lib/common.mjs";
+import { syncKeyOk, dayOf, json, kcalLimit } from "../lib/common.mjs";
 import { notionOn, logDays, readLogDay } from "../lib/notion.mjs";
-import { keptDays, keepDay } from "../lib/store.mjs";
+import { keptDays, keepDay, moves, burnedIn } from "../lib/store.mjs";
 import { wrapUp } from "../lib/wrapped.mjs";
 
 export default async (req) => {
@@ -28,7 +28,8 @@ export default async (req) => {
       while (queue.length && Date.now() < end) { const d = await readLogDay(queue.shift()); got.set(d.day, d); await keepDay(d).catch(() => {}); }
     }));
     if (got.size < want.length) return json(200, { partial: true, done: got.size, total: want.length });
-    return json(200, { period, months, ...wrapUp(want.map((d) => got.get(d.day))) });
+    const moved = await moves().catch(() => ({}));
+    return json(200, { period, months, ...wrapUp(want.map((d) => ({ ...got.get(d.day), limit: kcalLimit(burnedIn(moved[d.day])) }))) });
   } catch (e) {
     console.error("wrapped error", e);
     return json(502, { error: "notion failed" });

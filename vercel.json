@@ -10,6 +10,9 @@
     "api/item.js": {
       "maxDuration": 30
     },
+    "api/exercise.js": {
+      "maxDuration": 60
+    },
     "api/wrapped.js": {
       "maxDuration": 60
     },

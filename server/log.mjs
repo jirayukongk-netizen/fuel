@@ -9,7 +9,7 @@ import { analyze, parseResult } from "../lib/gemini.mjs";
 import { notionOn, spendOn, removeFromNotion, removeSpends } from "../lib/notion.mjs";
 import { syncOn, syncPending } from "../lib/sync.mjs";
 import { buildToday } from "../lib/today.mjs";
-import { saveEntry, findEntry, deleteEntry, takeCall, lock } from "../lib/store.mjs";
+import { saveEntry, findEntry, deleteEntry, takeCall, lock, limitOn } from "../lib/store.mjs";
 
 const LIMIT = Math.max(1, parseInt(process.env.FOOD_DAILY_LIMIT, 10) || 40);
 const IMG = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);
@@ -72,7 +72,7 @@ async function makeLog(body, emit) {
     if (!(await takeCall(today, LIMIT))) return { status: 429, body: { error: "daily limit", limit: LIMIT } };
     let sofar = soFar(body?.sofar);
     if (!sofar) { const t = await buildToday(today, { history: false }); sofar = { food: t.food, drinks: t.drinks, spent: t.spent }; }
-    const ask = { text, images, audio: audio || null, photos: images.length, hasAudio: !!audio, now: `${today} ${time}`, eaten: sofar.food, drunk: sofar.drinks, spentToday: sofar.spent };
+    const ask = { text, images, audio: audio || null, photos: images.length, hasAudio: !!audio, now: `${today} ${time}`, eaten: sofar.food, drunk: sofar.drinks, spentToday: sofar.spent, limit: await limitOn(today) };
     const part = (p) => emit({ t: "part", ...p }), t0 = Date.now();
     try { ({ model, result } = await analyze(ask, part)); }
     catch (e) {
