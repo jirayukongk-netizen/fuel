@@ -441,6 +441,37 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .movebtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;margin-top:16px;padding:8px 14px;border-radius:17px;font-size:15.5px;font-weight:650;color:#bbf7d0;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 .movebtn:active{transform:scale(.98)}.movebtn span{font-size:22px;line-height:1}
 .mvhint{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--muted)}.mvgain{min-height:24px;margin:0 0 12px;font-size:16px;font-weight:650;color:#6ee7b7}
+/* The number wheels, like the pickers in old iOS: ivory drums in a dark metal frame, under a strip of glass. */
+.drums{position:relative;display:flex;height:204px;margin:14px 0 12px;padding:9px;border-radius:18px;background:linear-gradient(#6d6f80,#33343f 9%,#1b1c24 50%,#2c2d37 91%,#5a5c6b);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(0,0,0,.55),0 10px 26px rgba(0,0,0,.5)}
+.drum{position:relative;flex:1;min-width:0;height:186px;border-left:2px solid #15161c;border-right:1px solid #15161c;overflow:hidden;background:linear-gradient(#55534c,#a8a499 14%,#e6e3d8 32%,#fffef8 50%,#e6e3d8 68%,#a8a499 86%,#55534c);outline-offset:-3px}
+.drum:first-child{border-radius:9px 0 0 9px;border-left:0}.drum:nth-child(4){border-radius:0 9px 9px 0;border-right:0}
+.drum::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(10,9,20,.8),rgba(10,9,20,.18) 28%,transparent 42%,transparent 58%,rgba(10,9,20,.18) 72%,rgba(10,9,20,.8)),linear-gradient(90deg,rgba(0,0,0,.28),transparent 12%,transparent 88%,rgba(0,0,0,.28))}
+.drum>div{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.drum>div::-webkit-scrollbar{display:none}
+.drum i{display:block;height:44px;scroll-snap-align:center;font-style:normal;cursor:pointer}
+.drum i b{display:block;text-align:center;font:700 33px/44px "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1c1b22;text-shadow:0 1px 0 rgba(255,255,255,.9);will-change:transform}
+.lens{position:absolute;left:5px;right:5px;top:50%;height:50px;margin-top:-25px;border-radius:7px;pointer-events:none;background:linear-gradient(rgba(190,205,255,.5),rgba(140,160,235,.24) 49%,rgba(95,115,205,.3) 50%,rgba(140,165,245,.3));border:1px solid rgba(40,45,90,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.3),0 2px 5px rgba(0,0,0,.35)}
+.modal .box.fitbox{max-height:100%;overflow-y:auto}
+@media (max-height:620px){.drums{height:154px}.drum{height:136px}.fitbox .mvhint{display:none}}
+/* What was burned today, under the bowl, with Undo beside it. */
+.moved{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 12px 12px 14px;border-radius:17px;text-align:left;background:rgba(52,211,153,.13);border:1px solid rgba(52,211,153,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.moved .me{font-size:28px;line-height:1}.moved p{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.4;color:var(--muted)}.moved p b{display:block;font-size:15.5px;color:#bbf7d0}
+.moved button{flex:none;min-height:44px;padding:0 15px;border-radius:14px;font-size:14.5px;font-weight:650;background:rgba(255,255,255,.1);border:1px solid var(--line)}
+.moved+.mvmore{display:block;width:100%;min-height:44px;margin-top:4px;font-size:14px;font-weight:600;color:#86efac}
+/* Calories redeemed: a golden ticket pops out of a burst of light. */
+.redeem{align-items:center;padding:20px;overflow:hidden;background:rgba(6,5,18,.8);animation:rdin .25s ease-out}@keyframes rdin{from{opacity:0}}
+.redeem .sun{position:absolute;left:50%;top:50%;width:1200px;height:1200px;margin:-600px;border-radius:50%;background:repeating-conic-gradient(rgba(253,224,71,.24) 0 9deg,transparent 9deg 18deg);-webkit-mask-image:radial-gradient(closest-side,#000 15%,transparent 72%);mask-image:radial-gradient(closest-side,#000 15%,transparent 72%);animation:rdsun 26s linear infinite}@keyframes rdsun{to{transform:rotate(360deg)}}
+.ticket{position:relative;z-index:2;width:100%;max-width:340px;padding:44px 20px 20px;border-radius:24px;text-align:center;color:#4a2503;background:linear-gradient(160deg,#fffbe0,#fde047 32%,#f59e0b 74%,#fbbf24);box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset 0 -3px 0 rgba(146,64,14,.35),0 24px 70px rgba(0,0,0,.6),0 0 70px rgba(251,191,36,.5);animation:rdpop .75s cubic-bezier(.2,1.7,.35,1) .08s both}
+@keyframes rdpop{from{opacity:0;transform:scale(.25) rotate(-14deg)}}
+.ticket::before{content:"";position:absolute;inset:7px;border-radius:18px;border:2px dashed rgba(120,53,15,.35);pointer-events:none}
+.ticket .medal{position:absolute;left:50%;top:-44px;width:84px;height:84px;margin-left:-42px;border-radius:50%;display:grid;place-items:center;font-size:44px;background:radial-gradient(circle at 35% 25%,#bbf7d0,#22c55e 55%,#15803d);box-shadow:inset 0 2px 2px rgba(255,255,255,.8),0 0 0 5px #fffbe0,0 8px 20px rgba(0,0,0,.4);animation:rdpop .8s cubic-bezier(.2,1.9,.35,1) .32s both}
+.ticket h3{margin:6px 0 0;font-size:19px;letter-spacing:-.01em}.ticket .got{font-size:66px;font-weight:800;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(255,255,255,.65)}
+.ticket .got small{font-size:21px;letter-spacing:0;margin-left:5px}.ticket p{position:relative;margin:4px 6px 0;font-size:15.5px;line-height:1.45}.ticket p.lim{font-size:14px;opacity:.85}
+.ticket .actions{position:relative;margin-top:16px}.ticket .btn{color:#4a2503;background:rgba(255,255,255,.5);border-color:rgba(120,53,15,.3)}.ticket .btn.primary{color:#fff;background:linear-gradient(#22a55a,#15803d);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px rgba(20,83,45,.4)}
+.bit{position:absolute;z-index:3;left:50%;top:46%;font-style:normal;pointer-events:none;animation:rdbit var(--d) cubic-bezier(.12,.75,.4,1) var(--w) both}
+@keyframes rdbit{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}8%{opacity:1}55%{opacity:1;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--x) * 1.15),calc(-50% + var(--y) + 340px)) rotate(calc(var(--r) * 2)) scale(.9)}}
+@media (prefers-reduced-motion:reduce){.bit{display:none}}
+.mvlab{margin:14px 0 0;font-size:14px;color:var(--muted)}.mvgain{text-align:center}
 .mvx{width:44px;height:44px;margin:-6px -8px -6px 0;border-radius:50%;font-size:16px;color:var(--muted)}.mvlist{margin:10px 0 4px}
 .wrapbtn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:var(--r);padding:14px 18px;margin-bottom:14px;color:#fff;background:linear-gradient(110deg,#7c3aed,#db2777 55%,#f59e0b);background-size:180% 100%;animation:wrapglow 6s ease-in-out infinite alternate}
 .wrapbtn b{display:block;font-size:17px}.wrapbtn small{font-size:13px;opacity:.9}.wrapbtn>span:nth-child(2){flex:1}.wrapbtn>span:last-child{font-size:26px}
@@ -453,7 +484,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v7.12</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v7.13</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -537,7 +568,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 7.12; // same as VERSION in lib/common.mjs
+  var APP_V = 7.13; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1340,48 +1371,124 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     return t;
   }
   function moveBtn(t) {
-    var b = burned(t.exercise);
-    return h("button", { class: "movebtn", onclick: askMove }, [h("span", { "aria-hidden": "true", text: "🏃" }), b ? fmt(b) + " kcal burned, +" + fmt(Math.round(b / 2)) + " to eat" : "I exercised today"]);
+    var list = t.exercise || [], b = burned(list), last = list[list.length - 1];
+    if (!b) return h("button", { class: "movebtn", onclick: askMove }, [h("span", { "aria-hidden": "true", text: "🏃" }), "I exercised today"]);
+    return h("div", {}, [h("div", { class: "moved" }, [h("span", { class: "me", "aria-hidden": "true", text: "🏃" }),
+      h("p", {}, [h("b", { text: "You exercised and burned " + fmt(b) + " kcal" }), "+" + fmt(Math.round(b / 2)) + " kcal extra to eat today"]),
+      h("button", { text: "Undo", "aria-label": "Undo the last exercise, " + fmt(last.kcal) + " kcal", onclick: function () { undoMove(last); } })]),
+      h("button", { class: "mvmore", text: "Add another workout", onclick: askMove })]);
   }
-  function saveMove(id, kcal) {
+  function undoMove(x) { saveMove(x.id, 0); toast("Undone. " + fmt(x.kcal) + " kcal of exercise taken off"); }
+  // The celebration after exercise goes in.
+  function redeem(x) {
+    var got = Math.round(x.kcal / 2), num = h("div", { class: "got" }, ["0", h("small", { text: "kcal" })]), bits = [], close = function () { box.remove(); };
+    var EMO = ["🎉", "⭐", "🔥", "🍚", "🍜", "🍗", "🥑", "💪"], COL = ["#f472b6", "#a78bfa", "#22d3ee", "#34d399", "#fde047", "#fb923c"], rnd = function (n) { return (Math.random() - .5) * 2 * n; };
+    for (var i = 0; i < 54; i++) {
+      var emo = i % 4 === 0, turn = i / 54 * Math.PI * 2 + rnd(.2), far = 130 + Math.random() * 220;
+      bits.push(h("i", { class: "bit", "aria-hidden": "true", text: emo ? EMO[i / 4 % EMO.length] : "", style: "--x:" + (Math.cos(turn) * far * .8).toFixed(0) + "px;--y:" + (Math.sin(turn) * far - 60).toFixed(0) + "px;--r:" + rnd(320).toFixed(0) + "deg;--d:" + (1.9 + Math.random() * 1.3).toFixed(2) + "s;--w:" + (.18 + Math.random() * .2).toFixed(2) + "s;" + (emo ? "font-size:26px" : "width:" + (i % 3 ? 8 : 11) + "px;height:" + (i % 3 ? 15 : 11) + "px;border-radius:" + (i % 3 ? "2px" : "50%") + ";background:" + COL[i % COL.length]) }));
+    }
+    var t = state.today, box = h("div", { class: "modal redeem", role: "dialog", "aria-modal": "true", "aria-label": "Calories redeemed", onclick: function (e) { if (e.target === box) close(); } }, [h("div", { class: "sun", style: "pointer-events:none" }),
+      h("div", { class: "ticket" }, [h("div", { class: "medal", "aria-hidden": "true", text: "🏃" }), h("h3", { text: "Calories redeemed!" }), num,
+        h("p", { text: "You exercised and burned " + fmt(x.kcal) + " kcal, so you get " + fmt(got) + " kcal extra to eat today." }),
+        h("p", { class: "lim", text: "Today's limit is now " + fmt(t.goals.kcal) + " kcal." }),
+        h("div", { class: "actions" }, [h("button", { class: "btn", text: "Undo", onclick: function () { close(); undoMove(x); } }), h("button", { class: "btn primary", text: "Yay!", onclick: close })])])].concat(bits));
+    document.body.appendChild(box); countUp(num, got);
+    num.firstChild.nodeValue = "+0";
+    setTimeout(function () { sound("done"); }, 260);
+    return close;
+  }
+  function saveMove(id, kcal, failed) {
     var t = state.today; if (!t || t.day !== dayKey()) return;
     var old = t.exercise || [], mv = state.moves = { day: t.day, busy: true, at: Date.now(), list: old.filter(function (x) { return x.id !== id; }).concat(kcal ? { id: id, kcal: kcal, at: new Date().toISOString() } : []) };
     var show = function (list) { if (state.today && state.today.day === mv.day) { state.today = withMoves(state.today, list); store(CACHE, state.today); renderHome(state.today); } };
     show(mv.list); state.saving++;
-    var fail = function (msg) { if (state.moves === mv) { state.moves = null; show(old); } toast(msg, 5000); };
+    var fail = function (msg) { if (state.moves === mv) { state.moves = null; show(old); } if (failed) failed(); toast(msg, 5000); };
     // One at a time, so the last answer is the newest one.
     saveMove.last = (saveMove.last || Promise.resolve()).then(function () { return api("POST", "/api/exercise", { id: id, kcal: kcal, day: mv.day }); }).then(function (j) {
       if (j._status !== 200) { fail(j._status === 409 ? "It's a new day now, so that wasn't saved." : errText(j) + ". Your exercise wasn't saved."); if (j._status !== 409) loadToday(); return; }
       if (state.moves === mv) { mv.busy = false; mv.at = Date.now(); mv.list = j.exercise; show(j.exercise); }
     }, function () { fail("You're offline, so your exercise wasn't saved."); }).then(function () { state.saving--; });
   }
+  // Number wheels that spin with a flick, one per digit. `on` gets the number whenever it changes.
+  function drums(count, on) {
+    var ROW = 44, LAPS = 11, R = ROW / (22 * Math.PI / 180), moved = 0, lastTick = 0, wheels = [], digits = [];
+    var places = ["Thousands", "Hundreds", "Tens", "Ones"].slice(-count);
+    function value() { return +digits.join(""); }
+    function tick() {
+      var now = Date.now(); if (now - lastTick < 28 || !actx || actx.state !== "running") return; lastTick = now;
+      try {
+        var t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+        o.type = "square"; o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(420, t + .012);
+        g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.0001, t + .018);
+        o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + .025);
+      } catch (e) {}
+    }
+    places.forEach(function (name, w) {
+      digits[w] = 0;
+      var rows = []; for (var i = 0; i < LAPS * 10; i++) rows.push(h("i", {}, [h("b", { text: String(i % 10) })]));
+      var sc = h("div", { tabindex: "-1" }, rows), el = h("div", { class: "drum", role: "spinbutton", tabindex: "0", "aria-label": name, "aria-valuemin": "0", "aria-valuemax": "9", "aria-valuenow": "0" }, [sc]);
+      var mid = 0, queued = false, still, row = 0;
+      var at = function (n) { return n * ROW + ROW / 2 - mid; };
+      // Bends the flat list around a drum.
+      function draw() {
+        queued = false; if (!el.isConnected) return;
+        var c = (sc.scrollTop + mid) / ROW - .5, near = Math.max(0, Math.min(rows.length - 1, Math.round(c)));
+        for (var i = Math.max(0, near - 5); i <= Math.min(rows.length - 1, near + 5); i++) {
+          var d = i - c, a = d * 22, b = rows[i].firstChild;
+          b.style.visibility = Math.abs(a) < 86 ? "" : "hidden";
+          b.style.transform = "translateY(" + (R * Math.sin(a * Math.PI / 180) - d * ROW).toFixed(2) + "px) perspective(420px) rotateX(" + (-a).toFixed(1) + "deg)";
+        }
+        if (near !== row) { row = near; tick(); }
+        if (near % 10 !== digits[w]) { digits[w] = near % 10; el.setAttribute("aria-valuenow", String(digits[w])); on(value()); }
+      }
+      sc.addEventListener("scroll", function () {
+        moved = Date.now(); if (!queued) { queued = true; requestAnimationFrame(draw); }
+        // Once it rests, back to the middle lap, so it never runs out in either direction.
+        clearTimeout(still); still = setTimeout(function () { var home = Math.floor(LAPS / 2) * 10 + row % 10; if (Math.abs(row - home) >= 20 && !held) { row = home; sc.scrollTop = at(home); } }, 220);
+      }, { passive: true });
+      var held = false;
+      sc.addEventListener("touchstart", function () { held = true; }, { passive: true });
+      ["touchend", "touchcancel"].forEach(function (k) { sc.addEventListener(k, function () { held = false; }, { passive: true }); });
+      var go = function (n) { moved = Date.now(); sc.scrollTo({ top: at(n), behavior: "smooth" }); };
+      sc.addEventListener("click", function (e) { var y = e.clientY - el.getBoundingClientRect().top - mid, a = Math.asin(Math.max(-1, Math.min(1, y / R))) * 180 / Math.PI, n = Math.round(a / 22); if (n) go(row + n); });
+      el.addEventListener("keydown", function (e) {
+        var n = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : /^\d$/.test(e.key) ? +e.key - row % 10 : null; if (n === null) return;
+        e.preventDefault(); go(row + n); if (/^\d$/.test(e.key) && wheels[w + 1]) wheels[w + 1].el.focus();
+      });
+      wheels.push({ el: el, start: function () { mid = sc.clientHeight / 2; row = Math.floor(LAPS / 2) * 10; sc.scrollTop = at(row); draw(); } });
+    });
+    return {
+      el: h("div", { class: "drums", role: "group", "aria-label": "Calories burned" }, wheels.map(function (w) { return w.el; }).concat(h("div", { class: "lens" }))),
+      start: function () { wheels.forEach(function (w) { w.start(); }); },
+      // The number once every wheel has stopped.
+      settled: function (cb) { (function look() { if (Date.now() - moved < 160) setTimeout(look, 60); else cb(value()); })(); }
+    };
+  }
   function askMove() {
     if (!key()) return askKey();
     var t = state.today; if (!t || t.day !== dayKey()) { toast("Still loading today. Try again in a moment."); return; }
-    var input = h("input", { class: "field", inputmode: "numeric", autocomplete: "off", enterkeyhint: "done", maxlength: 6, placeholder: "For example 400" });
-    var gain = h("div", { class: "mvgain", "aria-live": "polite" });
-    var read = function () { var v = input.value.trim().replace(/,/g, ""); return /^\d+(\.\d+)?$/.test(v) ? Math.round(+v) : 0; };
-    input.addEventListener("input", function () { var n = read(); gain.textContent = n > 0 && n <= 5000 ? "+" + fmt(Math.round(n / 2)) + " kcal to eat today" : ""; });
-    input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); save(); } });
-    var list = t.exercise || [], vv = window.visualViewport, fit = function () { if (!vv) return; box.style.bottom = "auto"; box.style.height = vv.height + "px"; box.style.transform = "translateY(" + (vv.pageTop || 0) + "px)"; }; // above the keyboard
-    var close = function () { if (vv) { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); } box.remove(); };
+    var gain = h("div", { class: "mvgain", "aria-live": "polite" }), list = t.exercise || [], saving = false;
+    var tell = function (n) { gain.textContent = !n ? "Spin the wheels to your number" : n > 5000 ? "That's more than 5,000. Check your watch" : "+" + fmt(Math.round(n / 2)) + " kcal to eat today"; };
+    var wheel = drums(4, tell), close = function () { box.remove(); };
     function save() {
-      var n = read(); if (!(n > 0)) { toast("Type the calories from your watch first"); return; } if (n > 5000) { toast("That number looks too big"); return; }
-      close(); saveMove(newId(), n); toast("🏃 Nice work. " + fmt(Math.round(n / 2)) + " kcal added to today");
+      if (saving) return; saving = true;
+      wheel.settled(function (n) {
+        saving = false; if (!box.isConnected) return;
+        if (!n) { toast("Spin the wheels to the calories from your watch first"); return; } if (n > 5000) { toast("That number looks too big"); return; }
+        close(); var x = { id: newId(), kcal: n }, gone; saveMove(x.id, n, function () { if (gone) gone(); }); gone = redeem(x);
+      });
     }
-    var box = h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Exercise", onclick: function (e) { if (e.target === box) close(); } }, [h("div", { class: "box" }, [
+    var box = h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Exercise", onclick: function (e) { if (e.target === box) close(); } }, [h("div", { class: "box fitbox" }, [
       h("h3", { text: list.length ? "🏃 Exercise today" : "🏃 I exercised today" }),
       h("p", { class: "mvhint", text: "Half of what you burned is added to what you can eat today." }),
       list.length ? h("div", { class: "list mvlist" }, list.map(function (x) {
         var time = x.at ? new Date(x.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Bangkok" }) : "";
         return h("div", { class: "li" }, [h("div", { class: "nm" }, [fmt(x.kcal) + " kcal burned", h("small", { text: "Added " + time })]), h("button", { class: "mvx", "aria-label": "Remove " + fmt(x.kcal) + " kcal", text: "✕", onclick: function () { close(); saveMove(x.id, 0); toast("Exercise removed"); } })]);
       })) : null,
-      h("div", { class: "efs" }, [h("label", { class: "ef" }, [list.length ? "Add another workout (Active Calories)" : "Active Calories on your Apple Watch", input])]), gain,
+      h("p", { class: "mvlab", text: list.length ? "Add another workout (Active Calories)" : "Active Calories on your Apple Watch" }), wheel.el, gain,
       h("div", { class: "actions" }, [h("button", { class: "btn", text: list.length ? "Close" : "Cancel", onclick: close }), h("button", { class: "btn primary", text: "Add", onclick: save })])
     ])]);
-    document.body.appendChild(box);
-    if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); fit(); }
-    if (!list.length) input.focus();
+    document.body.appendChild(box); wheel.start(); tell(0);
   }
   // Today's numbers with one row changed.
   function edited(t, ed) {
