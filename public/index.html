@@ -445,10 +445,11 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .drums{position:relative;display:flex;gap:7px;height:204px;margin:12px 0;padding:9px;border-radius:28px;background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.05) 40%,rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.22),inset 0 0 0 .5px rgba(255,255,255,.32),0 12px 30px rgba(0,0,0,.28)}
 .drum{position:relative;flex:1;min-width:0;height:186px;overflow:hidden;border-radius:20px;outline-offset:-3px;background:linear-gradient(rgba(6,5,24,.42),rgba(255,255,255,.07) 30%,rgba(255,255,255,.17) 50%,rgba(255,255,255,.07) 70%,rgba(6,5,24,.42));box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22)}
 .drum::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,.24),rgba(255,255,255,.03) 14%,transparent 34%,transparent 80%,rgba(255,255,255,.12))}
-.drum>div{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.62) 32%,#000 40%,#000 60%,rgba(0,0,0,.62) 68%,transparent);mask-image:linear-gradient(transparent,rgba(0,0,0,.62) 32%,#000 40%,#000 60%,rgba(0,0,0,.62) 68%,transparent)}
+.modal:has(.drums),.drums,.drum{touch-action:pan-y}
+.drum>div{height:100%;overflow-x:hidden;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.62) 32%,#000 40%,#000 60%,rgba(0,0,0,.62) 68%,transparent);mask-image:linear-gradient(transparent,rgba(0,0,0,.62) 32%,#000 40%,#000 60%,rgba(0,0,0,.62) 68%,transparent)}
 .drum>div::-webkit-scrollbar{display:none}
 .drum i{display:block;height:44px;scroll-snap-align:center;font-style:normal;cursor:pointer}
-.drum i b{display:block;text-align:center;font:700 34px/44px -apple-system,"SF Pro Rounded","Helvetica Neue",Arial,sans-serif;color:#fff;text-shadow:0 1px 5px rgba(10,8,40,.55);will-change:transform}
+.drum i b{display:block;width:44px;margin:0 auto;text-align:center;font:700 34px/44px -apple-system,"SF Pro Rounded","Helvetica Neue",Arial,sans-serif;color:#fff;text-shadow:0 1px 5px rgba(10,8,40,.55);will-change:transform}
 .lens{position:absolute;left:3px;right:3px;top:50%;height:52px;margin-top:-26px;border-radius:26px;pointer-events:none;background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.07) 48%,rgba(255,255,255,.03) 52%,rgba(255,255,255,.16));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.5),0 6px 18px rgba(0,0,0,.28)}
 .modal:not(.pw):not(.redeem){background:rgba(6,5,20,.38);padding:0 8px calc(8px + var(--safeB))}
 .modal .box{border-radius:34px;padding:22px 18px 18px;border-color:transparent;background:linear-gradient(165deg,rgba(150,140,235,.3),rgba(42,38,88,.5) 38%,rgba(28,26,62,.6));-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 .5px rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.12),0 24px 60px rgba(0,0,0,.5);animation:glassup .42s cubic-bezier(.2,1.15,.35,1)}
@@ -458,6 +459,11 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .fitbox{display:flex;flex-direction:column;max-height:100%}.fitbox>*{flex:none}.fitbox>.mvlist{flex:0 1 auto;min-height:56px;overflow-y:auto}.fitbox .mvhint,.fitbox .mvlab{color:rgba(255,255,255,.78)}
 @media (max-height:620px){.drums{height:154px}.drum{height:136px}.fitbox .mvhint{display:none}}
 /* What was burned today, under the bowl, with Undo beside it. */
+/* A little golden note stuck on the exercise button. */
+.mvwrap{position:relative;padding-top:20px}.mvwrap .movebtn{margin-top:16px}
+.mvnote{position:absolute;z-index:1;right:10px;top:6px;padding:6px 13px 7px;border-radius:15px;pointer-events:none;font-size:13.5px;font-weight:750;line-height:1.25;color:#4a2503;background:linear-gradient(160deg,#fff7c9,#fde047 50%,#fbbf24);box-shadow:inset 0 1px 0 #fff,0 5px 16px rgba(251,191,36,.4),0 2px 5px rgba(0,0,0,.3);transform:rotate(3deg);transform-origin:80% 100%;animation:mvnote 3.6s ease-in-out infinite}
+.mvnote::after{content:"";position:absolute;right:26px;bottom:-6px;border:7px solid transparent;border-top-color:#fbbf24;border-bottom:0}
+@keyframes mvnote{0%,64%,100%{transform:rotate(3deg)}72%{transform:rotate(-2deg) scale(1.06)}80%{transform:rotate(5deg) scale(1.06)}88%{transform:rotate(1deg)}}
 .moved{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 12px 12px 14px;border-radius:17px;text-align:left;background:rgba(52,211,153,.13);border:1px solid rgba(52,211,153,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 .moved .me{font-size:28px;line-height:1}.moved p{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.4;color:var(--muted)}.moved p b{display:block;font-size:15.5px;color:#bbf7d0}
 .moved button{flex:none;min-height:44px;padding:0 15px;border-radius:14px;font-size:14.5px;font-weight:650;background:rgba(255,255,255,.1);border:1px solid var(--line)}
@@ -488,7 +494,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v7.14</small></div></div>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v7.15</small></div></div>
     <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
   </header>
 
@@ -572,7 +578,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 7.14; // same as VERSION in lib/common.mjs
+  var APP_V = 7.15; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1376,7 +1382,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   }
   function moveBtn(t) {
     var list = t.exercise || [], b = burned(list), last = list[list.length - 1];
-    if (!b) return h("button", { class: "movebtn", onclick: askMove }, [h("span", { "aria-hidden": "true", text: "🏃" }), "I exercised today"]);
+    if (!b) return h("div", { class: "mvwrap" }, [h("div", { class: "mvnote", text: "Exercise and redeem now! 🎁" }), h("button", { class: "movebtn", onclick: askMove }, [h("span", { "aria-hidden": "true", text: "🏃" }), "I exercised today"])]);
     return h("div", {}, [h("div", { class: "moved" }, [h("span", { class: "me", "aria-hidden": "true", text: "🏃" }),
       h("p", {}, [h("b", { text: "You exercised and burned " + fmt(b) + " kcal" }), "+" + fmt(Math.round(b / 2)) + " kcal extra to eat today"]),
       h("button", { text: "Undo", "aria-label": "Undo the last exercise, " + fmt(last.kcal) + " kcal", onclick: function () { undoMove(last); } })]),
@@ -1461,8 +1467,15 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       });
       wheels.push({ el: el, start: function () { mid = sc.clientHeight / 2; row = Math.floor(LAPS / 2) * 10; sc.scrollTop = at(row); draw(); } });
     });
+    // Up and down only: a sideways swipe on the wheels does nothing, and moves nothing behind them either.
+    var from = null, side = null, frame = h("div", { class: "drums", role: "group", "aria-label": "Calories burned" }, wheels.map(function (w) { return w.el; }).concat(h("div", { class: "lens" })));
+    frame.addEventListener("touchstart", function (e) { from = e.touches[0]; side = null; }, { passive: true });
+    frame.addEventListener("touchmove", function (e) {
+      if (side === null && from) { var dx = Math.abs(e.touches[0].clientX - from.clientX), dy = Math.abs(e.touches[0].clientY - from.clientY); if (dx || dy) side = dx > dy; }
+      if (side && e.cancelable) e.preventDefault();
+    }, { passive: false });
     return {
-      el: h("div", { class: "drums", role: "group", "aria-label": "Calories burned" }, wheels.map(function (w) { return w.el; }).concat(h("div", { class: "lens" }))),
+      el: frame,
       start: function () { wheels.forEach(function (w) { w.start(); }); },
       // The number once every wheel has stopped.
       settled: function (cb) { (function look() { if (Date.now() - moved < 160) setTimeout(look, 60); else cb(value()); })(); }
