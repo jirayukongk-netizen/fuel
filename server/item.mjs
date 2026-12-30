@@ -7,6 +7,7 @@ import { syncKeyOk, dayOf, json, fmt, baht } from "../lib/common.mjs";
 import { SPEND_CATS } from "../lib/gemini.mjs";
 import { removeFromNotion, removeSpends, editInNotion, editSpends } from "../lib/notion.mjs";
 import { buildToday } from "../lib/today.mjs";
+import { inThai, toEnglish } from "../lib/thai.mjs";
 import { entries, saveEntry, lock, forgetDay, saveWorth } from "../lib/store.mjs";
 
 const LISTS = { food: "food", drinks: "drinks", spends: "spends" };
@@ -103,19 +104,21 @@ export default async (req) => {
     const list = Object.hasOwn(LISTS, q.list) ? LISTS[q.list] : null, set = edit && list ? cleanSet(list, q.set) : null;
     if (!list || !Number.isInteger(q.i) || q.i < 0 || q.i > 500 || (edit && !set)) return json(400, { error: "bad request" });
     if (typeof q.name !== "string") q.name = "";
+    // A name typed in Thai is kept in English underneath, like all the others.
+    for (const k of ["name", "what"]) if (set?.[k]) set[k] = (await toEnglish(set[k])).replace(/\[/g, "(").replace(/\]/g, ")").slice(0, 160);
     release = await lock("sync", 58, 20000); // not while a log is on its way to Notion
     if (!release) return json(503, { error: "busy" });
     const day = dayOf();
     const t = await buildToday(day, { history: false });
     const todays = await entries(day);
     const row = find(t[list], todays, list, q);
-    if (!row) return json(409, { error: "changed", today: await buildToday(day) });
+    if (!row) return json(409, { error: "changed", today: await inThai(req, await buildToday(day)) });
     if (edit) {
       // One of Fuel's own categories, or the one the row already has (the chat uses a few more).
       if (set.category && set.category !== row.category && !SPEND_CATS.includes(set.category)) return json(400, { error: "bad request" });
       await change(day, todays, list, row, set);
       await forgetDay(day).catch(() => {});
-      return json(200, { ok: true, today: await buildToday(day) });
+      return json(200, { ok: true, today: await inThai(req, await buildToday(day)) });
     }
     if (row.id) {
       if (list === "spends") await removeSpends(day, [row.id]);
@@ -131,12 +134,12 @@ export default async (req) => {
       const e = todays.find((x) => x.id === row.entry);
       const r = e?.data?.result;
       const it = list === "spends" ? r?.spend?.[row.ix] : r?.items?.[row.ix];
-      if (!it) return json(409, { error: "changed", today: await buildToday(day) });
+      if (!it) return json(409, { error: "changed", today: await inThai(req, await buildToday(day)) });
       if (list === "drinks") it.waterMl = 0; else it.removed = true;
       recount(r);
       await saveEntry(e);
     }
-    return json(200, { ok: true, today: await buildToday(day) });
+    return json(200, { ok: true, today: await inThai(req, await buildToday(day)) });
   } catch (e) {
     console.error("item", req.method, "error", e.message);
     return json(502, { error: req.method === "PATCH" ? "edit failed" : "delete failed", detail: e.message });

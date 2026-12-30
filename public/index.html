@@ -12,6 +12,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="/icon-192.png">
+<script>window.I18N_FONTS = { head: "prompt", titles: "h1,h2,h3,.big,.stat .v,.fw .t,.ticket .got,#today-hello" };</script>
+<script src="/i18n.js?v=8"></script>
 <style>
 :root{
   --bg:#0b0b1a; --bg2:#13132a; --card:rgba(255,255,255,.055); --line:rgba(255,255,255,.09);
@@ -483,6 +485,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.bit{display:none}}
 .mvlab{margin:14px 0 0;font-size:14px;color:var(--muted)}.mvgain{text-align:center}
 .mvx{width:44px;height:44px;margin:-6px -8px -6px 0;border-radius:50%;font-size:16px;color:var(--muted)}.mvlist{margin:10px 0 4px}
+.langs{display:grid;gap:10px;margin:14px 0 10px}.langopt{display:block;width:100%;min-height:64px;padding:10px 18px;border-radius:22px;text-align:left;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 .5px rgba(255,255,255,.18)}
+.langopt b{display:block;font-size:18px}.langopt small{font-size:13.5px;color:rgba(255,255,255,.75)}.langopt.on{background:linear-gradient(135deg,rgba(139,92,246,.75),rgba(236,72,153,.6))}.langopt.on b::after{content:" ✓"}
 .wrapbtn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:var(--r);padding:14px 18px;margin-bottom:14px;color:#fff;background:linear-gradient(110deg,#7c3aed,#db2777 55%,#f59e0b);background-size:180% 100%;animation:wrapglow 6s ease-in-out infinite alternate}
 .wrapbtn b{display:block;font-size:17px}.wrapbtn small{font-size:13px;opacity:.9}.wrapbtn>span:nth-child(2){flex:1}.wrapbtn>span:last-child{font-size:26px}
 .wrapbtn .gift{font-size:32px;animation:giftwig 4s ease-in-out infinite}
@@ -494,8 +498,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v7.15</small></div></div>
-    <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button>
+    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v8.0</small></div></div>
+    <div style="display:flex;gap:8px"><button class="icon-btn" id="lang-btn" aria-label="Language">🌐</button><button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button></div>
   </header>
 
   <div class="card setup hidden" id="setup">
@@ -578,7 +582,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 7.15; // same as VERSION in lib/common.mjs
+  var APP_V = 8; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -707,11 +711,11 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   function api(method, path, body) {
     return fetch(path, {
       method: method,
-      headers: { "content-type": "application/json", "x-sync-key": key() },
+      headers: { "content-type": "application/json", "x-sync-key": key(), "x-lang": I18N.lang },
       body: body ? JSON.stringify(body) : undefined,
       cache: "no-store"
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; });
+      return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; learn(j); if (j.today) learn(j.today); return j; });
     });
   }
   function errText(j) {
@@ -1313,7 +1317,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     var fields = F.map(function (f) {
       var k = f[0], el, num = /kcal|protein|ml|baht/.test(k);
       if (k === "category") { el = h("select", { class: "field" }, Object.keys(CAT_EMOJI).concat(r.category && !CAT_EMOJI[r.category] ? r.category : []).map(function (c) { return h("option", { value: c, text: c }); })); el.value = r.category || "Miscellaneous"; }
-      else { el = h("input", { class: "field", autocomplete: "off", enterkeyhint: "done", inputmode: num ? (k === "baht" ? "decimal" : "numeric") : null, maxlength: num ? 10 : 160 }); el.value = r[k] == null ? "" : num ? String(r[k]) : r[k]; el.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); save(); } }); }
+      else { el = h("input", { class: "field", autocomplete: "off", enterkeyhint: "done", inputmode: num ? (k === "baht" ? "decimal" : "numeric") : null, maxlength: num ? 10 : 160 }); el.value = r[k] == null ? "" : num ? String(r[k]) : I18N.tr(r[k]); el.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); save(); } }); }
       ins[k] = el; return h("label", { class: "ef" + (num && list === "food" ? " half" : "") }, [f[1], el]);
     });
     var vv = window.visualViewport, fit = function () { if (!vv) return; box.style.bottom = "auto"; box.style.height = vv.height + "px"; box.style.transform = "translateY(" + (vv.pageTop || 0) + "px)"; }; // above the keyboard
@@ -1324,6 +1328,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
         var k = f[0], v = ins[k].value.trim();
         if (/kcal|protein|ml|baht/.test(k)) { v = v.replace(/,/g, ""); if (!/^\d+(\.\d+)?$/.test(v) || (/ml|baht/.test(k) && !(+v > 0))) bad = bad || "Check the number for " + f[1].replace(/ \(.*/, "").toLowerCase(); v = k === "baht" ? Math.round(v * 100) / 100 : Math.round(v); }
         else if (!v) bad = bad || "Type a name first";
+        else if (r[k] && v === I18N.tr(r[k])) v = r[k]; // shown in Thai, not changed
         set[k] = v;
       });
       if (!bad && (set.kcal > 10000 || set.protein > 1000 || set.ml > 10000 || set.baht > 1e6)) bad = "That number looks too big";
@@ -1759,7 +1764,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   function loadToday() {
     if (!key()) { $("setup").classList.remove("hidden"); renderHome(null); return; }
     $("setup").classList.add("hidden");
-    try { var c = JSON.parse(localStorage.getItem(CACHE) || "null"); if (c && c.day) renderHome(c); else renderHome(null); } catch (e) { renderHome(null); }
+    try { var c = JSON.parse(localStorage.getItem(CACHE) || "null"); if (c && c.day) { learn(c); renderHome(c); } else renderHome(null); } catch (e) { renderHome(null); }
     api("GET", "/api/today").then(function (j) {
       if (j._status !== 200) { toast(errText(j)); return; }
       if (newer(j.version)) return;
@@ -1784,7 +1789,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     state.edits.forEach(function (ed) { t = edited(t, ed); });
     // Exercise that was just changed: these numbers may have been read before it was saved.
     if (state.moves && state.moves.day === t.day && (state.moves.busy || Date.now() - state.moves.at < 30000)) t = withMoves(t, state.moves.list);
-    state.today = t;
+    state.today = t; learn(t);
     try { localStorage.setItem(CACHE, JSON.stringify(t)); } catch (e) {}
     renderHome(t);
   }
@@ -1992,14 +1997,14 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   })();
   function known(text) {
     var d = knownDrink(text) || knownFav(text); if (d) return d;
-    var x = (store(SEEN) || {})[normal(text)]; return x ? JSON.parse(JSON.stringify(x.r)) : null;
+    var x = (store(SEEN) || {})[(I18N.thai ? "th|" : "") + normal(text)]; return x ? JSON.parse(JSON.stringify(x.r)) : null;
   }
   function remember(text, r) {
-    var k = normal(text); if (!k || k.length > 90 || r.confidence === "low" || (r.spend || []).length || knownDrink(text) || knownFav(text) || /\b(it|that|this|same|again|half|rest|another|more|yesterday|earlier)\b/.test(k)) return;
+    var k = (I18N.thai ? "th|" : "") + normal(text); if (!normal(text) || k.length > 90 || r.confidence === "low" || (r.spend || []).length || knownDrink(text) || knownFav(text) || /\b(it|that|this|same|again|half|rest|another|more|yesterday|earlier)\b/.test(k)) return;
     var all = store(SEEN) || {}, c = JSON.parse(JSON.stringify(r)); delete c.day; delete c.heard; all[k] = { r: c, at: Date.now() };
     var ks = Object.keys(all).sort(function (a, b) { return all[b].at - all[a].at; }); ks.slice(80).forEach(function (x) { delete all[x]; }); store(SEEN, all);
   }
-  function forget(text) { var all = store(SEEN) || {}; delete all[normal(text)]; store(SEEN, all); }
+  function forget(text) { var all = store(SEEN) || {}; delete all[(I18N.thai ? "th|" : "") + normal(text)]; store(SEEN, all); }
 
   // ---------- today's numbers, before the server has them ----------
   var logs = {}; // every log made since the app opened
@@ -2034,14 +2039,14 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   // ---------- talking to the server ----------
   // The answer comes as one small piece per line; `on` gets each of them.
   function stream(body, on, signal) {
-    return fetch("/api/log", { method: "POST", headers: { "content-type": "application/json", "x-sync-key": key() }, body: JSON.stringify(Object.assign({ stream: true }, body)), cache: "no-store", signal: signal }).then(function (res) {
+    return fetch("/api/log", { method: "POST", headers: { "content-type": "application/json", "x-sync-key": key(), "x-lang": I18N.lang }, body: JSON.stringify(Object.assign({ stream: true }, body)), cache: "no-store", signal: signal }).then(function (res) {
       if (!res.ok || !res.body) return res.json().catch(function () { return {}; }).then(function (j) { on(Object.assign({ t: "error", _status: res.status }, j)); });
       var rd = res.body.getReader(), dec = new TextDecoder(), buf = "", ended = false;
       return (function pump() {
         return rd.read().then(function (x) {
           buf += x.done ? "\n" : dec.decode(x.value, { stream: true });
           var ls = buf.split("\n"); buf = ls.pop();
-          ls.forEach(function (l) { if (!l.trim()) return; var j; try { j = JSON.parse(l); } catch (e) { return; } if (j.t === "done" || j.t === "error") ended = true; on(j); });
+          ls.forEach(function (l) { if (!l.trim()) return; var j; try { j = JSON.parse(l); } catch (e) { return; } if (j.t === "done" || j.t === "error") ended = true; learn(j); if (j.entry) learn(j.entry.result); if (j.today) learn(j.today); on(j); });
           if (!x.done) return pump();
           if (!ended) throw new Error("cut off");
         });
@@ -2400,6 +2405,22 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       state.undone = state.undone.filter(function (x) { return x !== id; });
       if (j._status === 200) setToday(j.today); else if (j._status !== 404) { toast(errText(j) + ". It may still be in today's log.", 5000); loadToday(); }
     }, function () { state.undone = state.undone.filter(function (x) { return x !== id; }); toast("You're offline, so it couldn't be removed yet. Undo it again later.", 5000); loadToday(); });
+  }
+
+  // ---------- language: English or Thai (i18n.js, th.js) ----------
+  function askLang() {
+    var pick = function (l) { return h("button", { class: "langopt" + (I18N.lang === l ? " on" : ""), "aria-pressed": String(I18N.lang === l), "data-raw": "", onclick: function () { if (I18N.lang === l) { box.remove(); return; } I18N.set(l); location.reload(); } }, [h("b", { text: l === "th" ? "ไทย" : "English" }), h("small", { text: l === "th" ? "เมนูและชื่ออาหารเป็นภาษาไทย" : "Menus and food names in English" })]); };
+    var box = h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Language", onclick: function (e) { if (e.target === box) box.remove(); } }, [h("div", { class: "box" }, [
+      h("h3", { "data-raw": "", text: "🌐 Language · ภาษา" }), h("div", { class: "langs" }, [pick("en"), pick("th")]),
+      h("button", { class: "btn", style: "width:100%", text: "Cancel", onclick: function () { box.remove(); } })])]);
+    document.body.appendChild(box);
+  }
+  $("lang-btn").addEventListener("click", askLang);
+  // Names that only have an English version yet get their Thai from the server's answers.
+  function learn(r) {
+    if (!I18N.thai || !r) return; var m = Object.assign({}, r.th), put = function (en, th) { if (en && th) m[en] = th; };
+    put(r.title, r.titleTh); (r.items || []).forEach(function (x) { put(x.name, x.nameTh); put(x.dish, x.dishTh); }); (r.spend || []).forEach(function (x) { put(x.what, x.whatTh); });
+    if (Object.keys(m).length) I18N.add(m);
   }
 
   // ---------- settings ----------

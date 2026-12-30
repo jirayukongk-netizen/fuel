@@ -9,7 +9,8 @@ import { analyze, parseResult } from "../lib/gemini.mjs";
 import { notionOn, spendOn, removeFromNotion, removeSpends } from "../lib/notion.mjs";
 import { syncOn, syncPending } from "../lib/sync.mjs";
 import { buildToday } from "../lib/today.mjs";
-import { saveEntry, findEntry, deleteEntry, takeCall, lock, limitOn } from "../lib/store.mjs";
+import { saveEntry, findEntry, deleteEntry, takeCall, lock, limitOn, saveThai } from "../lib/store.mjs";
+import { isThai, inThai, pairs } from "../lib/thai.mjs";
 
 const LIMIT = Math.max(1, parseInt(process.env.FOOD_DAILY_LIMIT, 10) || 40);
 const IMG = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);
@@ -42,7 +43,7 @@ const keepAlive = (p) => { try { globalThis[Symbol.for("@vercel/request-context"
 
 // Works out one log and saves it in Fuel's own log. Notion comes afterwards (lib/sync.mjs).
 // Answers { status, body }; `emit` gets the pieces as they come in.
-async function makeLog(body, emit) {
+async function makeLog(body, emit, th) {
   // A log saved a little later (the phone was offline) keeps the time it was made.
   const at = new Date(typeof body?.at === "string" ? body.at : NaN), age = Date.now() - at;
   const now = age >= 0 && age < 36 * 3600000 ? at : new Date(), today = dayOf(now), time = timeLabel(now);
@@ -72,7 +73,7 @@ async function makeLog(body, emit) {
     if (!(await takeCall(today, LIMIT))) return { status: 429, body: { error: "daily limit", limit: LIMIT } };
     let sofar = soFar(body?.sofar);
     if (!sofar) { const t = await buildToday(today, { history: false }); sofar = { food: t.food, drinks: t.drinks, spent: t.spent }; }
-    const ask = { text, images, audio: audio || null, photos: images.length, hasAudio: !!audio, now: `${today} ${time}`, eaten: sofar.food, drunk: sofar.drinks, spentToday: sofar.spent, limit: await limitOn(today) };
+    const ask = { text, images, audio: audio || null, photos: images.length, hasAudio: !!audio, now: `${today} ${time}`, eaten: sofar.food, drunk: sofar.drinks, spentToday: sofar.spent, limit: await limitOn(today), th };
     const part = (p) => emit({ t: "part", ...p }), t0 = Date.now();
     try { ({ model, result } = await analyze(ask, part)); }
     catch (e) {
@@ -89,6 +90,7 @@ async function makeLog(body, emit) {
     if (result.notFood || body?.hold) return { status: 200, body: { model, entry: { result, saved: false } } }; // hold: nothing is saved until they say it's correct
   }
 
+  await saveThai(pairs(result));
   const data = { time, model, input: { text, photos: images.length || n0(body?.photos), voice: !!audio || !!body?.voice }, result, notion: { foodRows: [], waterRows: [], spendRows: [] }, pending: syncOn() };
   if (old) {
     // The old log's Notion rows (and any it still had to take off) go when this one is synced.
@@ -106,10 +108,10 @@ async function makeLog(body, emit) {
 }
 
 // After a log: onto Notion, then today's numbers from there.
-async function finish(id) {
+async function finish(id, req) {
   await syncPending(dayOf());
   const e = id ? await findEntry(id) : null;
-  return { today: await buildToday(dayOf()), pending: !!e?.data.pending, saved: e?.data.saved || null, notionError: e?.data.notionError || null };
+  return { today: await inThai(req, await buildToday(dayOf())), pending: !!e?.data.pending, saved: e?.data.saved || null, notionError: e?.data.notionError || null };
 }
 
 export default async (req) => {
@@ -131,18 +133,18 @@ export default async (req) => {
         await deleteEntry(entry);
       } catch (e) { console.error("notion undo error", e.message); return json(502, { error: "notion failed", detail: e.message }); }
       finally { await release(); }
-      return json(200, { ok: true, today: await buildToday(dayOf()) });
+      return json(200, { ok: true, today: await inThai(req, await buildToday(dayOf())) });
     }
     if (req.method !== "POST") return json(405, { error: "method not allowed" }, { allow: "POST, DELETE" });
 
     let body;
     try { body = await req.json(); } catch { return json(400, { error: "bad body" }); }
-    if (body?.sync) return json(200, await finish());
+    if (body?.sync) return json(200, await finish(null, req));
 
     if (!body?.stream) { // a copy of the app from before 4.6 that is still open
-      const r = await makeLog(body, () => {});
+      const r = await makeLog(body, () => {}, isThai(req));
       if (r.status !== 200) return json(r.status, r.body);
-      const f = await finish(r.body.entry.id);
+      const f = await finish(r.body.entry.id, req);
       if (r.body.entry.id) Object.assign(r.body.entry, { saved: f.saved || {}, notionError: f.notionError });
       return json(200, { ...r.body, today: f.today });
     }
@@ -155,9 +157,9 @@ export default async (req) => {
         const emit = (x) => { try { c.enqueue(enc.encode(JSON.stringify(x) + "\n")); } catch {} };
         job = (async () => {
           try {
-            const r = await makeLog(body, emit);
+            const r = await makeLog(body, emit, isThai(req));
             emit(r.status === 200 ? { t: "done", ...r.body } : { t: "error", _status: r.status, ...r.body });
-            if (r.status === 200 && r.body.entry.id) emit({ t: "synced", ...(await finish(r.body.entry.id)) });
+            if (r.status === 200 && r.body.entry.id) emit({ t: "synced", ...(await finish(r.body.entry.id, req)) });
           } catch (e) { console.error("log error", e); emit({ t: "error", _status: 500, error: "server error" }); }
           try { c.close(); } catch {}
         })();

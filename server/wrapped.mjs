@@ -4,6 +4,7 @@
 import { syncKeyOk, dayOf, json, kcalLimit } from "../lib/common.mjs";
 import { notionOn, logDays, readLogDay } from "../lib/notion.mjs";
 import { keptDays, keepDay, moves, burnedIn } from "../lib/store.mjs";
+import { isThai, thaiMap } from "../lib/thai.mjs";
 import { wrapUp } from "../lib/wrapped.mjs";
 
 export default async (req) => {
@@ -29,7 +30,9 @@ export default async (req) => {
     }));
     if (got.size < want.length) return json(200, { partial: true, done: got.size, total: want.length });
     const moved = await moves().catch(() => ({}));
-    return json(200, { period, months, ...wrapUp(want.map((d) => ({ ...got.get(d.day), limit: kcalLimit(burnedIn(moved[d.day])) }))) });
+    const w = wrapUp(want.map((d) => ({ ...got.get(d.day), limit: kcalLimit(burnedIn(moved[d.day])) })));
+    const foods = [w.closest, w.almost, w.chaos].flatMap((d) => (d?.foods || []).map((f) => f.name));
+    return json(200, { period, months, ...w, ...(isThai(req) ? { th: await thaiMap([...foods, w.biggest?.name]) } : {}) });
   } catch (e) {
     console.error("wrapped error", e);
     return json(502, { error: "notion failed" });

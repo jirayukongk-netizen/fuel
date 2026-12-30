@@ -33,6 +33,13 @@ Online and miscellaneous purchases ask "Crap or gem?" (gem is stored as `useful`
 Redis hash `fuel:move`. `/api/today` sends the raised limit as `goals.kcal`, the normal one as `goals.kcalBase`, and past days with exercise carry their own `limit`.
 The calendar, the charts, Wrapped, Gemini's advice and "Calories left" on Notion all use the day's own limit.
 
+## Thai (from 8.0)
+
+🌐 in the header switches between English and Thai, per device. The code and all data stay English: `public/i18n.js` swaps each text for its Thai from `public/th.js`
+as it is drawn (`{n}` stands for a number, `{x}` for any text). New English text needs a line in `th.js`; `I18N.miss` in the browser console lists what has none.
+In Thai mode requests carry `x-lang: th`: Gemini then answers in Thai and gives every name twice, English (kept, also on Notion) and Thai (Redis hash `fuel:th`, `lib/thai.mjs`).
+Fonts: Sukhumvit Set where the phone has it, else IBM Plex Sans Thai; titles use Prompt. All headless, all open licence (OFL).
+
 ## Wrapped
 
 `/api/wrapped?period=2026-12` (or `2026`) reads the whole food and water log from Notion and works out the highlights (`lib/wrapped.mjs`).

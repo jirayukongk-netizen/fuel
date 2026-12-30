@@ -77,7 +77,7 @@
       })(s);
       return el;
     }
-    var T = function (x) { var a = []; x.split(" ").forEach(function (w, k) { a.push(h("span", { style: "--k:" + k, text: w }), " "); }); return h("div", { class: "t" }, a); }, P = function (x, c) { return h("p", { class: c || "", text: x }); }, E = function (x) { return h("div", { class: "e w", "aria-hidden": "true", text: x }); };
+    var T = function (x) { x = window.I18N ? I18N.tr(x) : x; var a = []; x.split(" ").forEach(function (w, k) { a.push(h("span", { style: "--k:" + k, text: w }), " "); }); return h("div", { class: "t" }, a); }, P = function (x, c) { return h("p", { class: c || "", text: x }); }, E = function (x) { return h("div", { class: "e w", "aria-hidden": "true", text: x }); };
     function rain(list, n) {
       var out = []; if (still) return out;
       for (var i = 0; i < n; i++) out.push(h("span", { class: "rain", "aria-hidden": "true", text: list[i % list.length], style: "left:" + ((i * 37 + 5) % 96) + "%;--d:" + (4.5 + (i * 7 % 5) * .8) + "s;--w:-" + (i * 1.3 % 7).toFixed(1) + "s;--r:" + (i % 2 ? 300 : -260) + "deg;opacity:.55" }));
