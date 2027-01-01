@@ -47,7 +47,7 @@ header img{width:38px;height:38px;border-radius:11px}
 /* stream: the bubbles */
 #field{position:relative;overflow:hidden}
 #glass{position:absolute;left:0;top:0;pointer-events:none}
-.bub{position:absolute;left:0;top:0;border-radius:50%;display:grid;place-items:center;text-align:center;overflow:hidden;will-change:transform;color:#fff;font-weight:600;line-height:1.24;cursor:grab;-webkit-touch-callout:none;text-shadow:0 1px 5px rgba(4,6,24,.85),0 0 1px rgba(4,6,24,.8);border:1px solid rgba(var(--c),.5);background:radial-gradient(circle at 50% 42%,rgba(var(--c),.07) 0%,rgba(var(--c),.13) 55%,rgba(var(--c),.34) 100%)}
+.bub{position:absolute;left:0;top:0;border-radius:50%;display:grid;place-items:center;text-align:center;overflow:hidden;will-change:transform;color:#fff;font-weight:600;line-height:1.24;cursor:grab;-webkit-touch-callout:none;text-shadow:0 1px 5px rgba(4,6,24,.85),0 0 1px rgba(4,6,24,.8);border:1px solid rgba(var(--c),.5);background:radial-gradient(38% 15% at 42% 11%,rgba(255,255,255,.62),transparent),radial-gradient(40% 12% at 60% 95%,rgba(255,255,255,.4),transparent),radial-gradient(circle at 50% 42%,rgba(var(--c),.05) 0%,rgba(var(--c),.12) 55%,rgba(var(--c),.45) 100%)}
 .bub:active{cursor:grabbing}
 .bub span{position:relative;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;hyphens:auto;width:74%;padding-bottom:1px}
 .bub img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;pointer-events:none}
@@ -286,7 +286,7 @@ function bump(h) {
   for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
     const a = l[i], b = l[j], dx = b.x - a.x, dy = b.y - a.y, need = a.r + b.r; if (Math.abs(dy) >= need || Math.abs(dx) >= need) continue;
     const d = Math.hypot(dx, dy) || .01; if (d >= need) continue;
-    const ux = dx / d || 1, uy = dy / d, ma = a.held ? 0 : 1 / (a.r * a.r), mb = b.held ? 0 : 1 / (b.r * b.r), sum = ma + mb; if (!sum) continue;
+    const ux = dx / d || 1, uy = dy / d, ma = (a.held ? .12 : 1) / (a.r * a.r), mb = (b.held ? .12 : 1) / (b.r * b.r), sum = ma + mb; // one in the hand hardly gives way
     const back = (need - d) * Math.min(1, h * 16) / sum, v = (b.vx - a.vx) * ux + (b.vy - a.vy) * uy; a.x -= ux * back * ma; a.y -= uy * back * ma; b.x += ux * back * mb; b.y += uy * back * mb;
     if (v < 0) { const p = -v * 1.62 / sum; a.vx -= ux * p * ma; a.vy -= uy * p * ma; b.vx += ux * p * mb; b.vy += uy * p * mb; dent(a, ux, uy, -v); dent(b, -ux, -uy, -v); }
     const lean = (need - d) * h * 9; dent(a, ux, uy, lean * a.r / 20); dent(b, -ux, -uy, lean * b.r / 20); // pressed together they stay a little flat

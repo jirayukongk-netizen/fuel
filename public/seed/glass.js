@@ -12,7 +12,7 @@
     " float rr=1.+dot(q2,e2)+dot(q3,e3),u=d/rr;",
     " float dr=2.*(q2.y*e2.x-q2.x*e2.y)+3.*(q3.y*e3.x-q3.x*e3.y);", // how the edge leans where it's pushed in
     " vec2 f=normalize(e-vec2(-e.y,e.x)*dr/rr);",
-    " vec2 z=O+p*R;vec3 L=normalize(vec3(V.x*.28-O.x,-V.y*.12-O.y,V.y*.62));vec2 l=normalize(L.xy);",
+    " vec2 z=O+p*R;vec3 L=normalize(vec3(V.x*.28-O.x,-V.y*.12-O.y,V.y*.44));vec2 l=normalize(L.xy);",
     " float m=1.-smoothstep(1.-2.*px,1.,u);",
     " float v=min(u,.999),k=pow(v,3.4)*.985;",
     " vec2 b=f*k+f*sin(v*13.-t*11.)*w*.16*v+vec2(sin(p.y*3.1+t*.9+s),cos(p.x*2.7-t*.8+s))*.018;", // ripples run through it after a bump
@@ -28,7 +28,7 @@
     " float low=smoothstep(.55,1.,-side)*smoothstep(.62,.90,u)*(1.-smoothstep(.90,1.,u));",
     " float rim=smoothstep(.90,.975,u)*(.22+.78*pow(abs(side),1.6));",
     " vec3 film=.5+.5*cos(6.283*(vec3(0.,.33,.67)+k*1.5+.16*side+.05*sin(t*.6+s)));",
-    " vec3 hi=vec3(.95,.98,1.)*lamp*.78+mix(c,vec3(1.),.45)*low*.62+mix(vec3(1.),film,.35)*rim*.62+film*fr*.16+c*fr*.16;",
+    " vec3 hi=vec3(.95,.98,1.)*lamp*.66+mix(c,vec3(1.),.45)*low*.62+mix(vec3(1.),film,.35)*rim*.62+film*fr*.16+c*fr*.16;",
     " hi+=vec3(1.)*.9*pow(max(0.,dot(r,normalize(vec3(-L.xy*.9,L.z)))),90.)*.5;",
     " float A=im>.5?.94:mix(.20,.86,smoothstep(.25,1.,u));",
     " vec3 o=(g*A+hi)*m;float al=min(1.,A+max(hi.r,max(hi.g,hi.b))*.7)*m;",
