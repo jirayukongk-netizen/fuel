@@ -34,4 +34,5 @@ window.SEED_API = async (m, b, q) => {
   } else apply(G, b);
   return reply();
 };
+const w = /w=(\d+)/.exec(location.search); if (w) document.body.style.width = w[1] + "px";
 window.SEED_MIC = (drop, toast) => { toast("The preview can't listen, so here's a sample voice note"); drop({ audio: { sample: true } }); };
