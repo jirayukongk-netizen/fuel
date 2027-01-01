@@ -95,7 +95,7 @@ header img{width:38px;height:38px;border-radius:11px}
 .now .ck{width:52px;height:56px}.now .ck i{width:30px;height:30px;border-color:#6ee7b7}.now .tx{font-size:17px;font-weight:650;line-height:1.28}
 .sub{font-size:13px;font-weight:600;color:var(--dim);padding:5px 14px 2px;display:block;min-height:26px}button.sub{min-height:44px}
 .none{color:var(--dim);padding:0 14px 10px}
-.add{display:flex;align-items:center;gap:0;border-top:1px solid var(--line);padding:0 4px 0 14px}.add input{flex:1;height:46px;border:0;background:none;outline:0}.add button{flex:none;min-width:44px;height:46px;color:#86efc5;font-weight:650;font-size:14px;padding:0 9px}
+.add{display:flex;align-items:center;gap:0;border-top:1px solid var(--line);padding:0 4px 0 14px}.add input{flex:1;height:46px;border:0;padding:0;background:none;outline:0}.add button{flex:none;min-width:44px;height:46px;color:#86efc5;font-weight:650;font-size:14px;padding:0 9px}
 .add button:disabled{color:var(--dim);animation:pulse 1.1s infinite alternate}
 .q{display:flex;gap:10px;width:100%;text-align:left;padding:10px 14px;border-top:1px solid var(--line)}.q:first-child{border-top:0}
 .q>i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:750;font-size:14px;background:rgba(251,191,36,.2);color:#fcd34d}.q.a>i{background:var(--green);color:var(--on-go)}
@@ -228,7 +228,7 @@ function drawStream() {
   measure(); place(); run();
 }
 function measure() {
-  const w = stream.clientWidth, v = stream.clientHeight; if (w !== W) view = 0; W = w; if (!app.classList.contains("kb") || !view) view = v;
+  const w = stream.clientWidth, v = stream.clientHeight; if (w !== W) { view = 0; if (W) for (const b of B.values()) if (b.x !== null) b.x *= w / W; } W = w; if (!app.classList.contains("kb") || !view) view = v;
   let area = 0; for (const b of B.values()) area += Math.PI * (b.r + 4) ** 2;
   const h = Math.max(view, Math.round(area / (W * .62)) + 100); if (h !== H) { H = h; field.style.height = h + "px"; }
 }
@@ -355,7 +355,7 @@ function think(id, want) {
 
 // ---------- sheets ----------
 function sheet(html) {
-  const keep = S.pop; shut(true); S.pop = keep; const v = document.createElement("div"), s = document.createElement("div"); v.className = "veil"; s.className = "sheet"; s.setAttribute("role", "dialog"); s.innerHTML = '<button class="x" aria-label="Close">✕</button><div>' + html + "</div>";
+  const keep = S.pop; S.pop = null; shut(true); S.pop = keep; const v = document.createElement("div"), s = document.createElement("div"); v.className = "veil"; s.className = "sheet"; s.setAttribute("role", "dialog"); s.innerHTML = '<button class="x" aria-label="Close">✕</button><div>' + html + "</div>";
   app.append(v, s); sheet.v = v; sheet.s = s; fill(s); s.querySelectorAll("textarea").forEach((t) => { fit(t); t.addEventListener("input", () => fit(t)); }); s.offsetWidth; v.classList.add("in"); s.classList.add("in"); v.onclick = s.firstChild.onclick = () => shut();
   let y0 = null; s.addEventListener("touchstart", (e) => { y0 = s.scrollTop <= 0 && !/^(TEXTAREA|INPUT)$/.test(e.target.tagName) ? e.touches[0].clientY : null; }, { passive: true });
   s.addEventListener("touchend", (e) => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 90) shut(); y0 = null; }, { passive: true });

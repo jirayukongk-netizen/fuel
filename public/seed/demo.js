@@ -16,6 +16,7 @@ const G = { ideas: [
   walk, mk("Songs that fade when you cross a road", 2 * D, { status: "joined", into: walk.id }), herb, klass,
   mk("Receipt scanner", 20 * D, { status: "built", started: at(18 * D), built: at(4 * D), seen: at(4 * D), gist: "Snap a receipt and the total is saved.", steps: steps(["Try three receipts", "Save the total", "Use it for a week"], 3) })
 ] };
+if (location.hash === "#many") for (let i = 0; i < 46; i++) G.ideas.push(mk(["Buy a better lamp", "Podcast about lab mistakes and what they teach us", "Cook khao soi", "App that plans shifts around sleep", "Gift for Nok: a tiny tripod"][i % 5] + " " + i, (i + 9) * D));
 const reply = (extra) => JSON.parse(JSON.stringify({ ok: true, ideas: G.ideas, ...extra })), find = (i) => G.ideas.find((x) => x.id === i);
 const photos = { lantern: "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380"><rect width="300" height="380" fill="#3b1d3a"/><circle cx="150" cy="190" r="150" fill="#ff9d3b" opacity=".25"/><path d="M150 0V90" stroke="#e8c48a" stroke-width="4"/><ellipse cx="150" cy="190" rx="86" ry="100" fill="#e8462c"/><ellipse cx="150" cy="190" rx="50" ry="100" fill="#ff7a3d"/><ellipse cx="150" cy="190" rx="16" ry="100" fill="#ffb45c"/><rect x="112" y="84" width="76" height="14" rx="4" fill="#e8b14a"/><rect x="112" y="282" width="76" height="14" rx="4" fill="#e8b14a"/><path d="M150 296V360" stroke="#ffd257" stroke-width="7"/></svg>') };
 window.SEED_API = async (m, b, q) => {
