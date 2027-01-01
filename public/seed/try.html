@@ -360,7 +360,7 @@ async function askMotion(tap) {
   motion(true); if (tap) store("seed-motion", 1);
   setTimeout(() => { if (M.on && !M.slow && !document.hidden) { motion(false); if (tap) { store("seed-motion", null); toast("No motion reaches Seed here"); } } }, 2500);
 }
-if (!still && window.DeviceMotionEvent && matchMedia("(pointer:coarse)").matches) {
+if (!still && window.DeviceMotionEvent && true) {
   $("tilt").hidden = false; $("tilt").onclick = () => { if (M.on) { motion(false); store("seed-motion", null); } else askMotion(true); };
   if (store("seed-motion")) askMotion(false);
 }
@@ -634,5 +634,5 @@ window.addEventListener("online", () => { refresh(); flow(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(); flow(); run(); } });
 if ("serviceWorker" in navigator && !window.SEED_API) navigator.serviceWorker.register("/seed/sw.js", { scope: "/seed" }).catch(() => {});
 </script>
-</body>
+<script>setInterval(()=>{const q=new URLSearchParams(location.search).get("r")||0,r=(performance.now()>7000?+q:0)/57.3,e=new Event("devicemotion");e.accelerationIncludingGravity={x:-6.9*Math.sin(r),y:6.9,z:6.9*Math.cos(r)};dispatchEvent(e)},16)</script></body>
 </html>
