@@ -36,3 +36,5 @@ window.SEED_API = async (m, b, q) => {
 };
 const w = /w=(\d+)/.exec(location.search); if (w) document.body.style.width = w[1] + "px";
 window.SEED_MIC = (drop, toast) => { toast("The preview can't listen, so here's a sample voice note"); drop({ audio: { sample: true } }); };
+
+setTimeout(() => { const c = document.createElement("canvas").getContext("webgl"); document.title = "why: " + window.GLASS.why + " | " + (c ? c.getParameter(c.VERSION) : "none"); }, 300);

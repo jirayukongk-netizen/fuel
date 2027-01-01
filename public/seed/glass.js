@@ -39,9 +39,9 @@
   window.GLASS = function (cv) {
     var gl, U, pics = {}, dead = false;
     function init() {
-      gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false }); if (!gl) return false;
-      var pr = gl.createProgram(), ok = [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].every(function (x) { var s = gl.createShader(x[0]); gl.shaderSource(s, x[1]); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn("glass", gl.getShaderInfoLog(s)); return false; } gl.attachShader(pr, s); return true; });
-      if (!ok) return false; gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false; gl.useProgram(pr);
+      gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false }); if (!gl) { window.GLASS.why = "no WebGL"; return false; }
+      var pr = gl.createProgram(), ok = [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].every(function (x) { var s = gl.createShader(x[0]); gl.shaderSource(s, x[1]); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn("glass", window.GLASS.why = gl.getShaderInfoLog(s) || "shader"); return false; } gl.attachShader(pr, s); return true; });
+      if (!ok) return false; gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn("glass", window.GLASS.why = gl.getProgramInfoLog(pr) || "link"); return false; } gl.useProgram(pr);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); var a = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
       U = {}; "C S R q2 q3 O V c t s a w px im tex G K".split(" ").forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1i(U.tex, 0);
