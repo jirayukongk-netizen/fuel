@@ -478,7 +478,7 @@ const pages = $("pages"), thumb = document.querySelector("#seg i"), bar = $("bar
 function slide() { const t = Math.max(0, Math.min(1, pages.scrollLeft / (pages.clientWidth || 1))), n = t > .5 ? 1 : 0; $("land").style.setProperty("--t", t); thumb.style.transform = "translate3d(" + t * 100 + "%,0,0)"; thumb.style.setProperty("--t", t); bar.style.transform = "translate3d(0," + t * 130 + "%,0)"; bar.inert = n === 1; if (n !== S.tab || !slide.did) { S.tab = n; slide.did = 1; $("t0").setAttribute("aria-selected", !n); $("t1").setAttribute("aria-selected", !!n); run(); } }
 function go(n, now) { pages.scrollTo({ left: n * pages.clientWidth, behavior: now || still ? "instant" : "smooth" }); }
 pages.addEventListener("scroll", slide, { passive: true }); $("t0").onclick = () => go(0); $("t1").onclick = () => go(1); $("more").onclick = more;
-window.addEventListener("resize", () => { pages.scrollLeft = S.tab * pages.clientWidth; slide(); measure(); push(1); paint(); document.querySelectorAll("#proj textarea").forEach(fit); });
+window.addEventListener("resize", () => { pages.scrollLeft = S.tab * pages.clientWidth; slide(); measure(); for (let i = 0; i < 120; i++) push(1); paint(); document.querySelectorAll("#proj textarea").forEach(fit); });
 // With the keyboard up, everything fits in what's left of the screen, so the writing bar sits right above it.
 const vv = window.visualViewport;
 function keys() { const kb = vv.scale < 1.05 && window.innerHeight - vv.height > 120; app.classList.toggle("kb", kb); app.style.height = kb ? vv.height + "px" : ""; app.style.top = kb ? vv.offsetTop + "px" : ""; const a = document.activeElement; if (kb && a && a.closest(".pb,.sheet")) a.scrollIntoView({ block: "nearest" }); }
