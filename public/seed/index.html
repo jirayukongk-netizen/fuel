@@ -37,6 +37,7 @@ textarea{display:block;resize:none;overflow:hidden}
 header{position:relative;z-index:3;width:100%;max-width:648px;margin:0 auto;padding:calc(var(--st) + 10px) var(--pad) 10px;display:flex;align-items:center;gap:8px}
 header img{width:38px;height:38px;border-radius:11px}
 .sq{flex:none;width:44px;height:44px;border-radius:15px;font-size:20px;line-height:1;color:var(--dim)}
+#tilt{display:grid;place-items:center}#tilt[aria-pressed=true]{color:#e0f5ff;background:rgba(56,189,248,.3);border-color:rgba(125,211,252,.55)}#tilt.ask{border-color:rgba(125,211,252,.55)}
 #seg{position:relative;flex:1;height:44px;border-radius:22px;display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.07);border:1px solid var(--line)}
 #seg button{position:relative;z-index:1;font-weight:600;font-size:15px;color:var(--dim)}#seg button[aria-selected=true]{color:var(--ink)}
 #seg i{position:absolute;inset:3px auto 3px 3px;width:calc(50% - 3px);border-radius:19px;background:rgba(56,189,248,.24);will-change:transform}
@@ -141,7 +142,7 @@ header img{width:38px;height:38px;border-radius:11px}
 <body>
 <div id="app">
   <div class="land" id="land" aria-hidden="true"><div class="wat"><i style="--l:16%;--y:12%;--s:440px;--c:59,130,246;--a:50px;--b:70px;--d:21s"></i><i style="--l:88%;--y:32%;--s:400px;--c:34,211,238;--a:-60px;--b:40px;--d:25s"></i><i style="--l:28%;--y:62%;--s:480px;--c:99,102,241;--a:70px;--b:-50px;--d:23s"></i><i style="--l:82%;--y:88%;--s:420px;--c:56,189,248;--a:-50px;--b:-60px;--d:19s"></i></div><div class="grn"><i style="--l:84%;--y:10%;--s:430px;--c:52,211,153;--a:-60px;--b:60px;--d:22s"></i><i style="--l:12%;--y:34%;--s:420px;--c:45,212,191;--a:60px;--b:-40px;--d:26s"></i><i style="--l:74%;--y:62%;--s:480px;--c:99,102,241;--a:-60px;--b:50px;--d:24s"></i><i style="--l:18%;--y:92%;--s:440px;--c:74,222,128;--a:50px;--b:-60px;--d:20s"></i></div></div>
-  <header><img src="/seed/icon-192.png" alt=""><div id="seg" role="tablist"><i></i><button role="tab" id="t0">Stream</button><button role="tab" id="t1">Seed</button></div><button class="sq glass" id="more" aria-label="More">⋯</button></header>
+  <header><img src="/seed/icon-192.png" alt=""><div id="seg" role="tablist"><i></i><button role="tab" id="t0">Stream</button><button role="tab" id="t1">Seed</button></div><button class="sq glass" id="tilt" aria-label="Move the bubbles by tilting" aria-pressed="false" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="4.500" width="8" height="15" rx="2.200" transform="rotate(18 12 12)"/><path d="M3.600 8.500a9 9 0 0 0 0 7M20.400 8.500a9 9 0 0 1 0 7"/></svg></button><button class="sq glass" id="more" aria-label="More">⋯</button></header>
   <div id="pages"><section class="page" id="stream" aria-label="Stream"><div id="field"><canvas id="glass" aria-hidden="true"></canvas></div></section><section class="page" id="garden" aria-label="Seed"><div></div></section></div>
   <form id="bar" autocomplete="off"><div class="in"><textarea id="words" rows="1" maxlength="6000" placeholder="What's on your mind?" aria-label="Your idea" enterkeyhint="send"></textarea><button type="button" id="pic" aria-label="Add a photo or screenshot"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.500" width="18" height="15" rx="3.500"/><circle cx="8.700" cy="9.700" r="1.700"/><path d="M4 17.500l5-4.500 3.500 3 3.500-3.500 4.500 4"/></svg></button></div><button type="submit" id="mic"></button></form>
   <input type="file" id="file" accept="image/*" multiple hidden>
@@ -302,11 +303,13 @@ function run() { if (still && !held.size) { for (const b of B.values()) b.s = 1;
 function tick(t) {
   raf = 0; const dt = Math.min(.05, (t - last) / 1000), mid = H === view, n = Math.max(1, Math.ceil(dt / .006)), h = dt / n; last = t;
   const box = held.size && field.getBoundingClientRect(); for (const g of held.values()) { if (!mid) { const e = stream.getBoundingClientRect(), up = e.top + 70 - g.cy, dn = g.cy - (e.bottom - 150); if (up > 0) stream.scrollTop -= Math.min(12, up * .2); if (dn > 0) stream.scrollTop += Math.min(12, dn * .2); } g.tx = g.cx - box.left - g.ox; g.ty = g.cy - box.top - g.oy; }
+  const pull = lean();
   for (let i = 0; i < n; i++) {
     for (const b of B.values()) {
       if (b.held) { const g = b.held; b.vx += ((g.tx - b.x) * 620 - b.vx * 40) * h; b.vy += ((g.ty - b.y) * 620 - b.vy * 40) * h; }
       else {
         if (!still) { b.a += (Math.random() - .5) * 2.4 * Math.sqrt(h * .016); b.vx += Math.cos(b.a) * 9 * h; b.vy += Math.sin(b.a) * 9 * h; }
+        if (pull) { const k = .82 + .36 * b.seed % .36; b.vx += pull[0] * k * h; b.vy += pull[1] * (mid ? k : k * .4) * h; }
         if (mid && !still) { b.vx += (W / 2 - b.x) * .035 * h; b.vy += (room() * .46 - b.y) * .035 * h; }
         const sp = Math.hypot(b.vx, b.vy), q = Math.exp(-h * (sp > 16 ? 1.7 : .2)); b.vx *= q; b.vy *= q;
       }
@@ -317,6 +320,48 @@ function tick(t) {
   }
   for (const b of B.values()) b.s += ((b.held ? 1.06 : 1) - b.s) * Math.min(1, dt * 9);
   paint(); if (awake()) raf = requestAnimationFrame(tick);
+}
+// Moving the bubbles with the phone: a tilt slides them that way, a shake throws them about.
+// "now" is which way a loose thing in the phone is pulled, "slow" the same without the jolts, "rest" how the phone is usually held. In m/s2, across and down the screen.
+const M = { on: false, sign: CSS.supports("-webkit-touch-callout", "none") ? 1 : -1, at: 0, slow: null, rest: null, shook: 0 };
+function lean() {
+  if (!M.on || !M.slow || performance.now() - M.at > 400) return null;
+  const x = M.slow[0] - M.rest[0], y = M.slow[1] - M.rest[1], d = Math.hypot(x, y), k = d < .5 ? 0 : Math.min(d - .5, 7) / d * 120; return k ? [x * k, y * k] : null;
+}
+function sway(e) {
+  const g = e.accelerationIncludingGravity; if (!g || g.x === null || g.y === null) return;
+  const t = performance.now(), dt = Math.min(.1, (t - M.at) / 1000), turn = (typeof window.orientation === "number" ? window.orientation : screen.orientation ? screen.orientation.angle : 0) * Math.PI / 180, c = Math.cos(turn), s = Math.sin(turn);
+  M.raw = g; const x = M.sign * (g.x * c - g.y * s), y = -M.sign * (g.x * s + g.y * c); // the screen may be turned
+  if (!M.slow || t - M.at > 1500) { M.slow = [x, y]; M.rest = [Math.abs(x) < 5 ? 0 : x, y]; M.at = t; return; }
+  M.at = t; const a = 1 - Math.exp(-dt * 9), r = 1 - Math.exp(-dt / 9); // held tilted for long, that becomes how it's held, and they float back
+  M.slow[0] += (x - M.slow[0]) * a; M.slow[1] += (y - M.slow[1]) * a; M.rest[0] += (M.slow[0] - M.rest[0]) * r; M.rest[1] += (M.slow[1] - M.rest[1]) * r;
+  const jx = x - M.slow[0], jy = y - M.slow[1], j = Math.hypot(jx, jy); if (j < 2.5 || !awake() || app.classList.contains("kb")) return; // typing shakes it a little too
+  const hard = j > 9 && t - M.shook > 110; if (hard) M.shook = t;
+  for (const b of B.values()) {
+    if (b.held || b.x === null) continue; const k = Math.min(j, 30) / j * 230 * dt; b.vx += jx * k; b.vy += jy * k; dent(b, -jx / j, -jy / j, Math.min(j, 30) * 16 * dt);
+    if (hard) { const w = Math.random() * 6.28, f = Math.min(j, 30) * (6 + Math.random() * 6); b.vx += Math.cos(w) * f; b.vy += Math.sin(w) * f; dent(b, Math.cos(w), Math.sin(w), f); }
+  }
+  run();
+}
+// Phones disagree on which way is plus, so the first good reading of how it's turned settles it.
+function settle(e) {
+  if (!M.raw || e.beta === null || e.gamma === null) return; const b = e.beta * Math.PI / 180, c = e.gamma * Math.PI / 180, d = M.raw.x * Math.cos(b) * Math.sin(c) - M.raw.y * Math.sin(b) - (M.raw.z || 0) * Math.cos(b) * Math.cos(c);
+  const w = Math.hypot(M.raw.x, M.raw.y, M.raw.z || 0); if (Math.abs(d) < 6 || w < 8 || w > 12) return; window.removeEventListener("deviceorientation", settle); if (Math.sign(d) !== M.sign) { M.sign = -M.sign; M.slow = null; }
+}
+function motion(on) {
+  M.on = on; M.at = 0; M.slow = M.raw = null; for (const [n, f] of [["devicemotion", sway], ["deviceorientation", settle]]) window[on ? "addEventListener" : "removeEventListener"](n, f);
+  $("tilt").setAttribute("aria-pressed", on); $("tilt").classList.remove("ask"); run();
+}
+// An iPhone only asks from a tap, and may ask again each time Seed starts afresh. Until then it stays off, and nothing else changes.
+async function askMotion(tap) {
+  const D = window.DeviceMotionEvent; let ok = "granted"; if (D.requestPermission) try { ok = await D.requestPermission(); } catch { ok = ""; }
+  if (ok !== "granted") { if (tap) toast(ok ? "Motion is off. To be asked again, close Seed and open it again." : "Motion can't be used here"); else $("tilt").classList.add("ask"); return; }
+  motion(true); if (tap) store("seed-motion", 1);
+  setTimeout(() => { if (M.on && !M.slow && !document.hidden) { motion(false); if (tap) { store("seed-motion", null); toast("No motion reaches Seed here"); } } }, 2500);
+}
+if (!still && window.DeviceMotionEvent && matchMedia("(pointer:coarse)").matches) {
+  $("tilt").hidden = false; $("tilt").onclick = () => { if (M.on) { motion(false); store("seed-motion", null); } else askMotion(true); };
+  if (store("seed-motion")) askMotion(false);
 }
 // Moving a bubble by hand. When everything fits on the screen it follows at once; in a longer Stream a short hold picks it up, so a quick swipe still scrolls.
 const held = new Map();
