@@ -1,7 +1,7 @@
 {
   "name": "Seed",
   "short_name": "Seed",
-  "description": "Drop ideas in the stream. Plant the good ones and grow them into something real.",
+  "description": "Let ideas float as bubbles. Pop one when you're ready and make it a project.",
   "id": "/seed",
   "start_url": "/seed",
   "scope": "/seed",
