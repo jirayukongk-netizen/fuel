@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Seed">
+<meta name="theme-color" content="#0b0b1a">
+<title>Seed</title>
+<link rel="manifest" href="/seed/manifest.webmanifest">
+<link rel="icon" href="/seed/icon-192.png">
+<link rel="apple-touch-icon" href="/seed/apple-touch-icon.png">
+<style>
+@font-face{font-family:SeedThai;src:url(/thai-400.woff2);font-weight:400;font-display:swap;unicode-range:U+0E00-0E7F}
+@font-face{font-family:SeedThai;src:url(/thai-600.woff2);font-weight:600 800;font-display:swap;unicode-range:U+0E00-0E7F}
+/* The same night as Fuel and Aura: dark indigo, soft drifting glows, thin cards. Blue in the Stream, green in Seed. */
+:root{color-scheme:dark;--bg:#0b0b1a;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.1);--ink:#f4f2ff;--dim:#b0add0;--gold:#fbbf24;--green:#34d399;--go:linear-gradient(135deg,#34d399,#2dd4bf);--on-go:#04241d;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--pad:max(14px,env(safe-area-inset-left,0px))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:15px/1.38 SeedThai,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}
+h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.02em}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+input,textarea{font-size:16px;-webkit-user-select:text;user-select:text}
+textarea{display:block;resize:none;overflow:hidden}
+::placeholder{color:#918eb4;opacity:1}
+#app{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.land{position:absolute;inset:0;overflow:hidden;pointer-events:none;--t:0}
+.land div{position:absolute;inset:0}.land .wat{opacity:calc(1 - var(--t))}.land .grn{opacity:var(--t)}
+.land i{position:absolute;left:var(--l);top:var(--y);width:calc(var(--s)*var(--z,1));height:calc(var(--s)*var(--z,1));margin:calc(var(--s)*var(--z,1)/-2) 0 0 calc(var(--s)*var(--z,1)/-2);border-radius:50%;background:radial-gradient(circle closest-side,rgba(var(--c),.44) 0%,rgba(var(--c),.15) 45%,rgba(var(--c),0) 100%);will-change:transform;animation:drift var(--d) ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(var(--a),var(--b)) scale(1.12)}100%{transform:translate(var(--b),var(--a)) scale(.92)}}
+.glass{background:var(--card);border:1px solid var(--line)}
+header{position:relative;z-index:3;width:100%;max-width:648px;margin:0 auto;padding:calc(var(--st) + 10px) var(--pad) 10px;display:flex;align-items:center;gap:8px}
+header img{width:38px;height:38px;border-radius:11px}
+.sq{flex:none;width:44px;height:44px;border-radius:15px;font-size:20px;line-height:1;color:var(--dim)}
+#seg{position:relative;flex:1;height:44px;border-radius:22px;display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+#seg button{position:relative;z-index:1;font-weight:600;font-size:15px;color:var(--dim)}#seg button[aria-selected=true]{color:var(--ink)}
+#seg i{position:absolute;inset:3px auto 3px 3px;width:calc(50% - 3px);border-radius:19px;background:rgba(56,189,248,.24);will-change:transform}
+#seg i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(52,211,153,.2);opacity:var(--t,0)}
+#pages{position:relative;z-index:2;flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#pages::-webkit-scrollbar{display:none}
+.page{position:relative;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}.page::-webkit-scrollbar{display:none}
+/* stream: the bubbles */
+#field{position:relative;overflow:hidden}
+#glass{position:absolute;left:0;top:0;pointer-events:none}
+.bub{position:absolute;left:0;top:0;border-radius:50%;display:grid;place-items:center;text-align:center;overflow:hidden;will-change:transform;color:#fff;font-weight:600;line-height:1.24;cursor:grab;-webkit-touch-callout:none;text-shadow:0 1px 5px rgba(4,6,24,.85),0 0 1px rgba(4,6,24,.8);border:1px solid rgba(var(--c),.5);background:radial-gradient(circle at 50% 42%,rgba(var(--c),.07) 0%,rgba(var(--c),.13) 55%,rgba(var(--c),.34) 100%)}
+.bub:active{cursor:grabbing}
+.bub span{position:relative;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;hyphens:auto;width:74%;padding-bottom:1px}
+.bub img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;pointer-events:none}
+.gl .bub{border:0;background:none;overflow:visible}.gl .bub img{opacity:0}
+.bub.pend span{animation:pulse 1.1s infinite alternate}@keyframes pulse{to{opacity:.45}}
+.bub.gone{visibility:hidden}
+.pop{position:absolute;z-index:5;border-radius:50%;pointer-events:none;border:2px solid rgba(var(--c),.9);animation:pop .34s ease-out forwards}@keyframes pop{to{transform:scale(1.28);opacity:0;border-width:.5px}}
+.dr{position:absolute;z-index:5;width:7px;height:7px;margin:-3px;border-radius:50%;pointer-events:none;background:rgb(var(--c));animation:dr .5s cubic-bezier(.1,.7,.4,1) forwards}@keyframes dr{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.empty{position:absolute;left:0;right:0;top:24%;text-align:center;padding:0 24px;pointer-events:none}.empty h2{font-size:22px;margin-bottom:5px}.empty p{color:var(--dim);max-width:31ch;margin:auto}.empty svg{width:110px;height:124px}
+/* stream: the one way in */
+#bar{position:absolute;z-index:4;left:0;right:0;bottom:0;margin:0 auto;max-width:648px;padding:10px var(--pad) calc(var(--sb) + 12px);display:flex;align-items:flex-end;gap:8px}
+#app.kb #bar{padding-bottom:10px}
+#bar::before{content:"";position:absolute;z-index:-1;left:-50vw;right:-50vw;top:-26px;bottom:0;background:linear-gradient(180deg,rgba(11,11,26,0),rgba(11,11,26,.8) 45%,rgba(11,11,26,.94))}
+#bar .in{flex:1;display:flex;align-items:flex-end;border-radius:27px;background:rgba(44,42,78,.94);border:1px solid rgba(255,255,255,.16)}
+#bar .in:focus-within{border-color:rgba(56,189,248,.7)}
+#words{flex:1;border:0;background:none;outline:0;padding:15px 0 14px 19px;line-height:23px;max-height:144px;overflow-y:auto;scrollbar-width:none}
+#pic{flex:none;width:50px;height:52px;display:grid;place-items:center;color:var(--dim)}
+#mic{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:var(--on-go);background:linear-gradient(135deg,#38bdf8,#34d399)}
+/* seed: the projects */
+#garden>div{max-width:940px;margin:0 auto;padding:4px var(--pad) calc(var(--sb) + 28px)}
+.grid{display:grid;gap:9px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start}
+.pj{border-radius:18px;overflow:hidden}
+.pj .hd{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 12px 9px 8px}
+.pj svg,.lst svg{flex:none;width:42px;height:50px;overflow:visible}
+.pj b{display:block;font-size:16px;font-weight:650;line-height:1.24;overflow-wrap:anywhere}.pj small{color:var(--dim);font-size:13px}
+.pj .hd>span{flex:1}.pj .hd>i,.lst>button>i{font-style:normal;color:var(--dim);font-size:19px}
+.h{font-size:14px;font-weight:650;color:var(--dim);margin:18px 2px 7px;display:block}
+.st{display:flex;align-items:flex-start;gap:2px;padding:0 10px 0 4px}.st+.st,.pj .st{border-top:1px solid var(--line)}
+.ck{flex:none;width:44px;height:44px;display:grid;place-items:center}.ck i{width:24px;height:24px;border-radius:50%;border:1.7px solid rgba(255,255,255,.42);display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:800;color:var(--on-go);transition:transform .2s}
+.ck[aria-checked=true] i{background:var(--green);border-color:var(--green)}.ck:active i{transform:scale(1.25)}
+.tx{flex:1;min-height:44px;padding:11px 0 10px;text-align:left;overflow-wrap:anywhere}.tx:active{transform:none}
+.d .tx{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(176,173,208,.55)}
+/* one project */
+#proj{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;background:#0c0f1d;transform:translateX(102%);transition:transform .32s cubic-bezier(.2,.85,.25,1)}
+#proj.in{transform:none}
+#proj::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 46% at 88% 0%,rgba(52,211,153,.24),transparent 72%),radial-gradient(70% 50% at 0% 62%,rgba(45,212,191,.15),transparent 72%),radial-gradient(60% 46% at 100% 100%,rgba(99,102,241,.22),transparent 72%)}
+.ph{position:relative;display:flex;justify-content:space-between;padding:calc(var(--st) + 6px) var(--pad) 4px;width:100%;max-width:1060px;margin:0 auto}
+.back{height:44px;padding:0 12px 0 2px;font-weight:600;font-size:16px;color:#86efc5}
+.pb{position:relative;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.pb::-webkit-scrollbar{display:none}
+.pb>div{max-width:1060px;margin:0 auto;padding:0 var(--pad) calc(var(--sb) + 30px);display:flex;flex-direction:column;gap:10px}.col{display:contents}
+.top{order:0;display:flex;gap:10px;align-items:flex-start}.top svg{flex:none;width:66px;height:78px;overflow:visible}.top>div:last-child{flex:1;padding-top:6px}
+.bare{width:100%;border:0;background:none;padding:0;outline:0;border-radius:4px}.bare:focus{box-shadow:0 1px 0 rgba(52,211,153,.7)}
+#ttl{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.02em}#abt{margin-top:4px;font-size:15px;line-height:1.4;color:#d5d2ec}
+.box{border-radius:20px;overflow:hidden}.box>h3{font-size:15.5px;font-weight:700;padding:12px 14px 7px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.box>h3 small{color:var(--dim);font-size:13px;font-weight:500}
+.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}
+.now{margin:0 9px 9px;border-radius:15px;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4);display:flex;align-items:center;padding:3px 12px 3px 3px}
+.now .ck{width:52px;height:56px}.now .ck i{width:30px;height:30px;border-color:#6ee7b7}.now .tx{font-size:17px;font-weight:650;line-height:1.28}
+.sub{font-size:13px;font-weight:600;color:var(--dim);padding:5px 14px 2px;display:block;min-height:26px}button.sub{min-height:44px}
+.none{color:var(--dim);padding:0 14px 10px}
+.add{display:flex;align-items:center;gap:0;border-top:1px solid var(--line);padding:0 4px 0 14px}.add input{flex:1;height:46px;border:0;padding:0;background:none;outline:0}.add button{flex:none;min-width:44px;height:46px;color:#86efc5;font-weight:650;font-size:14px;padding:0 9px}
+.add button:disabled{color:var(--dim);animation:pulse 1.1s infinite alternate}
+.q{display:flex;gap:10px;width:100%;text-align:left;padding:10px 14px;border-top:1px solid var(--line)}.q:first-child{border-top:0}
+.q>i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:750;font-size:14px;background:rgba(251,191,36,.2);color:#fcd34d}.q.a>i{background:var(--green);color:var(--on-go)}
+.q span{flex:1;overflow-wrap:anywhere}.q small{display:block;color:var(--dim);font-size:14px;white-space:pre-wrap}.q img{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover}
+.tb{border-top:1px solid var(--line);padding:4px 0 2px}.tb:first-child{border-top:0}
+.tn{display:flex;align-items:center;padding:0 4px 0 14px}.tn input{flex:1;height:44px;font-weight:650}.tn button{width:44px;height:44px;color:var(--dim)}
+.tw{overflow-x:auto;scrollbar-width:none;padding:0 14px}.tw::-webkit-scrollbar{display:none}
+.tw table{border-collapse:collapse;min-width:100%}.tw td,.tw th{border:1px solid var(--line);padding:0;vertical-align:top}.tw th{background:rgba(255,255,255,.07)}
+.tw textarea{width:100%;min-width:112px;border:0;outline:0;background:none;padding:9px 10px;line-height:21px;min-height:40px;font-size:16px}.tw th textarea{font-weight:650}.tw textarea:focus{background:rgba(52,211,153,.14)}
+.tt{display:flex;flex-wrap:wrap;padding:0 6px}.tt button{height:44px;padding:0 9px;font-size:13.5px;font-weight:600;color:var(--dim)}.tt button:nth-child(-n+2){color:#86efc5}
+.newt{width:100%;height:46px;text-align:left;padding:0 14px;color:#86efc5;font-weight:650;font-size:14px;border-top:1px solid var(--line)}
+/* sheets */
+.veil{position:absolute;inset:0;z-index:10;background:rgba(4,4,14,.6);opacity:0;transition:opacity .25s}.veil.in{opacity:1}
+.sheet{position:absolute;z-index:11;left:50%;bottom:0;width:min(100%,600px);max-height:calc(100% - var(--st) - 12px);overflow-y:auto;border-radius:26px 26px 0 0;padding:10px 16px calc(var(--sb) + 14px);background:#1b1a33;border:1px solid var(--line);border-bottom:0;transform:translate(-50%,105%);transition:transform .34s cubic-bezier(.2,.9,.25,1)}.sheet.in{transform:translate(-50%,0)}
+.sheet::before{content:"";display:block;width:38px;height:4px;border-radius:3px;background:rgba(255,255,255,.26);margin:0 auto 12px}
+.sheet h2{font-size:19px;font-weight:700;margin-bottom:9px;padding-right:38px}
+.x{position:absolute;right:8px;top:8px;width:44px;height:44px;font-size:17px;color:var(--dim);z-index:2}
+.fld{width:100%;border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:rgba(255,255,255,.07);outline:0;margin-bottom:8px}.fld:focus{border-color:rgba(52,211,153,.6)}
+.lab{display:block;color:var(--dim);font-size:13.5px;font-weight:600;margin:2px 2px 5px}
+.btn{display:block;height:50px;border-radius:16px;padding:0 14px;font-weight:650;font-size:16px;width:100%;color:var(--on-go);background:var(--go)}
+.btn.w{color:var(--ink);background:rgba(255,255,255,.09);border:1px solid var(--line)}
+.two{display:flex;gap:8px;margin-top:8px}.two .btn{flex:1}
+.links{display:flex;justify-content:space-between;margin-top:4px}.links button{min-height:46px;color:var(--dim);font-size:14.5px;padding:0 4px}
+.full{color:#d5d2ec;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text;margin:7px 0 0}.full.s{color:var(--dim);font-size:14px}
+.thumbs{display:flex;gap:7px;overflow-x:auto;margin-top:10px;scrollbar-width:none}.thumbs img{height:130px;border-radius:13px;flex:none;max-width:76vw;object-fit:cover;background:rgba(255,255,255,.08)}
+.lst{border-radius:16px;overflow:hidden}.lst>button,.lst>div{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;text-align:left;padding:4px 12px 4px 8px;font-weight:600}.lst>*+*{border-top:1px solid var(--line)}.lst span{flex:1;overflow-wrap:anywhere}.lst svg{width:32px;height:38px}
+.lst .mini{flex:none;min-height:44px;padding:0 8px;font-size:14px;font-weight:650;color:#86efc5}.lst .mini.r{color:#fda4af}
+/* recording */
+#rec{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:0 24px calc(var(--sb) + 22px);background:linear-gradient(180deg,rgba(11,11,26,.78),rgba(11,11,26,.97) 55%);text-align:center}
+#rec .time{font-size:54px;font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+#bars{display:flex;align-items:center;gap:4px;height:90px}#bars i{width:6px;height:8px;border-radius:4px;background:linear-gradient(180deg,#67e8f9,#34d399)}
+#rec .stop{width:96px;height:96px;border-radius:50%;font-size:17px;font-weight:700;color:var(--on-go);background:linear-gradient(135deg,#38bdf8,#34d399)}
+#cancel{height:44px;padding:0 16px;color:var(--dim)}
+#toast{position:absolute;z-index:20;left:50%;top:calc(var(--st) + 64px);transform:translate(-50%,-24px);opacity:0;pointer-events:none;transition:.28s;border-radius:15px;padding:10px 15px;background:#26244a;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:calc(100% - 28px);width:max-content;display:flex;gap:12px;align-items:center;font-size:14.5px;font-weight:550}
+#toast.in{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{color:#6ee7b7;font-weight:700;min-height:32px;flex:none}
+@media(min-width:700px){.land{--z:1.5}.sheet{border-radius:26px;bottom:20px;border-bottom:1px solid var(--line)}#app.kb .sheet{bottom:0}}
+@media(min-width:900px){.pb>div{display:grid;grid-template-columns:1fr 1fr;align-items:start}.top{grid-column:1/-1}.col{display:flex;flex-direction:column;gap:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="land" id="land" aria-hidden="true"><div class="wat"><i style="--l:16%;--y:12%;--s:440px;--c:59,130,246;--a:50px;--b:70px;--d:21s"></i><i style="--l:88%;--y:32%;--s:400px;--c:34,211,238;--a:-60px;--b:40px;--d:25s"></i><i style="--l:28%;--y:62%;--s:480px;--c:99,102,241;--a:70px;--b:-50px;--d:23s"></i><i style="--l:82%;--y:88%;--s:420px;--c:56,189,248;--a:-50px;--b:-60px;--d:19s"></i></div><div class="grn"><i style="--l:84%;--y:10%;--s:430px;--c:52,211,153;--a:-60px;--b:60px;--d:22s"></i><i style="--l:12%;--y:34%;--s:420px;--c:45,212,191;--a:60px;--b:-40px;--d:26s"></i><i style="--l:74%;--y:62%;--s:480px;--c:99,102,241;--a:-60px;--b:50px;--d:24s"></i><i style="--l:18%;--y:92%;--s:440px;--c:74,222,128;--a:50px;--b:-60px;--d:20s"></i></div></div>
+  <header><img src="/seed/icon-192.png" alt=""><div id="seg" role="tablist"><i></i><button role="tab" id="t0">Stream</button><button role="tab" id="t1">Seed</button></div><button class="sq glass" id="more" aria-label="More">⋯</button></header>
+  <div id="pages"><section class="page" id="stream" aria-label="Stream"><div id="field"><canvas id="glass" aria-hidden="true"></canvas></div></section><section class="page" id="garden" aria-label="Seed"><div></div></section></div>
+  <form id="bar" autocomplete="off"><div class="in"><textarea id="words" rows="1" maxlength="6000" placeholder="What's on your mind?" aria-label="Your idea" enterkeyhint="send"></textarea><button type="button" id="pic" aria-label="Add a photo or screenshot"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.500" width="18" height="15" rx="3.500"/><circle cx="8.700" cy="9.700" r="1.700"/><path d="M4 17.500l5-4.500 3.500 3 3.500-3.500 4.500 4"/></svg></button></div><button type="submit" id="mic"></button></form>
+  <input type="file" id="file" accept="image/*" multiple hidden>
+  <div id="rec" hidden><p style="font-size:20px;font-weight:700">What's on your mind?</p><div id="bars"></div><div class="time" id="time">0:00</div><button class="stop" id="stop">Drop it</button><button id="cancel">Cancel</button></div>
+  <div id="toast" role="status"></div>
+</div>
+<script src="/seed/plants.js"></script>
+<script type="module" src="/seed/demo.js"></script>
+<script src="/seed/glass.js"></script>
+<script type="module">
+import { apply, one } from "/seed/garden.js";
+
+const $ = (id) => document.getElementById(id), app = $("app"), P = window.PLANTS, still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } }
+function key(v) { try { if (v === undefined) return localStorage.getItem("fuel-key") || ""; localStorage.setItem("fuel-key", v); } catch { return ""; } }
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : "x" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12));
+const pad = (n) => (n < 10 ? "0" : "") + n, plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+const midday = (t) => new Date(t).setHours(12, 0, 0, 0);
+function ago(at) { const m = (Date.now() - new Date(at)) / 6e4, d = Math.round((midday(Date.now()) - midday(at)) / 864e5); return m < 1 ? "just now" : m < 60 ? Math.floor(m) + " min ago" : d < 1 ? Math.floor(m / 60) + " h ago" : d === 1 ? "yesterday" : d < 14 ? d + " days ago" : new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }); }
+
+// ---------- what the server says, plus changes it hasn't heard about yet ----------
+const KNOWN = ["add", "start", "join", "step", "question", "table", "note", "edit", "status", "remove"];
+let G = store("seed-garden") || { ideas: [] }, base = JSON.stringify(G), ops = (store("seed-ops") || []).filter((o) => KNOWN.includes(o.op)), out = [];
+const S = { tab: 0, pop: null, proj: null, think: {}, doneOpen: false, cell: null };
+const idea = (id) => G.ideas.find((x) => x.id === id), inside = (x) => G.ideas.filter((y) => y.into === x.id);
+const did = (o) => { try { apply(G, o); } catch {} };
+function take(g) { if (g && g.ideas) { base = JSON.stringify({ ideas: g.ideas }); store("seed-garden", JSON.parse(base)); } G = JSON.parse(base); ops.forEach(did); }
+function api(method, body, query) {
+  if (window.SEED_API) return window.SEED_API(method, body, query);
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 75000);
+  return fetch("/api/seed" + (query || ""), { method, headers: { "x-sync-key": key(), ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined, cache: "no-store", signal: ctl.signal }).then(async (r) => {
+    if (query) { if (!r.ok) throw Object.assign(new Error("photo"), { status: r.status }); return r.blob(); }
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || "error"), { status: r.status }); return j;
+  }).finally(() => clearTimeout(t));
+}
+const hard = (e) => e.status >= 400 && e.status < 500 && ![401, 408, 429].includes(e.status);
+
+// A change shows at once and is sent behind it, in order. Without internet it waits.
+function act(o) { o.when = new Date().toISOString(); ops.push(o); store("seed-ops", ops); did(o); draw(); send(); }
+let sending = false;
+function send() {
+  if (sending || !ops.length) return; sending = true; clearTimeout(send.t);
+  api("POST", ops[0]).then((g) => { ops.shift(); store("seed-ops", ops); take(g); sending = false; draw(); send(); }, (e) => {
+    sending = false; if (e.status === 401) return gate();
+    if (hard(e)) { ops.shift(); store("seed-ops", ops); toast("That change couldn't be saved"); refresh(); } // the server won't ever take it
+    else send.t = setTimeout(send, 15000);
+  });
+}
+function refresh() { if (ops.length || sending) return send(); api("GET").then((g) => { if (!ops.length) { take(g); draw(); } }, (e) => { if (e.status === 401) gate(); }); }
+const quiet = () => new Promise((ok) => { let n = 0; (function wait() { if (!ops.length || n++ > 60) ok(); else setTimeout(wait, 250); })(); });
+
+// ---------- voice notes and photos wait here until they're read, even when the app is closed ----------
+const DB = new Promise((ok) => { try { const r = indexedDB.open("seed", 1); r.onupgradeneeded = () => r.result.createObjectStore("out", { keyPath: "id" }); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch { ok(null); } });
+const db = (mode, fn) => DB.then((d) => d && new Promise((ok) => { try { const q = fn(d.transaction("out", mode).objectStore("out")); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch { ok(null); } }));
+let flowing = false;
+function drop(d) { Object.assign(d, { id: uid(), op: "add", at: new Date().toISOString() }); out.push(d); go(0); draw(); beep([587, 880]); db("readwrite", (s) => s.put(d)).then(flow); }
+function forget(d) { out = out.filter((x) => x !== d); return db("readwrite", (s) => s.delete(d.id)); }
+function flow() {
+  const d = out.find((x) => !x.bad); if (flowing || !d) return; flowing = true; d.wait = false; draw();
+  api("POST", { op: "add", id: d.id, at: d.at, when: d.at, text: d.text, audio: d.audio, images: d.images }).then((g) => { flowing = false; forget(d); take(g); draw(); flow(); }, (e) => {
+    flowing = false; if (e.status === 401) { d.wait = true; draw(); return gate(); }
+    if (e.status === 422) { forget(d); toast("I couldn't hear an idea in that one"); draw(); return flow(); }
+    if (hard(e)) { d.bad = true; draw(); return flow(); }
+    d.wait = true; d.why = e.status === 429 ? "That's today's limit for voice notes. It's safe on this device and will be read tomorrow." : "It's safe on this device and will be read when you're connected."; draw();
+    clearTimeout(flow.t); flow.t = setTimeout(flow, e.status === 429 ? 6e5 : 2e4);
+  });
+}
+
+// ---------- the bubbles ----------
+const field = $("field"), stream = $("stream"), B = new Map(), TINT = ["56,189,248", "45,212,191", "129,140,248", "34,211,238", "96,165,250", "167,139,250"];
+const tint = (id) => TINT[[...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % TINT.length];
+let W = 0, H = 0, view = 0, first = true, head = 0;
+const cv = $("glass"), glass = window.GLASS && window.GLASS(cv); app.classList.toggle("gl", !!glass); cv.hidden = !glass;
+const GLOW = [[.16, .12, 220, 59, 130, 246], [.88, .32, 200, 34, 211, 238], [.28, .62, 240, 99, 102, 241], [.82, .88, 210, 56, 189, 248]];
+const room = () => H - 92; // the writing bar covers the rest
+function bubble(id, text, img, cls) {
+  let b = B.get(id); const r = Math.max(img ? 56 : 44, Math.min(78, 36 + Math.sqrt(text.length) * 4.4)), fs = r < 54 ? 13 : 14, html = (img ? '<img alt="" ' + (img.startsWith("data:") ? 'src="' + img + '"' : 'data-p="' + esc(img) + '"') + ">" : "") + '<span style="-webkit-line-clamp:' + Math.floor(r * 1.42 / (fs * 1.24)) + '">' + esc(text) + "</span>";
+  if (!b) { b = { id, el: document.createElement("button"), s: first ? 1 : .2, a: Math.random() * 6.28, vx: 0, vy: 0, x: null, q: [0, 0, 0, 0], w: [0, 0, 0, 0], stir: 0, seed: Math.random() * 9, c: tint(id).split(",").map((n) => n / 255) }; b.el.dataset.bub = id; b.el.style.setProperty("--c", tint(id)); B.set(id, b); field.appendChild(b.el); }
+  if (b.html !== html) { b.html = html; b.el.innerHTML = html; const m = b.el.querySelector("img"); if (m && glass) { m.onload = () => { if (B.get(id) === b) { glass.photo(id, m); paint(); } }; if (m.complete && m.naturalWidth) m.onload(); } fill(b.el); }
+  if (b.r !== r) { b.r = r; b.el.style.cssText += ";width:" + 2 * r + "px;height:" + 2 * r + "px;font-size:" + fs + "px"; }
+  b.el.className = "bub " + (cls || "") + (S.pop === id ? " gone" : ""); return b;
+}
+function drawStream() {
+  const list = G.ideas.filter((x) => x.status === "stream"), seen = new Set();
+  out.slice().reverse().forEach((d) => { seen.add(d.id); bubble(d.id, d.bad ? "Couldn't be read" : d.wait ? "Waiting to be read" : d.text || (d.audio ? "Listening…" : "Looking…"), d.images && "data:image/jpeg;base64," + d.images[0], d.bad || d.wait ? "" : "pend"); });
+  list.forEach((x) => { seen.add(x.id); bubble(x.id, x.title, x.imgs && x.imgs[0]); });
+  for (const [id, b] of B) if (!seen.has(id)) { b.el.remove(); B.delete(id); if (glass) glass.forget(id); }
+  let e = field.querySelector(".empty"); if (!B.size && !e) field.insertAdjacentHTML("beforeend", '<div class="empty"><h2>Nothing floating yet</h2><p>Type a thought or tap the microphone. It stays here until you\'re ready for it.</p></div>'); else if (B.size && e) e.remove();
+  measure(); place(); paint(); run();
+}
+function measure() {
+  const w = stream.clientWidth, v = stream.clientHeight; if (w !== W) { view = 0; if (W) for (const b of B.values()) if (b.x !== null) b.x *= w / W; } W = w; if (!app.classList.contains("kb") || !view) view = v;
+  let area = 0; for (const b of B.values()) area += Math.PI * (b.r + 4) ** 2;
+  const h = Math.max(view, Math.round(area / (W * .62)) + 100); if (h !== H) { H = h; field.style.height = h + "px"; }
+  head = stream.offsetTop + pages.offsetTop;
+}
+function place() {
+  const fresh = [...B.values()].filter((b) => b.x === null); if (!fresh.length) return;
+  if (first) {
+    let sum = 0, all = fresh.reduce((n, b) => n + b.r * b.r, 0), mid = H === view;
+    fresh.forEach((b, i) => { sum += b.r * b.r; b.x = b.r + ((i * .618 + .2) % 1) * Math.max(1, W - 2 * b.r); b.y = mid ? room() * (.25 + .4 * sum / all) : 10 + (room() - 20) * (sum - b.r * b.r / 2) / all; });
+    for (let i = 0; i < 400; i++) push(1); first = false;
+  } else fresh.forEach((b) => { b.x = W / 2 + (Math.random() - .5) * 60; b.y = stream.scrollTop + stream.clientHeight - 96; b.vy = -stream.clientHeight * (.9 + Math.random() * .4); if (still) for (let i = 0; i < 400; i++) push(1); });
+  paint();
+}
+// Bubbles that overlap push each other apart; the sides keep them in.
+function push(k) {
+  const l = [...B.values()].filter((b) => b.x !== null);
+  for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
+    const a = l[i], b = l[j], dx = b.x - a.x, dy = b.y - a.y, need = a.r + b.r + 2; if (Math.abs(dy) >= need || Math.abs(dx) >= need) continue;
+    const d = Math.hypot(dx, dy) || .01; if (d >= need) continue;
+    const f = (need - d) / 2 * k, ux = dx / d || 1, uy = dy / d; a.x -= ux * f; a.y -= uy * f; b.x += ux * f; b.y += uy * f;
+  }
+  for (const b of l) { if (b.x < b.r + 3) { b.x = b.r + 3; b.vx = Math.abs(b.vx); } if (b.x > W - b.r - 3) { b.x = W - b.r - 3; b.vx = -Math.abs(b.vx); } if (b.y < b.r + 2) { b.y = b.r + 2; b.vy = Math.abs(b.vy) * .3; } if (b.y > room() - b.r) { b.y = Math.max(b.r + 2, room() - b.r + (b.vy < -40 ? Math.min(b.r, b.y - room() + b.r) : 0)); if (b.vy > 0) b.vy = -b.vy; } }
+}
+// Where the glass is drawn: a little more than what's on the screen, moved along only now and then, so it scrolls with the words.
+let top0 = 0;
+function paint() {
+  const now = performance.now() / 1000;
+  for (const b of B.values()) { if (b.x === null) continue; const k = .7 * b.s; b.el.style.transform = "translate3d(" + (b.x - b.r).toFixed(2) + "px," + (b.y - b.r).toFixed(2) + "px,0) matrix(" + [b.s + k * b.q[0], k * b.q[1], k * b.q[1], b.s - k * b.q[0], 0, 0].map((n) => n.toFixed(4)).join() + ")"; }
+  if (!glass || !W) return;
+  const more = H > view ? 260 : 0, h = Math.min(H, view + 2 * more), want = Math.max(0, Math.min(H - h, stream.scrollTop - more)); if (Math.abs(want - top0) > 130 || top0 > H - h || want === 0) top0 = want;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(5e6 / (W * h))), aw = app.clientWidth, ah = app.clientHeight, big = aw >= 700 ? 1.5 : 1;
+  cv.style.cssText = "width:" + W + "px;height:" + h + "px;transform:translateY(" + top0 + "px)";
+  glass.draw([...B.values()].filter((b) => b.x !== null && !b.el.classList.contains("gone")).map((b) => ({ id: b.id, x: b.x, y: b.y - top0, r: b.r * b.s, q: b.q, c: b.c, seed: b.seed, stir: b.stir, a: b.el.classList.contains("pend") ? .8 : 1 })),
+    { w: W, h, dpr, t: now % 1000, x: 0, y: head + top0 - stream.scrollTop, W: aw, H: ah, glows: GLOW.map((g, i) => [g[0] * aw + Math.sin(now * .15 + i) * 30, g[1] * ah + Math.cos(now * .13 + i) * 30, g[2] * big, g[3] / 255, g[4] / 255, g[5] / 255]) });
+}
+// How a bubble gives: a bump presses it flat on that side, and it springs back, over and back again, until it's still.
+// q holds its shape (0, 1: squeezed into an oval; 2, 3: into a rounded triangle) and w how fast that changes.
+function dent(b, ux, uy, hit) {
+  const k = Math.min(hit, 1100) / b.r * .42, c2 = ux * ux - uy * uy, s2 = 2 * ux * uy; b.w[0] -= k * c2; b.w[1] -= k * s2; b.w[2] -= k * .55 * (c2 * ux - s2 * uy); b.w[3] -= k * .55 * (s2 * ux + c2 * uy); b.stir = Math.min(1, b.stir + k * .09);
+}
+function jelly(b, h) {
+  const sp = Math.hypot(b.vx, b.vy), st = Math.min(.17, sp / 4200), f = 58 / b.r, goal = sp > 20 ? [st * (b.vx * b.vx - b.vy * b.vy) / (sp * sp), st * 2 * b.vx * b.vy / (sp * sp), 0, 0] : [0, 0, 0, 0]; // it stretches the way it goes
+  for (let i = 0; i < 4; i++) { const o = (i < 2 ? 15 : 23) * f; b.w[i] += (o * o * (goal[i] - b.q[i]) - 2 * (i < 2 ? .1 : .13) * o * b.w[i]) * h; b.q[i] += b.w[i] * h; }
+  for (const [i, max] of [[0, .24], [2, .1]]) { const l = Math.hypot(b.q[i], b.q[i + 1]); if (l > max) { b.q[i] *= max / l; b.q[i + 1] *= max / l; b.w[i] *= .8; b.w[i + 1] *= .8; } }
+  b.stir *= Math.exp(-h * 1.5);
+}
+function bump(h) {
+  const l = [...B.values()].filter((b) => b.x !== null && !b.el.classList.contains("gone"));
+  for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
+    const a = l[i], b = l[j], dx = b.x - a.x, dy = b.y - a.y, need = a.r + b.r; if (Math.abs(dy) >= need || Math.abs(dx) >= need) continue;
+    const d = Math.hypot(dx, dy) || .01; if (d >= need) continue;
+    const ux = dx / d || 1, uy = dy / d, ma = a.held ? 0 : 1 / (a.r * a.r), mb = b.held ? 0 : 1 / (b.r * b.r), sum = ma + mb; if (!sum) continue;
+    const back = (need - d) * Math.min(1, h * 16) / sum, v = (b.vx - a.vx) * ux + (b.vy - a.vy) * uy; a.x -= ux * back * ma; a.y -= uy * back * ma; b.x += ux * back * mb; b.y += uy * back * mb;
+    if (v < 0) { const p = -v * 1.62 / sum; a.vx -= ux * p * ma; a.vy -= uy * p * ma; b.vx += ux * p * mb; b.vy += uy * p * mb; dent(a, ux, uy, -v); dent(b, -ux, -uy, -v); }
+    const lean = (need - d) * h * 9; dent(a, ux, uy, lean * a.r / 20); dent(b, -ux, -uy, lean * b.r / 20); // pressed together they stay a little flat
+  }
+  for (const b of l) {
+    const wall = (ux, uy, over) => { b.x -= ux * over; b.y -= uy * over; const v = b.vx * ux + b.vy * uy; if (v > 0) { b.vx -= ux * v * 1.5; b.vy -= uy * v * 1.5; dent(b, ux, uy, v); } };
+    if (b.x < b.r + 2) wall(-1, 0, b.r + 2 - b.x); if (b.x > W - b.r - 2) wall(1, 0, b.x - W + b.r + 2); if (b.y < b.r + 2) wall(0, -1, b.r + 2 - b.y);
+    const low = Math.max(b.r + 2, room() - b.r); if (b.y > low && !(b.vy < -60 && !b.held)) wall(0, 1, b.y - low); // a new one comes up from under the bar
+  }
+}
+let raf = 0, last = 0;
+const awake = () => !document.hidden && S.tab === 0 && !S.proj && !sheet.s && B.size && (!still || held.size);
+function run() { if (still && !held.size) { for (const b of B.values()) b.s = 1; return paint(); } if (!raf && awake()) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+function tick(t) {
+  raf = 0; const dt = Math.min(.05, (t - last) / 1000), mid = H === view, n = Math.max(1, Math.ceil(dt / .006)), h = dt / n; last = t;
+  const box = held.size && field.getBoundingClientRect(); for (const g of held.values()) { if (!mid) { const e = stream.getBoundingClientRect(), up = e.top + 70 - g.cy, dn = g.cy - (e.bottom - 150); if (up > 0) stream.scrollTop -= Math.min(12, up * .2); if (dn > 0) stream.scrollTop += Math.min(12, dn * .2); } g.tx = g.cx - box.left - g.ox; g.ty = g.cy - box.top - g.oy; }
+  for (let i = 0; i < n; i++) {
+    for (const b of B.values()) {
+      if (b.held) { const g = b.held; b.vx += ((g.tx - b.x) * 620 - b.vx * 40) * h; b.vy += ((g.ty - b.y) * 620 - b.vy * 40) * h; }
+      else {
+        if (!still) { b.a += (Math.random() - .5) * 2.4 * Math.sqrt(h * .016); b.vx += Math.cos(b.a) * 9 * h; b.vy += Math.sin(b.a) * 9 * h; }
+        if (mid && !still) { b.vx += (W / 2 - b.x) * .035 * h; b.vy += (room() * .46 - b.y) * .035 * h; }
+        const sp = Math.hypot(b.vx, b.vy), q = Math.exp(-h * (sp > 16 ? 1.7 : .2)); b.vx *= q; b.vy *= q;
+      }
+      const sp = Math.hypot(b.vx, b.vy); if (sp > 2600) { b.vx *= 2600 / sp; b.vy *= 2600 / sp; }
+      b.x += b.vx * h; b.y += b.vy * h; if (!still) jelly(b, h);
+    }
+    bump(h);
+  }
+  for (const b of B.values()) b.s += ((b.held ? 1.06 : 1) - b.s) * Math.min(1, dt * 9);
+  paint(); if (awake()) raf = requestAnimationFrame(tick);
+}
+// Moving a bubble by hand. When everything fits on the screen it follows at once; in a longer Stream a short hold picks it up, so a quick swipe still scrolls.
+const held = new Map();
+function grab(k, b, cx, cy) { const e = field.getBoundingClientRect(); b.held = { b, cx, cy, ox: cx - e.left - b.x, oy: cy - e.top - b.y }; held.set(k, b.held); b.el.style.zIndex = 2; run(); }
+function letGo(k) { const g = held.get(k); if (!g) return; held.delete(k); g.b.held = null; g.b.el.style.zIndex = ""; run(); }
+const bubOf = (e) => { const t = e.target.closest && e.target.closest(".bub"); return t && B.get(t.dataset.bub); };
+const touches = new Map();
+field.addEventListener("touchstart", (e) => { for (const t of e.changedTouches) { const b = bubOf(t); if (!b || b.held) continue; const f = { b, x: t.clientX, y: t.clientY, at: Date.now(), far: false }; touches.set(t.identifier, f); if (!still) { b.stir = Math.min(1, b.stir + .25); b.w[1] += .5; } if (H > view) f.timer = setTimeout(() => { if (!f.far && touches.get(t.identifier) === f) { f.up = true; grab(t.identifier, b, f.x, f.y); } }, 190); } }, { passive: true });
+field.addEventListener("touchmove", (e) => {
+  for (const t of e.changedTouches) {
+    const f = touches.get(t.identifier); if (!f) continue; const moved = Math.hypot(t.clientX - f.x, t.clientY - f.y) > 7;
+    if (moved && !f.far) { f.far = true; if (H <= view && !held.has(t.identifier)) grab(t.identifier, f.b, f.x, f.y); }
+    const g = held.get(t.identifier); if (g) { g.cx = t.clientX; g.cy = t.clientY; } if ((g || H <= view) && e.cancelable) e.preventDefault(); // or the page would scroll or change tabs
+  }
+}, { passive: false });
+const lift = (e) => { for (const t of e.changedTouches) { const f = touches.get(t.identifier); if (!f) continue; clearTimeout(f.timer); touches.delete(t.identifier); const g = held.has(t.identifier); letGo(t.identifier); if (e.type !== "touchend") continue; if (e.cancelable) e.preventDefault(); if (!f.far && (!g || Date.now() - f.at < 450) && !sheet.s) { if (document.activeElement === $("words")) $("words").blur(); pop(f.b.id); } } };
+field.addEventListener("touchend", lift, { passive: false }); field.addEventListener("touchcancel", lift);
+let mouse = null, moved = false;
+field.addEventListener("pointerdown", (e) => { moved = false; const b = e.pointerType !== "touch" && !e.button && bubOf(e); if (b) mouse = { b, x: e.clientX, y: e.clientY }; });
+window.addEventListener("pointermove", (e) => { if (!mouse || e.pointerType === "touch") return; if (!e.buttons) { mouse = null; return letGo("mouse"); } if (!moved && Math.hypot(e.clientX - mouse.x, e.clientY - mouse.y) > 5) { moved = true; grab("mouse", mouse.b, mouse.x, mouse.y); } const g = held.get("mouse"); if (g) { g.cx = e.clientX; g.cy = e.clientY; } });
+for (const n of ["pointerup", "pointercancel"]) window.addEventListener(n, (e) => { if (e.pointerType !== "touch") { mouse = null; letGo("mouse"); } });
+field.addEventListener("click", (e) => { if (moved) { moved = false; e.stopPropagation(); } }, true); // that was a drag, not a tap
+field.addEventListener("dragstart", (e) => e.preventDefault());
+function pop(id) {
+  const b = B.get(id), d = out.find((x) => x.id === id);
+  if (d && !d.bad && !d.wait) return toast(d.audio ? "Still listening to that one" : "Still looking at that one");
+  const ring = document.createElement("div"); ring.className = "pop"; ring.style.cssText = "--c:" + tint(id) + ";left:" + (b.x - b.r) + "px;top:" + (b.y - b.r) + "px;width:" + 2 * b.r + "px;height:" + 2 * b.r + "px"; field.appendChild(ring); setTimeout(() => ring.remove(), 340);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28 + Math.random() * .4, r = b.r, e = document.createElement("div"); e.className = "dr"; e.style.cssText = "--c:" + tint(id) + ";left:" + (b.x + Math.cos(a) * r) + "px;top:" + (b.y + Math.sin(a) * r) + "px;--dx:" + Math.cos(a) * 44 + "px;--dy:" + Math.sin(a) * 44 + "px"; field.appendChild(e); setTimeout(() => e.remove(), 500); }
+  for (const o of B.values()) { const dx = o.x - b.x, dy = o.y - b.y, far = Math.hypot(dx, dy) || 1, near = 1 - (far - b.r - o.r) / 160; if (o !== b && near > 0) { const k = Math.min(1, near) * 190; o.vx += dx / far * k; o.vy += dy / far * k; dent(o, -dx / far, -dy / far, k); } } // the others feel it
+  S.pop = id; b.s = .2; b.el.classList.add("gone"); paint(); beep([520, 1180], .045); setTimeout(() => (d ? stuck(d) : popped(id)), still ? 0 : 170);
+}
+
+// ---------- drawing ----------
+const imgs = {};
+const photo = (id) => (imgs[id] = imgs[id] || api("GET", null, "?img=" + encodeURIComponent(id)).then((b) => (typeof b === "string" ? b : URL.createObjectURL(b))).catch((e) => { delete imgs[id]; throw e; }));
+const fill = (el) => el.querySelectorAll("img[data-p]").forEach((m) => { const id = m.dataset.p; m.removeAttribute("data-p"); photo(id).then((u) => { m.src = u; }, () => { m.style.visibility = "hidden"; }); });
+const put = (el, html) => { if (el._h !== html) { el._h = html; el.innerHTML = html; fill(el); } };
+const fit = (t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; };
+const todo = (x) => (x.steps || []).filter((s) => !s.done), open = (x) => (x.questions || []).filter((q) => !q.answer);
+// A project's plant grows with the steps that are done.
+function plant(x) { const n = (x.steps || []).length, d = n - todo(x).length; return P.svg(x.status === "built" ? 5 : !d ? 0 : d === n ? 4 : Math.ceil(d / n * 3)); }
+const projects = (st) => G.ideas.filter((x) => x.status === st).sort((a, b) => ((a.seen || a.started) < (b.seen || b.started) ? 1 : -1));
+const check = (x, s) => '<button class="ck" role="checkbox" aria-checked="' + !!s.done + '" data-tick="' + esc(s.id) + '" data-of="' + esc(x.id) + '" aria-label="Done: ' + esc(s.text) + '"><i>' + (s.done ? "✓" : "") + "</i></button>";
+function card(x) {
+  const n = (x.steps || []).length, t = todo(x), q = open(x).length, facts = [n ? n - t.length + " of " + plural(n, "step") + " done" : "", q ? plural(q, "open question") : ""].filter(Boolean).join(" · ");
+  return '<div class="pj glass"><button class="hd" data-open="' + esc(x.id) + '">' + plant(x) + "<span><b>" + esc(x.title) + "</b><small>" + (facts || "No steps yet") + "</small></span><i>›</i></button>" + (x.status === "growing" && t[0] ? '<div class="st">' + check(x, t[0]) + '<button class="tx" data-open="' + esc(x.id) + '">' + esc(t[0].text) + "</button></div>" : "") + "</div>";
+}
+function drawGarden() {
+  const g = projects("growing"), b = projects("built");
+  put($("garden").firstChild, (g.length ? '<div class="grid">' + g.map(card).join("") + "</div>" : '<div class="empty" style="top:18%">' + P.svg(1) + "<h2>No projects yet</h2><p>Pop a bubble in the Stream when you're ready to do something about it. It becomes a project here.</p></div>") + (b.length && g.length ? '<span class="h">Finished</span>' : "") + (b.length ? '<div class="grid"' + (g.length ? "" : ' style="position:absolute;left:14px;right:14px;bottom:30px"') + ">" + b.map(card).join("") + "</div>" : ""));
+}
+function draw() { drawStream(); drawGarden(); if (S.proj) drawProject(); }
+
+// ---------- one project ----------
+const AI = { steps: "✨ Suggest", questions: "✨ Challenge it" };
+function openProject(id) {
+  closeProject(true); S.proj = id; S.doneOpen = false; S.cell = null;
+  const add = (what, ph, label) => '<form class="add" data-add="' + what + '"><input maxlength="' + (what === "note" ? 3000 : what === "step" ? 200 : 300) + '" placeholder="' + ph + '" aria-label="' + ph + '" autocomplete="off" enterkeyhint="done">' + (label ? '<button type="button" data-ai="' + label + '"></button>' : "") + "</form>";
+  const p = document.createElement("div"); p.id = "proj"; p.setAttribute("role", "dialog");
+  p.innerHTML = '<div class="ph"><button class="back" data-do="close">‹ Seed</button><button class="sq" data-do="menu" aria-label="Project options">⋯</button></div><div class="pb"><div><div class="top"><div id="plt"></div><div><textarea id="ttl" class="bare" rows="1" maxlength="90" aria-label="Project name"></textarea><textarea id="abt" class="bare" rows="1" maxlength="600" placeholder="What is this project?" aria-label="What it is"></textarea></div></div>' +
+    '<div class="col"><section class="box glass o1"><h3>Next step<small id="cnt"></small></h3><div id="sts"></div>' + add("step", "Add a step", "steps") + '</section><section class="box glass o4"><h3>Ideas in it</h3><div id="ids"></div>' + add("note", "Add a thought") + "</section></div>" +
+    '<div class="col"><section class="box glass o2"><h3>Questions to settle<small id="qcnt"></small></h3><div id="qns"></div>' + add("question", "Add a question", "questions") + '</section><section class="box glass o3"><h3>Tables</h3><div id="tbs"></div><button class="newt" data-do="table">＋ New table</button></section></div></div></div>';
+  app.appendChild(p); drawProject(); p.offsetWidth; p.classList.add("in");
+  ["ttl", "abt"].forEach((n) => { const t = $(n); t.oninput = () => fit(t); t.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); t.blur(); } }; t.onchange = () => { const v = one(t.value, 600); if (n === "ttl") { if (v) act({ op: "edit", id, title: v }); else t.value = idea(id).title; } else act({ op: "edit", id, gist: v }); }; });
+  let x0 = null, y0; p.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX < 32 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+  p.addEventListener("touchend", (e) => { const t = e.changedTouches[0]; if (x0 !== null && t.clientX - x0 > 80 && Math.abs(t.clientY - y0) < 60) closeProject(); }, { passive: true });
+}
+function closeProject(now) { const p = $("proj"); S.proj = null; if (!p) return; if (p.contains(document.activeElement)) document.activeElement.blur(); if (now) p.remove(); else { p.classList.remove("in"); setTimeout(() => p.remove(), 330); } run(); }
+function drawProject() {
+  const x = idea(S.proj); if (!x || (x.status !== "growing" && x.status !== "built")) return closeProject();
+  const t = todo(x), dn = (x.steps || []).filter((s) => s.done), q = x.questions || [], think = S.think[x.id];
+  put($("plt"), plant(x));
+  [["ttl", x.title], ["abt", x.gist || ""]].forEach(([n, v]) => { const a = $(n); if (document.activeElement !== a && (a.value !== v || !a.style.height)) { a.value = v; fit(a); } });
+  $("cnt").textContent = (x.steps || []).length ? dn.length + " of " + x.steps.length + " done" : ""; $("qcnt").textContent = q.length ? (open(x).length ? open(x).length + " open" : "all answered") : "";
+  const line = (s) => '<div class="st' + (s.done ? " d" : "") + '">' + check(x, s) + '<button class="tx" data-step="' + esc(s.id) + '">' + esc(s.text) + "</button></div>";
+  put($("sts"), (t[0] ? '<div class="now">' + check(x, t[0]) + '<button class="tx" data-step="' + esc(t[0].id) + '">' + esc(t[0].text) + "</button></div>" : '<p class="none">' + (think && think !== "questions" ? "Thinking of first steps…" : dn.length ? "Every step is done. What's next?" : "What's the first thing to do?") + "</p>") +
+    (t.length > 1 ? '<span class="sub">After that</span>' + t.slice(1).map(line).join("") : "") + (dn.length ? '<button class="sub" data-do="done" aria-expanded="' + S.doneOpen + '">Done (' + dn.length + ") " + (S.doneOpen ? "▾" : "▸") + "</button>" + (S.doneOpen ? dn.map(line).join("") : "") : ""));
+  put($("qns"), q.length ? q.slice().sort((a, b) => !!a.answer - !!b.answer).map((y) => '<button class="q' + (y.answer ? " a" : "") + '" data-q="' + esc(y.id) + '"><i>' + (y.answer ? "✓" : "?") + "</i><span>" + esc(y.text) + (y.answer ? "<small>" + esc(y.answer) + "</small>" : "") + "</span></button>").join("") : '<p class="none">' + (think && think !== "steps" ? "Looking for what could contradict it…" : "What could prove this idea wrong?") + "</p>");
+  const im = (y) => (y.imgs && y.imgs[0] ? '<img alt="" data-p="' + esc(y.imgs[0]) + '">' : ""), own = x.said && one(x.said, 90) !== x.title && x.said !== x.gist;
+  const ids = (own || (x.imgs || []).length ? '<button class="q" data-idea="' + esc(x.id) + '"><span>' + esc(x.said || x.title) + "<small>How it started, " + ago(x.at) + "</small></span>" + im(x) + "</button>" : "") +
+    inside(x).map((y) => '<button class="q" data-idea="' + esc(y.id) + '"><span>' + esc(y.title) + "<small>From the Stream, " + ago(y.at) + "</small></span>" + im(y) + "</button>").join("") + (x.notes || []).map((n) => '<button class="q" data-note="' + esc(n.id) + '"><span>' + esc(n.text) + "<small>" + ago(n.at) + "</small></span></button>").join("");
+  put($("ids"), ids || '<p class="none">Bubbles you add to this project show up here.</p>');
+  document.querySelectorAll("#proj [data-ai]").forEach((b) => { const on = think === "both" || think === b.dataset.ai; b.disabled = !!think; b.textContent = on ? "✨ Thinking…" : AI[b.dataset.ai]; });
+  drawTables(x);
+}
+// Tables are typed in directly, so they're only drawn again when what's on the page isn't what's saved.
+const readTable = (b) => { const v = (t) => t.value.replace(/\s+/g, " ").trim(); return { name: v(b.querySelector("input")), cols: [...b.querySelectorAll("th textarea")].map(v), rows: [...b.querySelectorAll("tbody tr")].map((r) => [...r.querySelectorAll("textarea")].map(v)) }; };
+function drawTables(x, now) {
+  const el = $("tbs"), same = (b, t) => b.dataset.tb === t.id && JSON.stringify(readTable(b)) === JSON.stringify({ name: t.name, cols: t.cols, rows: t.rows }), l = x.tables || [], have = [...el.querySelectorAll(".tb")];
+  if (have.length === l.length && l.every((t, i) => same(have[i], t)) && (l.length || el.firstChild)) return;
+  if (!now && el.contains(document.activeElement) && document.activeElement.tagName !== "BUTTON") return; // don't pull a cell away while it's typed in
+  const ta = (v, ph) => '<textarea rows="1" maxlength="500" placeholder="' + (ph || "") + '">' + esc(v) + "</textarea>", left = have.map((b) => b.querySelector(".tw").scrollLeft);
+  el.innerHTML = l.map((t) => '<div class="tb" data-tb="' + esc(t.id) + '"><div class="tn"><input class="bare" maxlength="80" placeholder="Name this table" aria-label="Table name" autocomplete="off" value="' + esc(t.name) + '"><button data-t="drop" aria-label="Delete table">✕</button></div><div class="tw"><table><thead><tr>' + t.cols.map((c) => "<th>" + ta(c, "Column") + "</th>").join("") + "</tr></thead><tbody>" + t.rows.map((r) => "<tr>" + r.map((c) => "<td>" + ta(c) + "</td>").join("") + "</tr>").join("") + '</tbody></table></div><div class="tt"><button data-t="row">＋ Row</button><button data-t="col">＋ Column</button><button data-t="unrow">− Row</button><button data-t="uncol">− Column</button></div></div>').join("") || '<p class="none">Compare options, plan costs, list what you need.</p>';
+  el.querySelectorAll("textarea").forEach(fit); el.querySelectorAll(".tw").forEach((w, i) => { w.scrollLeft = left[i] || 0; });
+}
+const saveTable = (b, t) => act({ op: "table", id: S.proj, table: b.dataset.tb, ...(t || readTable(b)) });
+function tableDo(what, b) {
+  const id = S.proj, old = readTable(b), t = JSON.parse(JSON.stringify(old)), c = S.cell && S.cell.tb === b.dataset.tb ? S.cell : { r: t.rows.length - 1, c: t.cols.length - 1 }, tb = b.dataset.tb, pos = idea(id).tables.findIndex((y) => y.id === tb);
+  const back = (msg) => toast(msg, { label: "Undo", fn: () => { act({ op: "table", id, table: tb, pos, ...old }); if (S.proj === id) drawTables(idea(id), true); } }), full = (l) => l.some(Boolean);
+  if (what === "drop") { act({ op: "table", id, table: tb, remove: true }); drawTables(idea(id), true); return back("Table deleted"); }
+  if (what === "row") { if (t.rows.length >= 200) return; t.rows.push(t.cols.map(() => "")); }
+  if (what === "col") { if (t.cols.length >= 12) return toast("12 columns is the most"); t.cols.push(""); t.rows.forEach((r) => r.push("")); }
+  if (what === "unrow") { const i = Math.max(0, Math.min(c.r, t.rows.length - 1)), r = t.rows.splice(i, 1)[0]; if (r && full(r)) back("Row removed"); }
+  if (what === "uncol") { if (t.cols.length < 2) return; const i = Math.min(c.c, t.cols.length - 1), v = [t.cols.splice(i, 1)[0], ...t.rows.map((r) => r.splice(i, 1)[0])]; if (full(v)) back("Column removed"); }
+  S.cell = null; saveTable(b, t); drawTables(idea(id), true);
+  const n = document.querySelector('[data-tb="' + tb + '"]'); if (what === "row") n.querySelector("tbody tr:last-child textarea").focus(); if (what === "col") { const w = n.querySelector(".tw"); w.scrollLeft = w.scrollWidth; n.querySelector("th:last-child textarea").focus(); }
+}
+// Gemini: what to do next, and what could contradict the idea. `want` is one of them, or nothing for both.
+function think(id, want) {
+  if (S.think[id]) return; S.think[id] = want || "both"; draw();
+  quiet().then(() => api("POST", { op: "plan", id, want })).then((g) => { delete S.think[id]; take(g); draw(); }, (e) => { delete S.think[id]; draw(); if (e.status === 401) return gate(); toast(e.status === 429 ? "That's today's limit for suggestions. Add your own for now." : "Couldn't think of any just now. Add your own, or try again."); });
+}
+
+// ---------- sheets ----------
+function sheet(html) {
+  const keep = S.pop; S.pop = null; shut(true); S.pop = keep; const v = document.createElement("div"), s = document.createElement("div"); v.className = "veil"; s.className = "sheet"; s.setAttribute("role", "dialog"); s.innerHTML = '<button class="x" aria-label="Close">✕</button><div>' + html + "</div>";
+  app.append(v, s); sheet.v = v; sheet.s = s; fill(s); s.querySelectorAll("textarea").forEach((t) => { fit(t); t.addEventListener("input", () => fit(t)); }); s.offsetWidth; v.classList.add("in"); s.classList.add("in"); v.onclick = s.firstChild.onclick = () => shut();
+  let y0 = null; s.addEventListener("touchstart", (e) => { y0 = s.scrollTop <= 0 && !/^(TEXTAREA|INPUT)$/.test(e.target.tagName) ? e.touches[0].clientY : null; }, { passive: true });
+  s.addEventListener("touchend", (e) => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 90) shut(); y0 = null; }, { passive: true });
+  return s.lastChild;
+}
+function shut(now) { const { v, s } = sheet; if (s && s.contains(document.activeElement)) document.activeElement.blur(); sheet.v = sheet.s = null; if (S.pop) { S.pop = null; for (const b of B.values()) b.el.classList.remove("gone"); paint(); } run(); if (!s) return; v.classList.remove("in"); s.classList.remove("in"); setTimeout(() => { v.remove(); s.remove(); }, now ? 0 : 340); }
+const thumbs = (x) => (x.imgs && x.imgs.length ? '<div class="thumbs">' + x.imgs.map((i) => '<img alt="Photo" data-zoom="1" data-p="' + esc(i) + '">').join("") + "</div>" : "");
+const words = (x) => (x.gist ? '<p class="full">' + esc(x.gist) + "</p>" : "") + (x.said && x.said !== x.gist && one(x.said, 6000) !== x.title ? '<p class="full s">' + (x.kind === "voice" ? "You said: " : "") + esc(x.said) + "</p>" : "") + thumbs(x);
+// A popped bubble: where does it go?
+function popped(id) {
+  const x = idea(id); if (!x) return shut(); const l = projects("growing");
+  const b = sheet('<textarea class="bare" rows="1" maxlength="90" aria-label="The idea" style="font-size:20px;font-weight:700;line-height:1.25;padding-right:38px">' + esc(x.title) + "</textarea>" + words(x) + '<button class="btn" data-b="new" style="margin-top:14px">Start a project</button>' + (l.length ? '<span class="lab" style="margin-top:14px">Or add it to</span><div class="lst glass">' + l.map((p) => '<button data-b="join" data-to="' + esc(p.id) + '">' + plant(p) + "<span>" + esc(p.title) + "</span><i>＋</i></button>").join("") + "</div>" : "") + '<div class="links"><button data-b="keep">Keep it floating</button><button data-b="off">Let it go</button></div>');
+  b.querySelector("textarea").onchange = function () { const v = one(this.value, 90); if (v) act({ op: "edit", id, title: v }); };
+  b.onclick = (e) => {
+    const t = e.target.closest("[data-b]"); if (!t) return; const w = t.dataset.b;
+    if (w === "keep") return shut();
+    S.pop = null; // it's leaving the Stream, so the bubble doesn't come back
+    if (w === "new") { act({ op: "start", id }); shut(); go(1, true); openProject(id); beep([392, 523, 659]); if (!(x.steps || []).length || !(x.questions || []).length) think(id); }
+    else if (w === "join") { const p = idea(t.dataset.to); act({ op: "join", id, to: p.id }); shut(); beep([523, 659]); toast("Added to " + p.title, { label: "Open", fn: () => { go(1, true); openProject(p.id); } }); }
+    else { act({ op: "status", id, to: "compost" }); shut(); toast("Let go", { label: "Undo", fn: () => act({ op: "status", id, to: "back" }) }); }
+  };
+}
+function stuck(d) { const b = sheet("<h2>" + (d.bad ? "This one couldn't be read" : "Not read yet") + '</h2><p class="full">' + esc(d.bad ? "You can try once more, or delete it and say it again." : d.why || "It's safe on this device.") + '</p><div class="two" style="margin-top:14px"><button class="btn" id="again">Try again</button><button class="btn w" id="toss">Delete</button></div>'); b.querySelector("#again").onclick = () => { d.bad = d.wait = false; shut(); flow(); }; b.querySelector("#toss").onclick = () => { shut(); forget(d); draw(); }; }
+function stepSheet(sid) {
+  const id = S.proj, x = idea(id), pos = x.steps.findIndex((s) => s.id === sid), s = x.steps[pos], next = todo(x)[0], b = sheet('<h2>Step</h2><textarea class="fld" rows="1" maxlength="200" aria-label="Step">' + esc(s.text) + "</textarea>" + (!s.done && next !== s ? '<button class="btn w" id="up" style="margin-bottom:8px">Do this one next</button>' : "") + '<button class="btn" id="ok">Save</button><div class="links"><span></span><button id="del">Delete step</button></div>'), v = () => one(b.querySelector("textarea").value, 200) || s.text;
+  b.querySelector("#ok").onclick = () => { shut(); if (v() !== s.text) act({ op: "step", id, step: sid, text: v() }); };
+  if (b.querySelector("#up")) b.querySelector("#up").onclick = () => { shut(); act({ op: "step", id, step: sid, text: v(), pos: x.steps.indexOf(next) }); };
+  b.querySelector("#del").onclick = () => { shut(); act({ op: "step", id, step: sid, remove: true }); toast("Step deleted", { label: "Undo", fn: () => act({ op: "step", id, step: sid, text: s.text, done: !!s.done, pos }) }); };
+}
+function questionSheet(qid) {
+  const id = S.proj, x = idea(id), pos = x.questions.findIndex((q) => q.id === qid), q = x.questions[pos], b = sheet('<h2>Question</h2><textarea class="fld" rows="1" maxlength="300" aria-label="Question">' + esc(q.text) + '</textarea><label class="lab" for="ans">Your answer</label><textarea class="fld" id="ans" rows="3" maxlength="2000" placeholder="Leave it empty to keep it open">' + esc(q.answer) + '</textarea><button class="btn" id="ok">Save</button><div class="links"><span></span><button id="del">Delete question</button></div>'), t = b.querySelectorAll("textarea");
+  b.querySelector("#ok").onclick = () => { shut(); act({ op: "question", id, question: qid, text: one(t[0].value, 300) || q.text, answer: t[1].value }); };
+  b.querySelector("#del").onclick = () => { shut(); act({ op: "question", id, question: qid, remove: true }); toast("Question deleted", { label: "Undo", fn: () => act({ op: "question", id, question: qid, text: q.text, answer: q.answer, pos }) }); };
+}
+function noteSheet(nid) {
+  const id = S.proj, x = idea(id), pos = x.notes.findIndex((n) => n.id === nid), n = x.notes[pos], b = sheet('<h2>Thought</h2><textarea class="fld" rows="2" maxlength="3000" aria-label="Thought">' + esc(n.text) + '</textarea><button class="btn" id="ok">Save</button><div class="links"><span></span><button id="del">Delete</button></div>'), t = b.querySelector("textarea");
+  b.querySelector("#ok").onclick = () => { const v = t.value.trim(); shut(); if (v && v !== n.text) act({ op: "note", id, note: nid, text: v }); };
+  b.querySelector("#del").onclick = () => { shut(); act({ op: "note", id, note: nid, remove: true }); toast("Deleted", { label: "Undo", fn: () => act({ op: "note", id, note: nid, text: n.text, pos }) }); };
+}
+function ideaSheet(iid) {
+  const y = idea(iid), own = iid === S.proj, p = S.proj, b = sheet("<h2>" + esc(own ? "How it started" : y.title) + "</h2>" + (own ? '<p class="full">' + esc(y.said || y.title) + "</p>" + thumbs(y) : words(y) || '<p class="full s">' + ago(y.at) + "</p>") + (own ? "" : '<button class="btn w" id="up" style="margin-top:14px">Float it back to the Stream</button>'));
+  if (!own) b.querySelector("#up").onclick = () => { shut(); act({ op: "status", id: iid, to: "stream" }); toast("Back in the Stream", { label: "Undo", fn: () => act({ op: "join", id: iid, to: p }) }); };
+}
+function menu() {
+  const id = S.proj, x = idea(id), b = sheet("<h2>" + esc(x.title) + '</h2><div class="lst glass"><button data-to="' + (x.status === "built" ? "back" : "built") + '"><span>' + (x.status === "built" ? "Not finished after all" : "Mark it finished") + '</span></button><button data-to="stream"><span>Float it back to the Stream</span></button><button data-to="compost"><span>Let it go</span></button></div>');
+  b.onclick = (e) => {
+    const t = e.target.closest("[data-to]"); if (!t) return; const to = t.dataset.to, was = x.status, kids = inside(x).map((y) => y.id); shut(); if (to !== "back" && to !== "built") closeProject(); act({ op: "status", id, to });
+    if (to === "built") { beep([523, 659, 784, 1047]); toast("Finished. Well done!"); }
+    if (to === "stream") toast("Back in the Stream", { label: "Undo", fn: () => { act({ op: "start", id }); kids.forEach((k) => act({ op: "join", id: k, to: id })); if (was === "built") act({ op: "status", id, to: "built" }); } });
+    if (to === "compost") toast("Let go", { label: "Undo", fn: () => act({ op: "status", id, to: was === "built" ? "built" : "back" }) });
+  };
+}
+function more() {
+  const gone = G.ideas.filter((x) => x.status === "compost"), q = store("seed-quiet"), b = sheet('<h2>More</h2><div class="lst glass"><button id="snd"><span>Sounds</span><span style="flex:none;color:var(--dim)">' + (q ? "Off" : "On") + '</span></button><button id="chk"><span>Change the key</span></button></div>' + (gone.length ? '<span class="lab" style="margin-top:16px">Let go</span><div class="lst glass">' + gone.map((x) => '<div><span style="padding-left:4px">' + esc(x.title) + '</span><button class="mini" data-back="' + esc(x.id) + '">Bring back</button><button class="mini r" data-del="' + esc(x.id) + '">Delete</button></div>').join("") + "</div>" : ""));
+  b.querySelector("#snd").onclick = () => { store("seed-quiet", q ? null : 1); more(); }; b.querySelector("#chk").onclick = () => { gate.on = false; gate(); };
+  b.onclick = (e) => { const t = e.target.closest("[data-back],[data-del]"); if (!t) return; if (t.dataset.back) { act({ op: "status", id: t.dataset.back, to: "back" }); more(); } else if (t.dataset.sure) { act({ op: "remove", id: t.dataset.del }); more(); } else { t.dataset.sure = 1; t.textContent = "Delete for good?"; } };
+}
+function gate() {
+  if (gate.on) return; gate.on = true; const b = sheet('<h2>Unlock Seed</h2><p class="full s" style="margin-bottom:10px">Use the same key as Fuel. This device remembers it.</p><form><input class="fld" type="password" autocomplete="off" placeholder="Your key" aria-label="Your key"><button class="btn">Unlock</button></form>'), i = b.querySelector("input"), z = sheet.s;
+  b.querySelector("form").onsubmit = (e) => { e.preventDefault(); if (!i.value.trim()) return; key(i.value.trim()); gate.on = false; shut(); refresh(); flow(); }; const ob = setInterval(() => { if (sheet.s !== z) { gate.on = false; clearInterval(ob); } }, 500);
+}
+
+// ---------- small things ----------
+let snd;
+function beep(notes, gap) { if (store("seed-quiet")) return; try { snd = snd || new (window.AudioContext || window.webkitAudioContext)(); if (snd.state === "suspended") snd.resume(); notes.forEach((f, i) => { const o = snd.createOscillator(), g = snd.createGain(), t = snd.currentTime + i * (gap || .09); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.1, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + (gap ? .09 : .28)); o.connect(g); g.connect(snd.destination); o.start(t); o.stop(t + .3); }); } catch {} }
+function toast(msg, b) { const t = $("toast"); t.textContent = msg; if (b) { const x = document.createElement("button"); x.textContent = b.label; x.onclick = () => { t.classList.remove("in"); b.fn(); }; t.appendChild(x); } t.classList.add("in"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("in"), b ? 5500 : 3000); }
+
+// ---------- voice ----------
+let R = null; const BARS = 21; $("bars").innerHTML = "<i></i>".repeat(BARS);
+function startRec() {
+  if (window.SEED_MIC) return window.SEED_MIC(drop, toast);
+  if (R) return; if (!navigator.mediaDevices || !window.MediaRecorder) return toast("This browser can't record. Type it instead.");
+  const me = R = {}; $("time").textContent = "0:00"; $("rec").hidden = false;
+  navigator.mediaDevices.getUserMedia({ audio: true }).then((ms) => {
+    const end = () => ms.getTracks().forEach((t) => t.stop()); if (R !== me) return end();
+    let mr; const chunks = []; try { mr = new MediaRecorder(ms); } catch { end(); R = null; $("rec").hidden = true; return toast("Couldn't start recording"); }
+    const AC = window.AudioContext || window.webkitAudioContext, ctx = AC ? new AC() : null, t0 = Date.now(); let an = null, af = 0;
+    if (ctx) { an = ctx.createAnalyser(); an.fftSize = 128; ctx.createMediaStreamSource(ms).connect(an); }
+    (function beat() { const s = Math.floor((Date.now() - t0) / 1000); $("time").textContent = Math.floor(s / 60) + ":" + pad(s % 60); if (an) { const d = new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(d); [...$("bars").children].forEach((b, i) => { b.style.height = 8 + (d[1 + Math.abs(i - 10)] || 0) / 255 * 82 + "px"; }); } if (s >= 180) return stopRec(); af = requestAnimationFrame(beat); })();
+    mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = () => {
+      cancelAnimationFrame(af); end(); if (ctx) ctx.close().catch(() => {}); if (me.cancelled) return;
+      const blob = new Blob(chunks, { type: mr.mimeType || "audio/mp4" }); if (Date.now() - t0 < 700 || !blob.size) return toast("That was too short. Talk a little longer.");
+      toWav(blob).then((a) => drop({ audio: a }), () => toast("That recording couldn't be read. Try once more."));
+    };
+    mr.start(250); me.mr = mr;
+  }, () => { if (R === me) R = null; $("rec").hidden = true; toast("Allow the microphone for this site to talk to Seed"); });
+}
+function stopRec(cancel) { const r = R; R = null; $("rec").hidden = true; if (!r) return; r.cancelled = !!cancel; if (r.mr && r.mr.state !== "inactive") r.mr.stop(); }
+  function b64(blob) { return new Promise(function (ok, bad) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(",")[1]); }; r.onerror = bad; r.readAsDataURL(blob); }); }
+  // A small WAV. Long notes use a lower rate, so three minutes still fit in one request.
+  function toWav(blob) {
+    var AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    return blob.arrayBuffer().then(function (buf) { var ctx = new AC(); return new Promise(function (ok, bad) { ctx.decodeAudioData(buf, ok, bad); }).finally(function () { ctx.close().catch(function () {}); }); }).then(function (ab) {
+      var rate = ab.duration <= 88 ? 16000 : 8000, off = new OAC(1, Math.ceil(Math.min(ab.duration, 181) * rate), rate), s = off.createBufferSource(); s.buffer = ab; s.connect(off.destination); s.start(0);
+      return off.startRendering().then(function (o) {
+        var p = o.getChannelData(0), n = p.length, v = new DataView(new ArrayBuffer(44 + n * 2)), w = function (at, t) { for (var i = 0; i < t.length; i++) v.setUint8(at + i, t.charCodeAt(i)); };
+        w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+        for (var i = 0; i < n; i++) { var x = Math.max(-1, Math.min(1, p[i])); v.setInt16(44 + i * 2, x < 0 ? x * 32768 : x * 32767, true); }
+        return b64(new Blob([v], { type: "audio/wav" }));
+      });
+    }).then(function (d) { return { mime: "audio/wav", data: d }; });
+  }
+  function shrink(f) { return new Promise(function (ok, bad) { var u = URL.createObjectURL(f), m = new Image(); m.onload = function () { var w = m.naturalWidth, h = m.naturalHeight, max = 1600, q = .74, d; do { var k = Math.min(1, max / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k); var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(m, 0, 0, c.width, c.height); d = c.toDataURL("image/jpeg", q).split(",")[1]; max *= .85; q = Math.max(.55, q - .05); } while (d.length > 380000 && max > 500); URL.revokeObjectURL(u); ok(d); }; m.onerror = function () { URL.revokeObjectURL(u); bad(new Error("photo")); }; m.src = u; }); }
+
+
+// ---------- writing an idea ----------
+const box = $("words"), MIC = '<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="8.500" y="2.500" width="7" height="12" rx="3.500" fill="currentColor"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3"/></svg>', UP = '<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4.500M5.500 11L12 4.500l6.500 6.500"/></svg>';
+function typed() { const t = !!box.value.trim(); store("seed-draft", box.value || null); fit(box); put($("mic"), t ? UP : MIC); $("mic").setAttribute("aria-label", t ? "Let it float" : "Say an idea"); }
+box.value = store("seed-draft") || ""; box.oninput = typed;
+box.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (box.value.trim()) float(); } };
+function float() { const text = box.value.trim(); box.value = ""; typed(); stream.scrollTo({ top: 0 }); act({ op: "add", id: uid(), text }); beep([587, 880]); }
+$("bar").onsubmit = (e) => { e.preventDefault(); if (box.value.trim()) float(); else startRec(); };
+$("mic").onmousedown = (e) => e.preventDefault(); // the keyboard stays up for the next one
+$("stop").onclick = () => stopRec(); $("cancel").onclick = () => stopRec(true); $("pic").onclick = () => $("file").click();
+$("file").onchange = function () { const f = [...this.files]; this.value = ""; if (!f.length) return; Promise.all(f.slice(0, 4).map(shrink)).then((l) => { const text = box.value.trim(); box.value = ""; typed(); drop({ images: l, text }); if (f.length > 4) toast("Up to 4 photos for one idea. I took the first 4."); }, () => toast("That photo couldn't be opened")); };
+
+// ---------- taps ----------
+const pages = $("pages"), thumb = document.querySelector("#seg i"), bar = $("bar");
+function slide() { const t = Math.max(0, Math.min(1, pages.scrollLeft / (pages.clientWidth || 1))), n = t > .5 ? 1 : 0; $("land").style.setProperty("--t", t); thumb.style.transform = "translate3d(" + t * 100 + "%,0,0)"; thumb.style.setProperty("--t", t); bar.style.transform = "translate3d(0," + t * 130 + "%,0)"; bar.inert = n === 1; if (n !== S.tab || !slide.did) { S.tab = n; slide.did = 1; $("t0").setAttribute("aria-selected", !n); $("t1").setAttribute("aria-selected", !!n); run(); } }
+function go(n, now) { pages.scrollTo({ left: n * pages.clientWidth, behavior: now || still ? "instant" : "smooth" }); }
+pages.addEventListener("scroll", slide, { passive: true }); $("t0").onclick = () => go(0); $("t1").onclick = () => go(1); $("more").onclick = more;
+window.addEventListener("resize", () => { pages.scrollLeft = S.tab * pages.clientWidth; slide(); measure(); for (let i = 0; i < 120; i++) push(1); paint(); document.querySelectorAll("#proj textarea").forEach(fit); });
+// With the keyboard up, everything fits in what's left of the screen, so the writing bar sits right above it.
+const vv = window.visualViewport;
+function keys() { const kb = vv.scale < 1.05 && window.innerHeight - vv.height > 120; app.classList.toggle("kb", kb); app.style.height = kb ? vv.height + "px" : ""; app.style.top = kb ? vv.offsetTop + "px" : ""; const a = document.activeElement; if (kb && a && a.closest(".pb,.sheet")) a.scrollIntoView({ block: "nearest" }); }
+if (vv) { vv.addEventListener("resize", keys); vv.addEventListener("scroll", keys); }
+app.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-bub],[data-open],[data-tick],[data-step],[data-q],[data-note],[data-idea],[data-ai],[data-t],[data-zoom],[data-do]"); if (!t || t.disabled) return; const d = t.dataset;
+  if (d.bub) pop(d.bub); else if (d.open) openProject(d.open);
+  else if (d.tick) { const x = idea(d.of), s = x.steps.find((y) => y.id === d.tick); act({ op: "step", id: x.id, step: s.id, done: !s.done }); if (s && !s.done) beep([660, 880]); }
+  else if (d.step) stepSheet(d.step); else if (d.q) questionSheet(d.q); else if (d.note) noteSheet(d.note); else if (d.idea) ideaSheet(d.idea);
+  else if (d.ai) think(S.proj, d.ai); else if (d.t) tableDo(d.t, t.closest(".tb"));
+  else if (d.zoom) { const z = document.createElement("div"); z.className = "veil in"; z.style.cssText = "z-index:40;background:rgba(4,4,14,.94);display:grid;place-items:center"; z.innerHTML = '<img alt="" style="max-width:100%;max-height:100%">'; z.firstChild.src = t.src; z.onclick = () => z.remove(); app.appendChild(z); }
+  else if (d.do === "close") closeProject(); else if (d.do === "menu") menu(); else if (d.do === "done") { S.doneOpen = !S.doneOpen; drawProject(); }
+  else if (d.do === "table") { const id = uid(); act({ op: "table", id: S.proj, table: id, name: "", cols: ["", ""], rows: [["", ""], ["", ""]] }); drawTables(idea(S.proj), true); document.querySelector('[data-tb="' + id + '"] input').focus(); }
+});
+app.addEventListener("submit", (e) => { const f = e.target.closest("[data-add]"); if (!f) return; e.preventDefault(); const i = f.querySelector("input"), v = i.value.trim(), w = f.dataset.add; if (!v) return; i.value = ""; act({ op: w, id: S.proj, [w]: uid(), text: v }); });
+app.addEventListener("change", (e) => { const b = e.target.closest(".tb"); if (b && S.proj) saveTable(b); });
+app.addEventListener("input", (e) => { if (e.target.closest(".tw")) fit(e.target); });
+app.addEventListener("focusin", (e) => { const c = e.target.closest("td,th"); if (c) S.cell = { tb: c.closest(".tb").dataset.tb, r: c.tagName === "TD" ? c.parentNode.rowIndex - 1 : 1e9, c: c.cellIndex }; });
+app.addEventListener("keydown", (e) => { // Enter in a table goes down, and makes a new row at the end
+  const c = e.key === "Enter" && !e.isComposing && e.target.closest(".tb"); if (!c) return; e.preventDefault(); const td = e.target.closest("td,th"); if (!td) return c.querySelector("th textarea").focus();
+  const r = c.querySelectorAll("tr")[td.parentNode.rowIndex + 1], i = td.cellIndex; if (r) return r.cells[i].querySelector("textarea").focus(); tableDo("row", c); document.querySelector('[data-tb="' + c.dataset.tb + '"] tbody tr:last-child').cells[i].querySelector("textarea").focus();
+});
+document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (R) stopRec(true); else if (sheet.s) shut(); else if (S.proj) closeProject(); });
+
+// ---------- start ----------
+take(); slide(); typed(); draw();
+db("readonly", (s) => s.getAll()).then((l) => { (l || []).forEach((d) => { d.wait = false; if (!out.some((x) => x.id === d.id)) out.push(d); }); out.sort((a, b) => (a.at < b.at ? -1 : 1)); draw(); if (key() || window.SEED_API) flow(); });
+if (key() || window.SEED_API) refresh(); else gate();
+window.addEventListener("online", () => { refresh(); flow(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(); flow(); run(); } });
+if ("serviceWorker" in navigator && !window.SEED_API) navigator.serviceWorker.register("/seed/sw.js", { scope: "/seed" }).catch(() => {});
+</script>
+</body>
+</html>
