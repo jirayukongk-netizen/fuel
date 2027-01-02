@@ -336,7 +336,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .spendrow{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;font-size:14px;color:var(--muted)}
 .spendrow b{color:var(--text);font-size:16px}
 
-/* Mint has three parts: Spent, Kept (saving) and Sprout (investing). Kept and Sprout have nothing to photograph or type, so the dock is only the tabs there. */
+/* Mint has two parts: Spent and Kept (saving). Kept has nothing to photograph or type, so there is no dock there (unless a recording is on). */
+.dock.slim:not(:has(.rec)){display:none}
 .tabs.mint{max-width:560px;margin:0 auto 14px;border:1px solid var(--line);border-radius:18px;padding:4px}
 .tabs.mint button{height:44px;border-radius:14px}
 .part{width:100%}
@@ -574,7 +575,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     <div class="card fit"><h2>What you drank today</h2><div class="fitin"><div class="list" id="drink-list"></div><div class="warns" id="drink-warns"></div></div></div>
     </div>
   </section>
-  <div class="tabs mint hidden" id="mint-tabs" role="group" aria-label="Mint"><button data-tab="money">💸 Spent</button><button data-tab="kept">🐷 Kept</button><button data-tab="sprout">🌱 Sprout</button></div>
+  <div class="tabs mint hidden" id="mint-tabs" role="group" aria-label="Mint"><button data-tab="money">💸 Spent</button><button data-tab="kept">🐷 Kept</button></div>
   <section id="tab-money" class="hidden">
     <div class="pane">
     <div class="card"><h2>💰 Money today</h2><div id="g-money"></div></div>
@@ -585,7 +586,6 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     </div>
   </section>
   <section id="tab-kept" class="hidden"><div class="part" id="kept"><div class="empty">Loading…</div></div></section>
-  <section id="tab-sprout" class="hidden"><div class="part" id="sprout"><div class="empty">Loading…</div></div></section>
 </div></div>
 
 <!-- input dock -->
@@ -617,7 +617,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 9; // same as VERSION in lib/common.mjs
+  var APP_V = 9.1; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1246,11 +1246,11 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 
   // ---------- home ----------
   // The app opens on Today; coming back to it keeps the tab you were on.
-  var TABS = ["today", "food", "water", "money", "kept", "sprout"], MINT = ["money", "kept", "sprout"], tab = "today";
+  var TABS = ["today", "food", "water", "money", "kept"], MINT = ["money", "kept"], tab = "today";
   try { tab = sessionStorage.getItem("fuel-tab") || "today"; } catch (e) {}
   if (TABS.indexOf(tab) < 0) tab = "today";
   // The top line: the greeting on Today, the section's name inside one.
-  var hello = "Hello", NAMES = { food: "🍽️ Bite", water: "💧 Gulp", money: "💰 Mint", kept: "💰 Mint", sprout: "💰 Mint" };
+  var hello = "Hello", NAMES = { food: "🍽️ Bite", water: "💧 Gulp", money: "💰 Mint", kept: "💰 Mint" };
   function title() { $("today-hello").textContent = tab === "today" ? hello : NAMES[tab]; }
   function setTab(k, dir) {
     var from = tab; tab = k;
@@ -1274,7 +1274,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if (keptAsked) return; keptAsked = true;
     var sc = document.createElement("script"); sc.src = "/kept.js?v=" + APP_V;
     sc.onload = function () {
-      kept = window.FuelKept({ api: api, errText: errText, toast: function (msg, undo) { toast(msg, undo ? 7000 : 3200, undo); }, scroller: $("scroll"), kept: $("kept"), sprout: $("sprout"),
+      kept = window.FuelKept({ api: api, errText: errText, toast: function (msg, undo) { toast(msg, undo ? 7000 : 3200, undo); }, scroller: $("scroll"), kept: $("kept"), sprout: document.createElement("div"),
         hasKey: function () { return !!key(); }, budget: function () { return shown && shown.goals.budget || 240; }, on: function () { return tab === "kept"; }, go: setTab });
       kept.place(); kept.sync();
     };
@@ -1301,7 +1301,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
       if (tab === "today") return; // the boxes do their own swiping
       var d = dx < 0 ? 1 : -1, m = MINT.indexOf(tab);
-      if (m >= 0 && m + d >= 0 && m + d < MINT.length) return setTab(MINT[m + d], d); // Spent, Kept, Sprout
+      if (m >= 0 && m + d >= 0 && m + d < MINT.length) return setTab(MINT[m + d], d); // Spent, Kept
       if (d < 0) setTab("today", -1); // a swipe to the right goes back
     }, { passive: true });
   })();

@@ -1,4 +1,5 @@
-// Kept (saving) and Sprout (investing), the second and third parts of Mint. Loaded the first time one of them is opened.
+// Kept (saving), the second part of Mint. Loaded the first time it is opened.
+// Sprout (investing) was removed from the app in 9.1: its tab and page are gone. Its code below still runs, into a box that is never shown, so that Kept's sums stay as they were.
 // They came from the separate Sprout app, so they keep their own styles: each part sits in a shadow root, apart from Fuel's.
 // Records are in Redis through /api/save, with a copy on this device.
 window.FuelKept=function(ctx){"use strict";
@@ -15,7 +16,8 @@ h1,h2,.big{font-weight:700;line-height:1.15;letter-spacing:-.02em;margin:0}h1{fo
 .big{font-size:clamp(30px,9vw,40px);font-variant-numeric:tabular-nums}
 .pig{display:block;overflow:visible;width:100%;height:auto;margin:0}
 .pb{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;display:block;width:100%;border:0;background:none;padding:0;border-radius:14px}
-.say{display:grid;place-items:center;width:100%;max-width:100%;min-height:44px;margin:0 0 2px;padding:9px 14px;border:0;border-radius:16px;background:#fff;color:#1a1836;font-size:14.500px;font-weight:600;line-height:1.35;position:relative;box-shadow:0 8px 22px #0006}.say::after{content:"";position:absolute;left:28%;bottom:-13px;border:solid transparent;border-width:14px 4px 0 18px;border-top-color:#fff}
+.say{display:grid;place-items:center;width:100%;max-width:100%;min-height:48px;margin:0 0 4px;padding:11px 18px;border:1.5px solid #ffc2d1;border-radius:24px;background:linear-gradient(180deg,#fff,#fff0f4);color:#3b1230;font-size:15px;font-weight:650;line-height:1.35;position:relative;z-index:2;box-shadow:0 10px 26px #0007,inset 0 -3px 0 #ffdbe4}.say::after{content:"";position:absolute;left:61%;bottom:-10px;width:18px;height:18px;background:#fff0f4;border-right:1.5px solid #ffc2d1;border-bottom:1.5px solid #ffc2d1;border-radius:0 0 6px 0;transform:rotate(45deg) skew(8deg,8deg);box-shadow:3px 3px 0 #ffdbe4}
+#first{display:none!important}#more[hidden]{display:none}
 .shell{transition:opacity .5s}.in{visibility:hidden;transition:visibility 0s .55s}.hs{transition:opacity .5s}.open .shell{opacity:0}.open .hs{opacity:.3}.open .in{visibility:visible;transition-delay:0s}.glad{visibility:hidden}.yum .glad,.pet .glad{visibility:visible}.yum .eye,.pet .eye{visibility:hidden}.hrt{position:absolute;pointer-events:none;opacity:0}
 .pd,.head,.ear,.tail,.eye,.l1,.l2{transform-box:fill-box}.pd{transform-origin:50% 100%}.head{transform-origin:50% 85%}.ear{transform-origin:40% 100%}.tail{transform-origin:100% 80%}.eye{transform-origin:50% 50%}
 @media(prefers-reduced-motion:no-preference){
@@ -30,7 +32,7 @@ h1,h2,.big{font-weight:700;line-height:1.15;letter-spacing:-.02em;margin:0}h1{fo
 .sum p{margin:2px 0 0;color:var(--soft);font-size:13.500px}
 .sum{text-align:center}.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px}.facts div{background:var(--cardb);border:1px solid var(--line);border-radius:14px;padding:7px 4px}.facts b{display:block;font-weight:700;font-size:15.500px}.facts span{display:block;font-size:13px;line-height:1.2;color:var(--soft)}
 /* The pig. The sticky box is 40% of the full height, so it lets go when the pig has shrunk to 40%. Landscape: it always stays. */
-.pw{position:relative;z-index:1;width:min(84%,330px);aspect-ratio:360/330;margin:0 auto}.ps{position:sticky;top:var(--y0,110px);height:40%}.ps .pb{position:absolute;inset:0 0 auto;transform:scale(var(--z,1));transform-origin:50% 0}
+.pw{position:relative;z-index:1;width:min(84%,330px);aspect-ratio:360/330;margin:calc(-1*min(13%,50px)) auto 0}.ps{position:sticky;top:var(--y0,110px);height:40%}.ps .pb{position:absolute;inset:0 0 auto;transform:scale(var(--z,1));transform-origin:50% 0}
 @media (orientation:landscape) and (min-width:660px) and (min-height:480px){.l{position:sticky;top:8px}.pw{width:min(96%,46vh)}.ps{position:static;height:100%}}
 .card{background:var(--cardb);border:1px solid var(--line);border-radius:22px;padding:16px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .kick{font-size:13px;font-weight:700;margin:0 0 7px;color:#fcd34d}.inv .kick{color:#6ee7b7}
@@ -62,10 +64,9 @@ dialog{border:1px solid #ffffff24;border-radius:22px;background:#191b38;color:va
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
 `;
 const KEPT=String.raw`<div class="w k"><div class="l"><button type="button" class="say" id="say"></button><div class="pw" id="pw"><div class="ps"><button type="button" class="pb" id="pigb" aria-label="The piggy bank. Tap to look inside, rub to pet"><svg class="pig" id="pig" viewBox="0 0 360 330" aria-hidden="true"></svg></button></div></div>
-<div class="sum"><div class="big" id="tot">฿0</div><p id="goalline"></p><button type="button" class="b" id="first" hidden>Add money I already saved</button><div class="facts" id="facts"></div></div></div>
+<div class="sum"><div class="big" id="tot">฿0</div><p id="goalline"></p><button type="button" class="b" id="first" hidden>Add money I already saved</button><button type="button" class="b" id="addm" aria-expanded="false" aria-controls="more">Add money</button><div class="facts" id="facts"></div></div></div>
 <main class="r">
-<section class="card" id="now"></section>
-<div id="waits" class="r" hidden></div>
+<div class="r" id="more" hidden>
 <form class="card" id="f"><p class="kick">💵 Money came in</p>
 <div class="two"><div><label for="amt" style="margin-top:0">How much?</label><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0"></div><div><label for="bills" style="margin-top:0">Bills and loan first</label><input id="bills" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>
 <div class="lb" id="sl">Where from?</div><div class="chips" id="src" role="group" aria-labelledby="sl"></div>
@@ -73,15 +74,18 @@ const KEPT=String.raw`<div class="w k"><div class="l"><button type="button" clas
 <div class="split" aria-hidden="true"><i id="i1" style="background:var(--gold)"></i><i id="i2" style="background:var(--pink)"></i></div>
 <div class="key"><div><span style="--c:var(--gold)">Save</span><b id="k1"></b></div><div><span style="--c:var(--pink)">Bills</span><b id="k2"></b></div><div><span style="--c:#ffffff40">To live on</span><b id="k3"></b></div></div>
 <p class="note" id="days"></p><button class="b w1" id="add" disabled>Set it aside</button></form>
-<section class="card" id="src2" hidden></section>
 <section class="card" id="steps"></section>
-<section class="card" id="mon" hidden><p class="kick">📅 Kept each month</p><div id="months"></div></section>
 <section class="card"><p class="kick">🧠 Why keeping money matters</p><ul class="why">
 <li><b>🛟 A bad month stays small</b><span>A car repair or a sick week gets paid from here, not from a new loan with interest on top.</span></li>
 <li><b>🥇 Keep first, spend after</b><span>If you wait until the end of the month, there is usually nothing left. Take it out on the day the money comes in.</span></li>
 <li><b>👛 Out of the wallet</b><span>Cash you carry is the easiest money to spend. Put it in another account, or somewhere you have to walk to.</span></li>
 <li><b>⛓️ Debt before investing</b><span>Paying a loan down saves you its interest for certain. An investment only might earn that much.</span></li></ul></section>
 <section class="card"><p class="kick">🪙 Small change adds up</p><table class="n"><thead><tr><th>Keep a day</th><th>In 30 days</th><th>In a year</th></tr></thead><tbody id="small"></tbody></table><p class="note"><span id="bud"></span></p></section>
+</div>
+<section class="card" id="now"></section>
+<div id="waits" class="r" hidden></div>
+<section class="card" id="src2" hidden></section>
+<section class="card" id="mon" hidden><p class="kick">📅 Kept each month</p><div id="months"></div></section>
 <section class="card" id="his" hidden><p class="kick">🧾 History</p><ul class="rows" id="rows"></ul><button class="q" id="all" hidden>Show everything</button></section>
 <details class="card" id="set"><summary>⚙️ Goal and saving rules</summary>
 <div class="two"><div><label for="gn">Saving for</label><input id="gn" maxlength="40" placeholder="Emergency fund"></div><div><label for="ga">Goal in baht</label><input id="ga" inputmode="decimal" placeholder="No goal yet"></div></div>
@@ -132,13 +136,13 @@ function pig(frac,add){
   const leg=(x,f,k)=>`<g class="${k}"><path d="M${x} 232V296Q${x} 307 ${x+11} 307H${x+33}Q${x+44} 307 ${x+44} 296V232Z" fill="${f}"/><path d="M${x+3} 299Q${x+22} 292 ${x+41} 299Q${x+40} 307 ${x+33} 307H${x+11}Q${x+4} 307 ${x+3} 299Z" fill="#9c3b58"/></g>`;
   $("#pig").innerHTML=`<defs><linearGradient id="c"><stop stop-color="#ffe184"/><stop offset="1" stop-color="#dd9b1c"/></linearGradient><radialGradient id="g" cx=".36" cy=".2" r=".95"><stop stop-color="#ffe3e6" stop-opacity=".5"/><stop offset=".5" stop-color="#ffa3b5" stop-opacity=".2"/><stop offset="1" stop-color="#e8597c" stop-opacity=".62"/></radialGradient><radialGradient id="o" cx=".38" cy=".22" r=".9"><stop stop-color="#ffd6dc"/><stop offset=".45" stop-color="#ffa9ba"/><stop offset="1" stop-color="#d65878"/></radialGradient><radialGradient id="hd" cx=".4" cy=".25" r=".85"><stop stop-color="#ffdce1"/><stop offset=".5" stop-color="#ffb3c2"/><stop offset="1" stop-color="#e8708d"/></radialGradient><linearGradient id="sn" x2="0" y2="1"><stop stop-color="#ffc3cd"/><stop offset="1" stop-color="#ff93a9"/></linearGradient><linearGradient id="k" x2="0" y2="1"><stop stop-color="#ffc4cd"/><stop offset="1" stop-color="#e5718e"/></linearGradient><linearGradient id="k2" x2="0" y2="1"><stop stop-color="#d9617f"/><stop offset="1" stop-color="#b9446a"/></linearGradient><linearGradient id="h" x2="0" y2="1"><stop stop-color="#e2a673"/><stop offset="1" stop-color="#9c5f33"/></linearGradient></defs>
   <ellipse cx="178" cy="308" rx="146" ry="11" fill="#000" opacity=".4"/>
-  <g class="pd">${leg(112,"url(#k2)","l1")}${leg(250,"url(#k2)","l2")}${leg(62,"url(#k)","l2")}${leg(190,"url(#k)","l1")}
+  <g class="pd">${leg(108,"url(#k2)","l1")}${leg(216,"url(#k2)","l2")}${leg(70,"url(#k)","l2")}${leg(178,"url(#k)","l1")}
   <g transform="translate(0 5)">
   <path class="tail" d="M42 176C14 178 8 150 25 145C40 141 44 163 27 163C12 163 6 148 10 136" fill="none" stroke="#ee7f99" stroke-width="10" stroke-linecap="round"/>
   <g class="in"><path d="${body}" fill="#ffb3c2" opacity=".2"/>${c}<path d="${body}" fill="url(#g)" stroke="#ffdfe3" stroke-opacity=".8" stroke-width="3"/></g>
   <path class="shell" d="${body}" fill="url(#o)"/>
   <path d="M62 166C70 140 88 122 106 114" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".75"/><circle cx="56" cy="190" r="6" fill="#fff" opacity=".6"/>
-  <g transform="rotate(-14 106 104)"><ellipse cx="106" cy="104" rx="30" ry="7.5" fill="url(#k)" stroke="#c9546f" stroke-opacity=".5"/><rect x="85" y="100.5" width="42" height="7" rx="3.5" fill="#4a1023"/></g>
+  <g transform="rotate(-22 112 117)"><ellipse cx="112" cy="117" rx="28" ry="7" fill="url(#k)" stroke="#c9546f" stroke-opacity=".5"/><rect x="92" y="113.5" width="40" height="7" rx="3.5" fill="#4a1023"/></g>
   <path class="hs" d="M236 100C296 100 330 140 330 190C330 238 292 272 232 274C174 274 134 240 134 190C134 138 176 100 236 100Z" fill="#b5405f38"/>
   <g class="head">
   <g class="ear"><path d="M160 142C136 126 126 98 138 82C164 74 200 86 214 112C204 134 182 146 160 142Z" fill="url(#k)"/><path d="M165 130C150 118 143 102 148 93C166 90 187 99 197 114C190 126 178 132 165 130Z" fill="#ef7d97"/></g>
@@ -176,7 +180,7 @@ function info(E,T,G,g,IN,mi,ms,ma,un,ago){
   $("#bud").textContent=`Your daily budget is ฿${FOOD()}. A day that ends under it is money for the pig.`;
   const rd=n=>Math.round(n*100)/100,L=[],want=mi.reduce((t,e)=>t+Math.floor(Math.max(0,e.amount-e.bills)*rate(e.source)/100),0),wait=IN.filter(e=>!e.moved).reduce((t,e)=>t+e.save,0),cover=Math.floor(Math.max(0,T)/FOOD()),mon=new Date().toLocaleDateString("en-US",{month:"long"});
   if(wait)L.push(fact("⏳",`${baht(rd(wait))} not put away yet`,"It is still in your spending money, so it can still disappear. Move it today."));
-  if(!ma)L.push(fact("👎",`Nothing came in for ${mon} yet`,"Add your salary, shift pay or tutoring money below as soon as you get it, and the pig works out what to keep."));
+  if(!ma)L.push(fact("👎",`Nothing came in for ${mon} yet`,"Add your salary, shift pay or tutoring money under Add money as soon as you get it, and the pig works out what to keep."));
   else if(ms>=want&&ms)L.push(fact("👍",`Kept ${Math.round(ms/ma*100)}% of ${mon}'s money`,`${baht(rd(ms))} of ${baht(rd(ma))}. Your own rules asked for ${baht(want)}, so you're ${ms>want?baht(rd(ms-want))+" ahead":"right on it"}.`));
   else L.push(fact("👎",`Kept ${Math.round(ms/ma*100)}% of ${mon}'s money`,`${baht(rd(ms))} of ${baht(rd(ma))}. Your own rules asked for ${baht(want)}. ${baht(rd(want-ms))} is missing.`));
   L.push(T>0?fact(cover>=90?"👍":cover>=30?"👌":"👎",`Lasts ${days(cover)} with no income`,`${baht(T)} at ฿${FOOD()} a day. Bills and your loan are not counted, so the real number is lower.`):fact("👎","No safety money yet","If something broke today, you would have to borrow. The first ฿1,000 already covers 4 days of food."));
@@ -189,7 +193,7 @@ function info(E,T,G,g,IN,mi,ms,ma,un,ago){
   const by=Object.keys(SRC).map(k=>{const x=mi.filter(e=>e.source===k);return[k,x.reduce((t,e)=>t+e.amount,0),x.reduce((t,e)=>t+val(e),0)]}).filter(x=>x[1]);
   $("#src2").hidden=!by.length;$("#src2").innerHTML=`<p class="kick">💼 ${mon} by source</p><table class="n"><thead><tr><th>From</th><th>Came in</th><th>Kept</th><th>Rate</th><th>Rule</th></tr></thead><tbody>${by.map(([k,x,y])=>`<tr><td>${SRC[k][0]}</td><td>${baht(rd(x))}</td><td>${baht(rd(y))}</td><td>${Math.round(y/x*100)}%</td><td>${rate(k)}%</td></tr>`).join("")}</tbody></table><p class="note">The rule applies to what is left after bills.</p>`;
   const N=NEST(),st=[...new Set([1e3,5e3,1e4,25e3,5e4,1e5,25e4,5e5,1e6,N,...(g?[g]:[])])].sort((a,b)=>a-b),nx=st.findIndex(x=>x>T),sh=nx<0?st.slice(-6):st.slice(Math.max(0,Math.min(nx-2,st.length-6)),Math.max(0,Math.min(nx-2,st.length-6))+6);
-  $("#steps").innerHTML=`<p class="kick">🪜 Next steps for the pig</p><table class="n"><thead><tr><th>Mark</th><th>Lasts</th><th>To go</th></tr></thead><tbody>${sh.map(x=>`<tr class="${T>=x?"ok":x===st[nx]?"nx":""}"><td>${baht(x)}${x===N?" 🔓":""}${x===g?" 🎯":""}</td><td>${days(Math.floor(x/FOOD()))}</td><td>${T>=x?"✓ Done":baht(rd(x-T))}</td></tr>`).join("")}</tbody></table><p class="note">"Lasts" is food and daily spending at ฿${FOOD()} a day. 🔓 unlocks Sprout.${g?" 🎯 is your goal.":""}</p>`;
+  $("#steps").innerHTML=`<p class="kick">🪜 Next steps for the pig</p><table class="n"><thead><tr><th>Mark</th><th>Lasts</th><th>To go</th></tr></thead><tbody>${sh.map(x=>`<tr class="${T>=x?"ok":x===st[nx]?"nx":""}"><td>${baht(x)}${x===g?" 🎯":""}</td><td>${days(Math.floor(x/FOOD()))}</td><td>${T>=x?"✓ Done":baht(rd(x-T))}</td></tr>`).join("")}</tbody></table><p class="note">"Lasts" is food and daily spending at ฿${FOOD()} a day.${g?" 🎯 is your goal.":""}</p>`;
   $("#small").innerHTML=[...new Set([20,50,100,FOOD()])].map(x=>`<tr><td>${baht(x)}</td><td>${baht(x*30)}</td><td>${baht(x*365)}</td></tr>`).join("");
 }
 function calc(){const a=num($("#amt").value),b=Math.min(num($("#bills").value),a),p=+$("#pct").value,s=Math.floor((a-b)*p/100);return{a,b,p,s,l:Math.round((a-b-s)*100)/100}}
@@ -205,7 +209,7 @@ function draw(){
   const E=list(),T=Math.round(E.reduce((t,e)=>t+val(e),0)*100)/100,g=num(S().goal),st=[1e3,5e3,1e4,25e3,5e4,1e5,25e4,5e5,1e6,5e6,1e7,1e8].find(x=>x>T),G=g||st;
   pig(T/G,drop>0);
   const w=E.filter(e=>e.type==="in"&&!e.moved&&e.save>0).reduce((t,e)=>t+e.save,0),last=E.find(e=>e.type!=="grow"&&val(e)>0),ago=last?Math.round((day(today())-day(last.date))/864e5):0;
-  lines=[w?`I can smell ${baht(w)}. Put it in my tummy!`:"",T<=0?"I'm so empty. Feed me my first coins?":"",ago>1?`You last fed me ${ago} days ago. My tummy is rumbling.`:"",g&&T<g?`Only ${baht(Math.round((g-T)*100)/100)} to go. Feed me!`:!g&&T>0?`Get me to ${baht(st)} and I'll dance all day.`:"",g&&T>=g?"I'm full! You did it. Set me a bigger goal?":"",!S().grow&&T>0&&T<NEST()?`${baht(Math.round((NEST()-T)*100)/100)} more and the lock on Sprout opens!`:"",S().grow&&T>NEST()?`I have ${baht(Math.round((T-NEST())*100)/100)} extra. Want to make it grow?`:"","Oink! Got any spare baht for me?","Feed me first, then spend the rest.","A small snack for me is a gift to future you."].filter(Boolean);
+  lines=[w?`I can smell ${baht(w)}. Put it in my tummy!`:"",T<=0?"I'm so empty. Feed me my first coins?":"",ago>1?`You last fed me ${ago} days ago. My tummy is rumbling.`:"",g&&T<g?`Only ${baht(Math.round((g-T)*100)/100)} to go. Feed me!`:!g&&T>0?`Get me to ${baht(st)} and I'll dance all day.`:"",g&&T>=g?"I'm full! You did it. Set me a bigger goal?":"","Oink! Got any spare baht for me?","Feed me first, then spend the rest.","A small snack for me is a gift to future you."].filter(Boolean);
   if(drop>0)feed(drop);else if(!pc().contains("open")){li=1;say(lines[0])}drop=0;$("#tot").textContent=baht(T);
   $("#goalline").textContent=g?(T>=g?`Goal reached${S().goalName?": "+S().goalName:""}. ${baht(g)} kept.`:`${Math.floor(Math.max(0,T)/g*100)}% of ${baht(g)}${S().goalName?" for "+S().goalName:""}`):E.length?`Next mark: ${baht(st)}`:"Your piggy bank is empty. Add the first money that comes in.";
   const mo=today().slice(0,7),IN=E.filter(e=>e.type==="in"),mi=IN.filter(e=>e.date.startsWith(mo)),ms=mi.reduce((t,e)=>t+val(e),0),ma=mi.reduce((t,e)=>t+e.amount,0);
@@ -290,7 +294,9 @@ $("#amt").oninput=$("#bills").oninput=math;$("#pct").oninput=()=>{touched=true;m
 $("#f").onsubmit=e=>{e.preventDefault();const{a,b,s}=calc();if(!a)return;const id=nid();put(id,{type:"in",date:today(),source,amount:a,bills:b,save:s,moved:false,note:"",at:Date.now()});$("#amt").value=$("#bills").value="";touched=false;form();focused()?.blur();toast(s?`${baht(s)} set aside. Now put it away.`:"Recorded.",()=>put(id,null));if(s)$("#waits").scrollIntoView({block:"center",behavior:"smooth"})};
 $("#waits").onclick=e=>{const id=e.target.dataset.m;if(!id||!R[id])return;const o=R[id];drop=num(o.save);put(id,{...o,moved:true});toast(`${baht(num(o.save))} is in the piggy bank.`,()=>put(id,o));scroller.scrollTo({top:0,behavior:"smooth"})};
 $("#rows").onclick=e=>{const id=e.target.closest("button")?.dataset.e;if(id)edit(id,R[id])};
-$("#pigb").onpointerdown=e=>{rub=dir=turns=0;px=sx=e.clientX;py=e.clientY};$("#pigb").onpointerup=e=>{if(!turns&&Math.abs(e.clientX-sx)>45)ctx.go(e.clientX<sx?"sprout":"money",e.clientX<sx?1:-1)};$("#pigb").onpointermove=pet;
+$("#pigb").onpointerdown=e=>{rub=dir=turns=0;px=sx=e.clientX;py=e.clientY};$("#pigb").onpointerup=e=>{if(!turns&&e.clientX-sx>45)ctx.go("money",-1)};$("#pigb").onpointermove=pet;
+// "Add money" opens what used to fill the page: the money-came-in form, the next steps, why keeping matters and the small-change table.
+$("#addm").onclick=()=>{const m=$("#more"),on=m.hidden;m.hidden=!on;$("#addm").setAttribute("aria-expanded",String(on));$("#addm").textContent=on?"Done":"Add money";if(on){m.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{try{$("#amt").focus({preventScroll:true})}catch(e){}},350)}};
 $("#pigb").onclick=()=>{if(rub>=40){rub=0;return}if(!pc().contains("open"))open(2600,()=>{say(lines[li++%lines.length]);dance()})};
 $("#say").onclick=()=>{const w=$("#waits");if(!w.hidden)w.scrollIntoView({block:"center",behavior:"smooth"});else $("#amt").focus()};
 $("#all").onclick=()=>{showAll=true;draw()};
