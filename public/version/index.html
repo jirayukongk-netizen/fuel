@@ -98,7 +98,7 @@ header img{width:38px;height:38px;border-radius:11px}header div{flex:1}header h1
 #toast{position:absolute;z-index:20;left:50%;top:calc(var(--st) + 10px);transform:translate(-50%,-80px);opacity:0;pointer-events:none;transition:.3s cubic-bezier(.2,.9,.3,1);border-radius:16px;padding:10px 15px;background:#2b2952;border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:calc(100% - 28px);width:max-content;display:flex;gap:12px;align-items:center;font-size:14.5px;font-weight:600}
 #toast.in{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{color:#fcd34d;font-weight:700;min-height:32px;padding:0 4px;flex:none}
 .sp{position:absolute;z-index:6;width:8px;height:8px;border-radius:3px;pointer-events:none;animation:sp 1s cubic-bezier(.1,.75,.35,1) forwards}@keyframes sp{to{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.3);opacity:0}}
-@media (max-width:359px){.v{width:54px}.kinds small{display:none}}
+@container (max-width:350px){.facts{grid-template-columns:1fr 1fr}.v{width:56px;font-size:13.5px}.kinds em{white-space:normal}.kinds button{padding:8px}}
 @media (min-width:700px){.glows{--z:1.5}.sheet{border-radius:26px;bottom:20px;border-bottom:1px solid var(--line)}#app.kb .sheet{bottom:0}}
 /* Two panels only on a wide screen held sideways (iPad, iPhone Duo, Fold), as in Fuel. Everywhere else it's one column. */
 @media (orientation:landscape) and (min-width:660px) and (min-height:480px){
@@ -198,7 +198,7 @@ function chart() {
   const before = R.list.filter((x) => x.day < a).pop(), lo = before ? before.total : 0, list = R.list.filter((x) => x.day >= a), hi = Math.max(lo + 10, R.total), py = (n) => B - 2 - (B - 14) * (n - lo) / (hi - lo), first = before ? a : R.list[0].day;
   let p = "M" + px(first) + " " + py(lo); list.forEach((x) => { if (x.add) p += "H" + px(x.day) + "V" + py(x.total); }); const ex = px(today()), ey = py(R.total); p += "H" + ex;
   const bd = [...R.list.filter((x) => x.kind === "birthday" && x.day >= a).map((x) => [x.day, x.age]), ...(R.next <= z ? [[R.next, R.age + 1]] : [])][0];
-  const month = (i) => date(y + "-" + pad(i + 1) + "-01", { month: TH ? "short" : "narrow" }).replace(/\.(?=.)/, "").slice(0, TH ? 3 : 1);
+  const month = (i) => date(y + "-" + pad(i + 1) + "-01", { month: TH ? "short" : "narrow" });
   el.innerHTML = '<svg height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(T("Your version through {y}", { y: date(a, { year: "numeric" }) })) + '"><defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbf24" stop-opacity=".3"/><stop offset="1" stop-color="#fbbf24" stop-opacity=".03"/></linearGradient></defs>' +
     '<path d="M4 ' + B + "H" + (W - 4) + '" stroke="rgba(255,255,255,.16)"/>' + Array.from({ length: 12 }, (_, i) => '<text x="' + (px(y + "-" + pad(i + 1) + "-01") + (W - 8) / 24) + '" y="' + (H - 2) + '" text-anchor="middle"' + (TH && W < 420 && i % 2 ? " hidden" : "") + ">" + month(i) + "</text>").join("") +
     (bd ? '<path d="M' + px(bd[0]) + " 12V" + B + '" stroke="#b0add0" stroke-width="1.5" stroke-dasharray="6 4" opacity=".75"/><text x="' + Math.max(16, Math.min(W - 16, px(bd[0]))) + '" y="8" text-anchor="middle">' + show(bd[1], 0) + "</text>" : "") +
