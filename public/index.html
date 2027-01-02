@@ -450,11 +450,16 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 /* Inside a box (from 8.5): the words on the left (title, nudge, reasons, then "Go to"), the picture on the right, so the whole box fits the screen.
    On a narrow phone there's no room for two sides: title, nudge, picture, reasons, "Go to", in that order. No flying emojis here; they are on the box's own page. */
 .sum .cg{display:flex;flex-direction:column}.sum .ca{display:contents}
-.sum .top{order:1}.sum .nudge{order:2}.sum .pic{order:3}.sum .cb{order:4}.sum .go{order:5}
+.sum .pic{order:1}.sum .more{order:2}.sum .top{order:3;margin-top:14px}.sum .nudge{order:4}.sum .cb{order:5}.sum .go{order:6}
+.sum .more{display:block;width:100%;min-height:44px;margin-top:10px;border-radius:15px;font-weight:650;font-size:15px;color:var(--text);background:rgba(255,255,255,.1);border:1px solid var(--line)}
+.sum .more::after{content:" ⌄";opacity:.7}.sum.showmore .more::after{content:" ⌃"}
+.sum:not(.showmore) .top,.sum:not(.showmore) .nudge,.sum:not(.showmore) .cb,.sum:not(.showmore) .go{display:none}
 .deck .bit,.deck .floaty,.deck .drink-pic{display:none}.deck .sum .pic{padding-top:12px}.deck .solo{max-width:210px}
 @media (min-width:520px){
   .sum .cg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:0 20px;align-items:center}
   .sum .ca{display:block}.deck .sum .pic{padding-top:0}
+  .sum .more{display:none}.sum .top{margin-top:0}
+  .deck .sum:not(.showmore) .top{display:flex}.deck .sum:not(.showmore) :is(.nudge,.cb,.go){display:block}
   .sum .cb>.st:first-child{margin-top:12px}
 }
 .zoom-in{animation:zoomin .36s cubic-bezier(.2,.8,.2,1);transform-origin:50% 20%}@keyframes zoomin{from{opacity:0;transform:scale(.9)}}
@@ -609,7 +614,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 8.6; // same as VERSION in lib/common.mjs
+  var APP_V = 8.7; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1689,6 +1694,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   // The picture gauges (ramen bowl, water glass, money jar) sit in the middle of each card.
   // A card is only redrawn when something in it changed, so the pictures don't restart every minute.
   var drawn = {};
+  var moreOpen = {};
   function drawSum(id, head, go, to, o, pic, data) {
     var el = $(id), sig = JSON.stringify([o, data]); if (drawn[id] === sig) return;
     drawn[id] = sig; el.textContent = "";
@@ -1697,10 +1703,14 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if (o.review && o.review[1].length) kids.push(h("p", { class: "st", text: o.review[0] }), h("ul", { class: "why" }, o.review[1].map(function (w) { return h("li", {}, [h("b", { text: w[0] }), w[1]]); })));
     if (o.ideas) kids.push(h("p", { class: "st", text: o.ideas[0] }), h("p", { class: "ideas", text: o.ideas[1] }));
     if (o.why.length) kids.push(h("p", { class: "st", text: "Why it's worth it" }), h("ul", { class: "why" }, o.why.map(function (w) { return h("li", {}, [h("b", { text: w[0] }), w[1]]); })));
-    el.appendChild(h("div", { class: "hrow" }, [h("h2", { text: head }), h("button", { class: "open", "aria-label": go, onclick: open }, [h("span", { text: "Open" }), " ›"])]));
+    el.appendChild(h("div", { class: "hrow" }, [h("h2", { text: head }), h("button", { class: "open", "aria-label": go, onclick: open }, [h("span", { text: "View" }), " ›"])]));
     if (kids.length) now.push(h("div", { class: "cb" }, kids));
     now.push(h("button", { class: "go" + (o.done ? " done" : ""), text: go, onclick: open }));
-    el.appendChild(h("div", { class: "cg" }, [h("div", { class: "ca" }, now), h("div", { class: "pic" }, [pic()])]));
+    // On a narrow phone the box shows only the picture and its numbers; "More info" opens the words under it, and stays open until it's closed.
+    var more = h("button", { class: "more", "aria-expanded": String(!!moreOpen[id]), text: moreOpen[id] ? "Less" : "More info", onclick: function () {
+      moreOpen[id] = !moreOpen[id]; el.classList.toggle("showmore", !!moreOpen[id]); more.setAttribute("aria-expanded", String(!!moreOpen[id])); more.textContent = moreOpen[id] ? "Less" : "More info"; } });
+    el.classList.toggle("showmore", !!moreOpen[id]);
+    el.appendChild(h("div", { class: "cg" }, [h("div", { class: "ca" }, now), h("div", { class: "pic" }, [pic()]), more]));
   }
   function renderNow(t) {
     var n = new Date(), hr = n.getHours() + n.getMinutes() / 60;
