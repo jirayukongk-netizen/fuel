@@ -1,6 +1,6 @@
 // Kept (saving), the second part of Mint. Loaded the first time it is opened.
-// Sprout (investing) was removed from the app in 9.1: its tab and page are gone. Its code below still runs, into a box that is never shown, so that Kept's sums stay as they were.
-// They came from the separate Sprout app, so they keep their own styles: each part sits in a shadow root, apart from Fuel's.
+// Sprout (investing) was removed for good in 9.2: its tab, page and code are gone, and sync() deletes any investing records still saved.
+// It came from a separate app, so it keeps its own styles: it sits in a shadow root, apart from Fuel's.
 // Records are in Redis through /api/save, with a copy on this device.
 window.FuelKept=function(ctx){"use strict";
 const {api,errText,toast,scroller}=ctx,FOOD=()=>ctx.budget();
@@ -17,7 +17,7 @@ h1,h2,.big{font-weight:700;line-height:1.15;letter-spacing:-.02em;margin:0}h1{fo
 .pig{display:block;overflow:visible;width:100%;height:auto;margin:0}
 .pb{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;display:block;width:100%;border:0;background:none;padding:0;border-radius:14px}
 .say{display:grid;place-items:center;width:100%;max-width:100%;min-height:48px;margin:0 0 4px;padding:11px 18px;border:1.5px solid #ffc2d1;border-radius:24px;background:linear-gradient(180deg,#fff,#fff0f4);color:#3b1230;font-size:15px;font-weight:650;line-height:1.35;position:relative;z-index:2;box-shadow:0 10px 26px #0007,inset 0 -3px 0 #ffdbe4}.say::after{content:"";position:absolute;left:61%;bottom:-10px;width:18px;height:18px;background:#fff0f4;border-right:1.5px solid #ffc2d1;border-bottom:1.5px solid #ffc2d1;border-radius:0 0 6px 0;transform:rotate(45deg) skew(8deg,8deg);box-shadow:3px 3px 0 #ffdbe4}
-#first{display:none!important}#more[hidden]{display:none}
+#first{display:none!important}#more[hidden]{display:none}#addm{margin-top:16px}
 .shell{transition:opacity .5s}.in{visibility:hidden;transition:visibility 0s .55s}.hs{transition:opacity .5s}.open .shell{opacity:0}.open .hs{opacity:.3}.open .in{visibility:visible;transition-delay:0s}.glad{visibility:hidden}.yum .glad,.pet .glad{visibility:visible}.yum .eye,.pet .eye{visibility:hidden}.hrt{position:absolute;pointer-events:none;opacity:0}
 .pd,.head,.ear,.tail,.eye,.l1,.l2{transform-box:fill-box}.pd{transform-origin:50% 100%}.head{transform-origin:50% 85%}.ear{transform-origin:40% 100%}.tail{transform-origin:100% 80%}.eye{transform-origin:50% 50%}
 @media(prefers-reduced-motion:no-preference){
@@ -92,9 +92,8 @@ const KEPT=String.raw`<div class="w k"><div class="l"><button type="button" clas
 <p class="note">How much of each kind of money to save, after bills. These are starting points. Change them to what you can really keep up.</p><div class="two" id="rates"></div>
 <div class="act"><button class="b" id="had">Add money I already saved</button><button class="q" id="took">I had to take some out</button></div></details>
 <p id="sync" role="status" style="font-size:15px"></p></main></div>`;
-const SPROUT=String.raw`<div class="w inv"><div class="top"><i aria-hidden="true" id="li"></i><div><h2>Sprout</h2><small>Investing money you don't need soon</small></div><em id="lk"></em></div><div class="r" id="grow"></div></div>`;
-const roots=[[ctx.kept,KEPT],[ctx.sprout,SPROUT],[document.body.appendChild(document.createElement("div")),'<dialog id="dlg"></dialog>']].map(([el,html])=>{const r=el.attachShadow({mode:"open"});r.innerHTML="<style>"+CSS_+"</style>"+html;return r});
-roots[2].host.style.cssText="position:absolute;width:0;height:0";
+const roots=[[ctx.kept,KEPT],[document.body.appendChild(document.createElement("div")),'<dialog id="dlg"></dialog>']].map(([el,html])=>{const r=el.attachShadow({mode:"open"});r.innerHTML="<style>"+CSS_+"</style>"+html;return r});
+roots[1].host.style.cssText="position:absolute;width:0;height:0";
 const $=s=>{for(const r of roots){const x=r.querySelector(s);if(x)return x}return null},focused=()=>roots.map(r=>r.activeElement).find(Boolean);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(_){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
@@ -133,10 +132,11 @@ function pig(frac,add){
   const c=P.slice(0,n).map(([x,y,r],i)=>{x=x.toFixed(1);const v=y.toFixed(1);
     return`<g ${add&&i>=from?`class="fall" style="--x:${(106-x).toFixed(0)}px;--y:${(22-y).toFixed(0)}px;--s:${(102-y).toFixed(0)}px;--d:${.7+(i-from)*.2}s"`:""}><g transform="rotate(${r.toFixed(1)} ${x} ${v})"><ellipse cx="${x}" cy="${(y+4).toFixed(1)}" rx="20" ry="8" fill="#96600b"/><ellipse cx="${x}" cy="${v}" rx="20" ry="8" fill="url(#c)" stroke="#a86f10" stroke-width=".8"/><ellipse cx="${x}" cy="${v}" rx="13.5" ry="4.8" fill="none" stroke="#fff0b5" stroke-width="1.2"/></g></g>`}).join("");
   const body="M164 92C236 92 290 134 290 192C290 252 236 290 164 290C92 290 38 252 38 192C38 134 92 92 164 92Z";
-  const leg=(x,f,k)=>`<g class="${k}"><path d="M${x} 232V296Q${x} 307 ${x+11} 307H${x+33}Q${x+44} 307 ${x+44} 296V232Z" fill="${f}"/><path d="M${x+3} 299Q${x+22} 292 ${x+41} 299Q${x+40} 307 ${x+33} 307H${x+11}Q${x+4} 307 ${x+3} 299Z" fill="#9c3b58"/></g>`;
+  // A leg is a short shaft with a real foot: a wider, darker hoof with a shine along its top and a split down the middle.
+  const leg=(x,f,k)=>`<g class="${k}"><path d="M${x+3} 232V304H${x+41}V232Z" fill="${f}"/><path d="M${x+1} 301Q${x+1} 296 ${x+6} 296H${x+38}Q${x+43} 296 ${x+43} 301V307Q${x+43} 317 ${x+33} 317H${x+11}Q${x+1} 317 ${x+1} 307Z" fill="#9a3a59"/><path d="M${x+22} 305L${x+18.5} 317.500H${x+25.5}Z" fill="#4a1429"/></g>`;
   $("#pig").innerHTML=`<defs><linearGradient id="c"><stop stop-color="#ffe184"/><stop offset="1" stop-color="#dd9b1c"/></linearGradient><radialGradient id="g" cx=".36" cy=".2" r=".95"><stop stop-color="#ffe3e6" stop-opacity=".5"/><stop offset=".5" stop-color="#ffa3b5" stop-opacity=".2"/><stop offset="1" stop-color="#e8597c" stop-opacity=".62"/></radialGradient><radialGradient id="o" cx=".38" cy=".22" r=".9"><stop stop-color="#ffd6dc"/><stop offset=".45" stop-color="#ffa9ba"/><stop offset="1" stop-color="#d65878"/></radialGradient><radialGradient id="hd" cx=".4" cy=".25" r=".85"><stop stop-color="#ffdce1"/><stop offset=".5" stop-color="#ffb3c2"/><stop offset="1" stop-color="#e8708d"/></radialGradient><linearGradient id="sn" x2="0" y2="1"><stop stop-color="#ffc3cd"/><stop offset="1" stop-color="#ff93a9"/></linearGradient><linearGradient id="k" x2="0" y2="1"><stop stop-color="#ffc4cd"/><stop offset="1" stop-color="#e5718e"/></linearGradient><linearGradient id="k2" x2="0" y2="1"><stop stop-color="#d9617f"/><stop offset="1" stop-color="#b9446a"/></linearGradient><linearGradient id="h" x2="0" y2="1"><stop stop-color="#e2a673"/><stop offset="1" stop-color="#9c5f33"/></linearGradient></defs>
-  <ellipse cx="178" cy="308" rx="146" ry="11" fill="#000" opacity=".4"/>
-  <g class="pd">${leg(108,"url(#k2)","l1")}${leg(216,"url(#k2)","l2")}${leg(70,"url(#k)","l2")}${leg(178,"url(#k)","l1")}
+  <ellipse cx="170" cy="317" rx="146" ry="10" fill="#000" opacity=".4"/>
+  <g class="pd">${leg(114,"url(#k2)","l1")}${leg(226,"url(#k2)","l2")}${leg(66,"url(#k)","l2")}${leg(180,"url(#k)","l1")}
   <g transform="translate(0 5)">
   <path class="tail" d="M42 176C14 178 8 150 25 145C40 141 44 163 27 163C12 163 6 148 10 136" fill="none" stroke="#ee7f99" stroke-width="10" stroke-linecap="round"/>
   <g class="in"><path d="${body}" fill="#ffb3c2" opacity=".2"/>${c}<path d="${body}" fill="url(#g)" stroke="#ffdfe3" stroke-opacity=".8" stroke-width="3"/></g>
@@ -216,7 +216,7 @@ function draw(){
   const outs=E.filter(e=>e.type==="out"),pos=E.filter(e=>e.type!=="grow"&&val(e)>0),from=outs[0]?.date||pos.at(-1)?.date,un=from?Math.max(0,Math.round((day(today())-day(from))/864e5)):0;
   $("#facts").innerHTML=pos.length?`<div><b>${baht(ms)}</b><span>kept this month</span></div><div><b>${ma?Math.round(ms/ma*100):0}%</b><span>of income</span></div><div><b>${un} ${un===1?"day":"days"}</b><span>untouched</span></div>`:"";
   info(E,T,G,g,IN,mi,ms,ma,un,ago);
-  $("#first").hidden=!!E.length;growCard(E,T);
+  $("#first").hidden=!!E.length;
   const W=IN.filter(e=>!e.moved&&e.save>0);$("#waits").hidden=!W.length;
   $("#waits").innerHTML=W.map(e=>`<section class="card wait"><h2>Put ${baht(e.save)} away now</h2><p style="color:var(--soft)">Move it to your savings account, or take it out as cash and keep it apart. The pig eats it when you have really done it.</p><div class="act"><button class="b" id="mv-${esc(e.id)}" data-m="${esc(e.id)}">I put it away</button><span class="note">${SRC[e.source][0]}, ${nice(e.date)}</span></div></section>`).join("");
   const by={};for(const e of E)if(e.type!=="start"&&e.type!=="grow"){const k=e.date.slice(0,7);by[k]=(by[k]||0)+val(e)}
@@ -225,53 +225,6 @@ function draw(){
   $("#his").hidden=!E.length;$("#all").hidden=showAll||E.length<=8;
   $("#rows").innerHTML=(showAll?E:E.slice(0,8)).map(e=>`<li><button id="r-${esc(e.id)}" data-e="${esc(e.id)}"><span>${e.type==="in"?SRC[e.source][0]+" "+baht(e.amount):e.type==="start"?"Already saved":e.type==="grow"?(e.sold?"Back from growing":"Moved to grow"):"Taken out"}<small>${nice(e.date)}${e.note?", "+esc(e.note):""}</small></span><b>${e.type==="grow"?(val(e)>0?"+":"")+baht(Math.round(val(e)*100)/100):e.type==="out"?baht(-e.amount):e.type==="start"?"+"+baht(e.amount):!e.save?"Not saved":e.moved?"+"+baht(e.save):baht(e.save)+" to put away"}</b></button></li>`).join("");
 }
-// The next stage. Locked until the pig holds the safety money and the debt is under control; then it stays open.
-function plant(on){const L=on?["#3f9a55","#2f7d43"]:["#6f7f86","#5d6d75"],leaf=(x,y,a,c)=>`<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0C6-20 28-26 44-14C34 4 16 10 0 0Z" fill="${c}"/>`;
-  return`<svg viewBox="0 0 120 130" aria-hidden="true"><ellipse cx="60" cy="123" rx="38" ry="5" fill="#0002"/><path d="M60 88C58 66 62 46 60 24" fill="none" stroke="${L[1]}" stroke-width="5" stroke-linecap="round"/>${leaf(60,74,-6,L[0])}<g transform="matrix(-1 0 0 1 120 0)">${leaf(60,60,-6,L[1])}</g>${leaf(60,42,-22,L[0])}<circle cx="60" cy="20" r="14" fill="${on?"#f3bd3c":"#8a97a1"}" stroke="${on?"#b97a12":"#5d6d75"}" stroke-width="2"/><circle cx="60" cy="20" r="8.5" fill="none" stroke="${on?"#fff0b5":"#dbe5de"}" stroke-width="2"/>
-  <path d="M34 88H86L79 122H41Z" fill="${on?"#f0668a":"#59656e"}"/><rect x="30" y="82" width="60" height="11" rx="4" fill="${on?"#f58aa6":"#6d7a84"}"/>${on?"":'<path d="M72 92V84a11 11 0 0 1 22 0V92" fill="none" stroke="#d5daf0" stroke-width="6"/><rect x="65" y="91" width="36" height="29" rx="6" fill="#f3bd3c" stroke="#b97a12" stroke-width="2"/><circle cx="83" cy="103" r="4" fill="#5a3a06"/><path d="M83 104V112" stroke="#5a3a06" stroke-width="3.5" stroke-linecap="round"/>'}</svg>`}
-const KNOW=()=>{const at=y=>{const q=(1+C.p/100)**(1/12)-1,n=y*12;return q?C.m*((1+q)**n-1)/q:C.m*n};return`
-  <section class="card"><p class="kick">⏳ What time does</p><p class="verdict">${baht(C.m)} a month, growing ${C.p}% a year</p><table class="n"><thead><tr><th>After</th><th>You put in</th><th>Could be</th><th>Extra</th></tr></thead><tbody>${[1,5,10,20,30].map(y=>`<tr><td>${y} ${y===1?"year":"years"}</td><td>${baht(C.m*12*y)}</td><td>${baht(Math.round(at(y)))}</td><td class="up">+${baht(Math.round(at(y))-C.m*12*y)}</td></tr>`).join("")}</tbody></table><p class="note">An example, not a promise. The extra grows on the earlier extra, so most of it comes in the later years. Real investments go up and down.</p></section>
-  <section class="card"><p class="kick">🗺️ Where money can grow</p><table class="t"><thead><tr><th>What</th><th>Can it fall?</th><th>Good to know</th></tr></thead><tbody>
-  <tr><td>Fixed deposit</td><td>Almost never</td><td>You leave it for a set time. Low interest.</td></tr>
-  <tr><td>Government bond</td><td>Little, if you hold it to the end</td><td>Locked for some years. Pays interest.</td></tr>
-  <tr><td>Bond fund</td><td>A little</td><td>Many bonds in one. Easier to take out.</td></tr>
-  <tr><td>Index fund</td><td>A lot in a bad year</td><td>Owns many companies at once. For money you can leave for 5 years or more.</td></tr>
-  <tr><td>One stock</td><td>Yes, most of it</td><td>One company's bad news is your bad news.</td></tr>
-  <tr><td>Gold</td><td>Yes</td><td>Pays no interest. You only gain if the price goes up.</td></tr></tbody></table><p class="note">General information, not advice about what to buy.</p></section>
-  <section class="card"><p class="kick">⚠️ Know before you start</p><ul class="why">${fact("🧯","Safety money never goes in","If you need it in a bad year, you have to sell when the price is low.")}${fact("⛓️","Compare it with your loan","If the loan costs more a year than you expect to earn, paying the loan wins.")}${fact("🧾","Fees eat growth","1% a year sounds small, but you pay it every year on everything you have.")}${fact("🚩","\"Guaranteed\" high returns","A common sign of a scam. Check the seller with SEC Thailand first.")}${fact("🙅","Never borrow to invest","The debt stays even when the investment falls.")}</ul></section>`};
-let C={m:1000,p:5,y:10};
-function fv(v0){const q=(1+C.p/100)**(1/12)-1,n=C.y*12,put=v0+C.m*n,end=v0*(1+q)**n+(q?C.m*((1+q)**n-1)/q:C.m*n),mx=Math.max(put,end,1);
-  $("#fv").innerHTML=`<table class="n"><tbody><tr><td>You put in</td><td>${baht(Math.round(put))}</td></tr><tr class="ok"><td>It could be</td><td>${baht(Math.round(end))}</td></tr><tr><td>Extra from growth</td><td>${baht(Math.round(end)-Math.round(put))}</td></tr></tbody></table>`}
-function growCard(E,T){
-  const o=$("#grow"),N=NEST(),left=Math.max(0,Math.round((N-T)*100)/100),f=focused()?.id;
-  if(!S().grow){
-    const ok=!left&&S().debtOk;
-    const daysTo=Math.floor(N/FOOD());
-    o.innerHTML=`<section class="card"><div class="stage" style="grid-template-columns:104px minmax(0,1fr)">${plant(ok)}<div><h2>${ok?"Ready to open":"Locked for now"}</h2><p style="color:var(--soft)">${ok?"You saved your safety money and your debt is under control. Now the extra can start to work.":"This page puts money you don't need soon to work, so it earns more money. It opens once a bad month can't hurt you."}</p></div></div>
-    <div class="meter"><i style="width:${Math.max(0,Math.min(100,T/N*100))}%"></i></div><ul class="why">${fact(left?"🔴":"🟢",left?`${baht(left)} to go`:"Saved enough",`${baht(T)} of ${baht(N)}, which is ${days(daysTo)} at ฿${FOOD()} a day.`)}${fact(S().debtOk?"🟢":"🔴",S().debtOk?"Debt under control":"Debt still in the way","Tick this when your loan is paid off, or when you pay it every month without trouble.")}</ul>
-    <label class="ck" for="debt"><input type="checkbox" id="debt" ${S().debtOk?"checked":""}><span>My debt is paid off or under control</span></label>
-    ${ok?'<button class="b w1" id="unlock">Open Sprout</button>':`<label for="nest">Opens when I have kept, baht</label><input id="nest" inputmode="decimal" value="${N}"><p class="note">Change it to fit you. Three months of living costs is a common starting point.</p>`}</section>
-    <section class="card"><p class="kick">🔓 What opens here</p><ul class="why">${fact("🪙","Move only the extra","Your safety money stays with the pig. Only what's above it can go to work.")}${fact("📈","See how it's doing","Write down each investment, what you put in and what it's worth today.")}${fact("🔁","Bring it back","Sell something, and the money goes back into the pig.")}</ul></section>${KNOW()}`;
-  }else{
-    const G=E.filter(e=>e.type==="grow"&&!e.sold),inn=G.reduce((t,e)=>t+e.amount,0),now=G.reduce((t,e)=>t+e.now,0),d=Math.round((now-inn)*100)/100,sp=Math.max(0,Math.round((T-N)*100)/100);
-    o.innerHTML=`<section class="card"><p class="kick">🌱 Growing now</p><div class="stage" style="grid-template-columns:104px minmax(0,1fr)">${plant(true)}<div><div class="big">${baht(Math.round(now*100)/100)}</div>${G.length?`<p class="${d<0?"dn":"up"}" style="font-weight:600">${d<0?"Down":"Up"} ${baht(Math.abs(d))} (${(Math.abs(d)/inn*100).toFixed(1)}%)</p>`:"<p>Nothing is growing yet.</p>"}<p style="color:var(--soft)">${G.length?`${baht(inn)} put in, ${G.length} ${G.length===1?"place":"places"}`:"Move your first extra money below."}</p></div></div></section>
-    <section class="card">${G.length?'<p class="kick">📈 Your investments</p>':""}<ul class="rows">${G.map(e=>`<li><button id="g-${esc(e.id)}" data-g="${esc(e.id)}"><span>${esc(e.note)}<small>${nice(e.date)}, ${baht(e.amount)} put in</small></span><b>${baht(e.now)}</b></button></li>`).join("")}</ul>
-    <p>${sp?`The pig has <b>${baht(sp)}</b> above your ${baht(N)} safety money.`:`Refill the pig to ${baht(N)} first. ${baht(left)} to go.`}</p>
-    <button class="b w1" id="mg" ${sp?"":"disabled"}>Move money to grow</button>${G.length?'<p class="note">Tap one to update what it is worth today.</p>':""}
-    <label for="nest">Safety money that stays in the pig, baht</label><input id="nest" inputmode="decimal" value="${N}">
-</section><section class="card"><p class="kick">🔮 What could it become?</p><div class="three"><div><label for="cm">Baht a month</label><input id="cm" inputmode="decimal" value="${C.m}"></div><div><label for="cp">% a year</label><input id="cp" inputmode="decimal" value="${C.p}"></div><div><label for="cy">Years</label><input id="cy" inputmode="numeric" value="${C.y}"></div></div>
-    <div class="fv" id="fv"></div><p class="note">This is only a sum with the growth you typed, not a promise. Investments can also lose money.</p></section>${KNOW()}`;
-    fv(now);
-    for(const[k,i,mx]of[["m","cm",1e7],["p","cp",30],["y","cy",60]])$("#"+i).oninput=e=>{C[k]=Math.min(mx,num(e.target.value));fv(now)};
-    $("#mg").onclick=()=>edit(nid(),{type:"grow"});
-  }
-  $("#lk").textContent=S().grow?"Open":"Locked";$("#li").textContent=S().grow?"🌱":"🔒";
-  if($("#nest"))$("#nest").onchange=e=>put("settings",{...S(),nest:num(e.target.value)});
-  if($("#debt"))$("#debt").onchange=e=>put("settings",{...S(),debtOk:e.target.checked});
-  if($("#unlock"))$("#unlock").onclick=()=>{put("settings",{...S(),grow:true});say("We did it! Now let's make it grow.");dance("yum",3200);toast("Sprout is open.")};
-  if(f&&o.querySelector("#"+CSS.escape(f)))$("#"+CSS.escape(f)).focus({preventScroll:true});
-}
-$("#grow").addEventListener("click",e=>{const id=e.target.closest("[data-g]")?.dataset.g;if(id)edit(id,R[id])});
 function settings(){if(!$("#set").contains(focused())){$("#gn").value=S().goalName||"";$("#ga").value=num(S().goal)||"";
   $("#rates").innerHTML=Object.entries(SRC).map(([k,[n]])=>`<div><label for="rt-${k}">${n}, %</label><input id="rt-${k}" data-k="${k}" inputmode="numeric" value="${rate(k)}"></div>`).join("")}}
 function edit(id,d){
@@ -319,6 +272,8 @@ async function sync(){
     if(seen!==wrote||Object.keys(busy).length){loading=false;setTimeout(sync,600);return}
     const N=j.records||{};for(const i in dirty){if(R[i])N[i]=R[i];else delete N[i]}
     const sorted=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]])),ch=sorted(N)!==sorted(R);R=N;save("fuel-save",R);ready=true;status("");Object.keys(dirty).forEach(push);
+    // Sprout (investing) was taken out in 9.2 and its records with it: any that are still saved are deleted here, for good.
+    const gone=Object.keys(R).filter(i=>i!=="settings"&&R[i]&&R[i].type==="grow");gone.forEach(i=>put(i,null));if(gone.length)toast(`Removed ${gone.length} old Sprout record${gone.length===1?"":"s"}.`);
     if(ch){draw();settings();form()}
   }catch(e){status((e&&e._status?errText(e):"Could not reach your saved data")+". What you add is kept on this device.")}
   loading=false}

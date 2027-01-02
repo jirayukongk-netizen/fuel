@@ -617,7 +617,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 9.1; // same as VERSION in lib/common.mjs
+  var APP_V = 9.2; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1274,7 +1274,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if (keptAsked) return; keptAsked = true;
     var sc = document.createElement("script"); sc.src = "/kept.js?v=" + APP_V;
     sc.onload = function () {
-      kept = window.FuelKept({ api: api, errText: errText, toast: function (msg, undo) { toast(msg, undo ? 7000 : 3200, undo); }, scroller: $("scroll"), kept: $("kept"), sprout: document.createElement("div"),
+      kept = window.FuelKept({ api: api, errText: errText, toast: function (msg, undo) { toast(msg, undo ? 7000 : 3200, undo); }, scroller: $("scroll"), kept: $("kept"),
         hasKey: function () { return !!key(); }, budget: function () { return shown && shown.goals.budget || 240; }, on: function () { return tab === "kept"; }, go: setTab });
       kept.place(); kept.sync();
     };

@@ -14,7 +14,7 @@ Food, water and money logger. Built from the Netlify version (`fuel-netlify`) wi
 
 Today, Bite (food), Gulp (water) and Mint (money). In the code they are still `food`, `water` and `money`. Mint has two parts:
 Spent (`money`) and Kept (`kept`, saving with the pig). Kept is in `public/kept.js`, in a shadow root with its own styles. Records are saved one by one through `/api/save` (`server/save.mjs`) in the Redis hash `fuel:save`.
-Sprout (investing) was taken out in 9.1: its tab and page are gone and nothing on Kept mentions it. Its code is still in `kept.js` and draws into a box that is never shown, so Kept's sums are unchanged; records of type `grow` stay in Redis untouched.
+Sprout (investing) was taken out for good in 9.2: its tab, page and code are gone, and the first sync after the update deletes any records of type `grow` from Redis (money that had been moved to grow counts as in the pig again).
 On Kept (from 9.1) the page is the pig under its speech bubble, the total, "Where you stand", the months, the history and the rules. "Add money" opens `#more`: the money-came-in form, the next steps, why keeping matters and the small-change table.
 
 ## Today as a deck (from 8.2)
