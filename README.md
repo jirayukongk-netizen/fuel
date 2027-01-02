@@ -16,6 +16,10 @@ Today, Bite (food), Gulp (water) and Mint (money). In the code they are still `f
 Spent (`money`), Kept (`kept`, saving with the pig) and Sprout (`sprout`, investing, locked until enough is kept).
 Kept and Sprout are in `public/kept.js`, each in a shadow root with its own styles. Records are saved one by one through `/api/save` (`server/save.mjs`) in the Redis hash `fuel:save`.
 
+## Today as a deck (from 8.2)
+
+There is no bar at the bottom any more. Today shows the Bite, Gulp and Mint boxes side by side in `#deck`, swiped left and right, with dots above them. "Open" at the top of a box, or its big "Go to" button, opens that box into its own page (`setTab(to, "zoom")`); ‹ in the top line, or a swipe to the right, comes back to the same box. The top line shows only the greeting, or the page's name inside one: no icon, app name, date or version. The version is at the bottom of the App key box (⚙️).
+
 ## Photos and labels (from 5.3)
 
 A photo opens its own page with the picture and a description box; both go to Gemini together. When there's a nutrition label, Gemini copies the

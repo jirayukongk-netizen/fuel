@@ -45,7 +45,7 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:
 @media (prefers-reduced-motion:reduce){.glows i{animation:none!important}}
 .wrap{position:relative;z-index:1}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-.wrap{max-width:560px;margin:0 auto;padding:calc(14px + var(--safeT)) calc(16px + var(--safeR)) calc(270px + var(--safeB)) calc(16px + var(--safeL))}
+.wrap{max-width:560px;margin:0 auto;padding:calc(14px + var(--safeT)) calc(16px + var(--safeR)) calc(214px + var(--safeB)) calc(16px + var(--safeL))}
 header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 14px}
 .brand{display:flex;align-items:center;gap:10px}
 .logo{width:34px;height:34px;border-radius:11px;background:conic-gradient(from 200deg,var(--violet),var(--pink),var(--amber),var(--teal),var(--violet));box-shadow:0 0 22px rgba(139,92,246,.55);display:grid;place-items:center;font-size:18px}
@@ -404,8 +404,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   #home section:not(.hidden){display:flex;gap:18px;align-items:stretch;justify-content:center}
   #home .pane{flex:1 1 0;max-width:528px;display:flex;flex-direction:column}
   #home .pane > .card:last-child{flex:1 1 auto}
-  /* Today: the summary cards keep their own height, with the 7-day graph under Food. */
-  #home #tab-today .pane > .card.sum{flex:0 0 auto}
+  /* Today is the deck of boxes, not two panes. */
+  #home #tab-today:not(.hidden){display:block}
   .card.wide-only{display:block}
   /* The last-7-days graph keeps its normal height. It never stretches to make both sides end level (Kanajii prefers uneven sides). */
   #home .pane > .card:has(.histbox){flex:0 0 auto}
@@ -429,10 +429,20 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   .dock .tabbar{order:3}
   .dock .round,.dock .round.main{width:54px;height:54px;font-size:24px}
   .dock .round.main{box-shadow:0 0 0 3px rgba(139,92,246,.2),0 0 20px rgba(139,92,246,.6)}
-  #home .wrap,.wrap:has(#home){padding-bottom:calc(180px + var(--safeB))}
+  #home .wrap,.wrap:has(#home){padding-bottom:calc(124px + var(--safeB))}
 }
 /* Today: a nudge, what's next and why it's good, for food, water and money */
-#today-hello{font-size:28px;letter-spacing:-.02em;line-height:1.15;margin:4px 2px 14px;font-weight:750}
+#today-hello{font-size:28px;letter-spacing:-.02em;line-height:1.15;margin:0;font-weight:750;min-width:0}
+.hd{display:flex;align-items:center;gap:10px;min-width:0}#back-btn{flex:none;font-size:26px;line-height:1;padding-bottom:3px}
+/* Today (from 8.2): Bite, Gulp and Mint sit side by side and are swiped left and right. "Go to" opens that box into its own page; ‹ comes back. There is no bar at the bottom. */
+.deck{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;margin:0 calc(-16px - var(--safeR)) 0 calc(-16px - var(--safeL));padding:2px calc(16px + var(--safeR)) 4px calc(16px + var(--safeL));scroll-padding:0 calc(16px + var(--safeR)) 0 calc(16px + var(--safeL))}
+.deck::-webkit-scrollbar{display:none}
+.deck>.card.sum{flex:0 0 calc(100% - 30px);max-width:400px;margin:0;scroll-snap-align:start;transition:transform .2s ease,opacity .2s ease}
+.deck>.card.sum.burst{transform:scale(1.07);opacity:0}
+.sum .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 10px}.card.sum .hrow h2{margin:0}
+.sum .open{flex:none;height:32px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:650;color:var(--text);background:rgba(255,255,255,.1);border:1px solid var(--line)}
+.dots{display:flex;justify-content:center;gap:7px;margin:0 0 10px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22);transition:background .2s,transform .2s}.dots i.on{background:#fff;transform:scale(1.25)}.dots.fit{display:none}
+.zoom-in{animation:zoomin .36s cubic-bezier(.2,.8,.2,1);transform-origin:50% 20%}@keyframes zoomin{from{opacity:0;transform:scale(.9)}}
 .card.sum h2{font-size:14px;text-transform:none;letter-spacing:0;font-weight:650;margin:0 0 12px}
 .sum.f h2{color:#fdba74}.sum.w h2{color:#93c5fd}.sum.m h2{color:#6ee7b7}
 .sum .top{display:flex;align-items:center;gap:14px}.sum .top h3{margin:0;font-size:20px;letter-spacing:-.01em;line-height:1.2}.sum .top p{margin:3px 0 0;font-size:14px;color:var(--muted)}
@@ -506,7 +516,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <div class="glows" id="glows" aria-hidden="true"></div>
 <div id="scroll"><div class="wrap" id="home">
   <header>
-    <div class="brand"><img class="logo" src="/icon-192.png" alt=""><div><h1>Fuel</h1><small><span id="today-label">Today</span> · v8.0</small></div></div>
+    <div class="hd"><button class="icon-btn hidden" id="back-btn" aria-label="Back to Today">‹</button><h2 id="today-hello">Hello</h2></div>
     <div style="display:flex;gap:8px"><button class="icon-btn" id="lang-btn" aria-label="Language">🌐</button><button class="icon-btn" id="settings-btn" aria-label="Settings">⚙️</button></div>
   </header>
 
@@ -517,12 +527,9 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   </div>
 
   <section id="tab-today">
-    <div class="pane"><h2 id="today-hello">Hello</h2>
     <button class="wrapbtn" id="wrap-btn"><span class="gift" aria-hidden="true">🎁</span><span><b>Let's see your Wrapped</b><small id="wrap-sub">Your month in food, as a story</small></span><span aria-hidden="true">›</span></button>
-    <div class="card sum f" id="s-food"></div>
-    <div class="card wide-only"><h2>Calories, last 7 days</h2><div class="histbox" id="history-today"></div></div>
-    </div>
-    <div class="pane"><div class="card sum w" id="s-water"></div><div class="card sum m" id="s-money"></div></div>
+    <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+    <div class="deck" id="deck"><div class="card sum f" id="s-food"></div><div class="card sum w" id="s-water"></div><div class="card sum m" id="s-money"></div></div>
   </section>
   <section id="tab-food" class="hidden">
     <div class="pane">
@@ -572,12 +579,6 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       <textarea id="text" rows="1" placeholder="Type what you ate, drank or paid…" enterkeyhint="send"></textarea>
       <button class="send" id="send-btn" aria-label="Log it">➤</button>
     </div>
-    <nav class="tabbar" aria-label="Sections">
-      <button data-tab="today" class="on"><span id="today-emo">☀️</span> Today</button>
-      <button data-tab="food">🍽️ Bite</button>
-      <button data-tab="water">💧 Gulp</button>
-      <button data-tab="money">💰 Mint</button>
-    </nav>
   </div>
   <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
   <input type="file" id="gallery-input" accept="image/*" multiple hidden>
@@ -591,7 +592,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 8.1; // same as VERSION in lib/common.mjs
+  var APP_V = 8.2; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -1223,13 +1224,18 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   var TABS = ["today", "food", "water", "money", "kept", "sprout"], MINT = ["money", "kept", "sprout"], tab = "today";
   try { tab = sessionStorage.getItem("fuel-tab") || "today"; } catch (e) {}
   if (TABS.indexOf(tab) < 0) tab = "today";
+  // The top line: the greeting on Today, the section's name inside one.
+  var hello = "Hello", NAMES = { food: "🍽️ Bite", water: "💧 Gulp", money: "💰 Mint", kept: "💰 Mint", sprout: "💰 Mint" };
+  function title() { $("today-hello").textContent = tab === "today" ? hello : NAMES[tab]; }
   function setTab(k, dir) {
-    tab = k;
+    var from = tab; tab = k;
+    if (dir === "zoom") { var z = $("tab-" + k); z.classList.remove("slide-l", "slide-r", "zoom-in"); void z.offsetWidth; z.classList.add("zoom-in"); dir = 0; }
+    if (k === "today" && from !== "today") setTimeout(function () { var c = $(MINT.indexOf(from) >= 0 ? "s-money" : from === "water" ? "s-water" : "s-food"), d = $("deck"); d.scrollLeft = c.offsetLeft - d.offsetLeft - 16; dots(); }, 0);
     if (dir) { var sec = $("tab-" + k); sec.classList.remove("slide-l", "slide-r"); void sec.offsetWidth; sec.classList.add(dir > 0 ? "slide-l" : "slide-r"); }
     try { sessionStorage.setItem("fuel-tab", k); } catch (e) {}
     TABS.forEach(function (x) { $("tab-" + x).classList.toggle("hidden", x !== k); });
     var mint = MINT.indexOf(k) >= 0, part = mint && k !== "money";
-    [].forEach.call(document.querySelectorAll(".tabbar button"), function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === (mint ? "money" : k)); });
+    $("back-btn").classList.toggle("hidden", k === "today"); title();
     [].forEach.call(document.querySelectorAll("#mint-tabs button"), function (b) { var on = b.getAttribute("data-tab") === k; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     $("mint-tabs").classList.toggle("hidden", !mint);
     $("dock").classList.toggle("slim", part);
@@ -1250,7 +1256,17 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     sc.onerror = function () { sc.remove(); keptAsked = false; toast("Couldn't open this part. Check your internet, then tap it again."); };
     document.head.appendChild(sc);
   }
-  [].forEach.call(document.querySelectorAll(".tabbar button,#mint-tabs button"), function (b) { b.addEventListener("click", function () { setTab(b.getAttribute("data-tab")); }); });
+  [].forEach.call(document.querySelectorAll("#mint-tabs button"), function (b) { b.addEventListener("click", function () { setTab(b.getAttribute("data-tab")); }); });
+  $("back-btn").addEventListener("click", function () { setTab("today", -1); });
+  // The dots under the boxes follow the swipe. On a screen wide enough to show every box they aren't needed.
+  function dots() {
+    var d = $("deck"), kids = d.children, best = 0, at = d.scrollLeft + d.offsetLeft + 16, i;
+    for (i = 0; i < kids.length; i++) if (Math.abs(kids[i].offsetLeft - at) < Math.abs(kids[best].offsetLeft - at)) best = i;
+    if (d.scrollLeft + d.clientWidth >= d.scrollWidth - 4 && d.scrollLeft > 4) best = kids.length - 1;
+    [].forEach.call($("dots").children, function (x, n) { x.classList.toggle("on", n === best); });
+    $("dots").classList.toggle("fit", d.scrollWidth <= d.clientWidth + 4);
+  }
+  $("deck").addEventListener("scroll", dots, { passive: true }); window.addEventListener("resize", dots);
   (function () {
     var sx = 0, sy = 0, on = false;
     $("home").addEventListener("touchstart", function (e) { if (e.touches.length !== 1) { on = false; return; } on = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
@@ -1258,8 +1274,10 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       if (!on) return; on = false;
       var p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy;
       if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-      var d = dx < 0 ? 1 : -1, i = TABS.indexOf(tab) + d;
-      if (i >= 0 && i < TABS.length) setTab(TABS[i], d);
+      if (tab === "today") return; // the boxes do their own swiping
+      var d = dx < 0 ? 1 : -1, m = MINT.indexOf(tab);
+      if (m >= 0 && m + d >= 0 && m + d < MINT.length) return setTab(MINT[m + d], d); // Spent, Kept, Sprout
+      if (d < 0) setTab("today", -1); // a swipe to the right goes back
     }, { passive: true });
   })();
   function listOrEmpty(el, rows, empty, make) {
@@ -1657,17 +1675,17 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   function drawSum(id, head, go, to, o, pic, data) {
     var el = $(id), sig = JSON.stringify([o, data]); if (drawn[id] === sig) return;
     drawn[id] = sig; el.textContent = "";
-    var kids = [h("h2", { text: head }), h("div", { class: "top" }, [h("div", { class: "be", "aria-hidden": "true", text: o.e }), h("div", {}, [h("h3", { text: o.title }), h("p", { text: o.sub })])]), h("p", { class: "nudge", text: o.nudge }), h("div", { class: "pic" }, [pic()])];
+    function open() { el.classList.add("burst"); setTimeout(function () { setTab(to, "zoom"); el.classList.remove("burst"); }, 170); }
+    var kids = [h("div", { class: "hrow" }, [h("h2", { text: head }), h("button", { class: "open", "aria-label": go, onclick: open }, [h("span", { text: "Open" }), " ›"])]), h("div", { class: "top" }, [h("div", { class: "be", "aria-hidden": "true", text: o.e }), h("div", {}, [h("h3", { text: o.title }), h("p", { text: o.sub })])]), h("p", { class: "nudge", text: o.nudge }), h("div", { class: "pic" }, [pic()])];
     if (o.review && o.review[1].length) kids.push(h("p", { class: "st", text: o.review[0] }), h("ul", { class: "why" }, o.review[1].map(function (w) { return h("li", {}, [h("b", { text: w[0] }), w[1]]); })));
     if (o.ideas) kids.push(h("p", { class: "st", text: o.ideas[0] }), h("p", { class: "ideas", text: o.ideas[1] }));
     if (o.why.length) kids.push(h("p", { class: "st", text: "Why it's worth it" }), h("ul", { class: "why" }, o.why.map(function (w) { return h("li", {}, [h("b", { text: w[0] }), w[1]]); })));
-    kids.push(h("button", { class: "go" + (o.done ? " done" : ""), text: go, onclick: function () { setTab(to, 1); } }));
+    kids.splice(4, 0, h("button", { class: "go" + (o.done ? " done" : ""), text: go, onclick: open }));
     kids.forEach(function (k) { el.appendChild(k); });
   }
   function renderNow(t) {
     var n = new Date(), hr = n.getHours() + n.getMinutes() / 60;
-    $("today-hello").textContent = hr >= 4 && hr < 12 ? "Good morning" : hr >= 12 && hr < 17 ? "Good afternoon" : "Good evening";
-    $("today-emo").textContent = hr >= 6 && hr < 18 ? "☀️" : "🌙";
+    hello = hr >= 4 && hr < 12 ? "Good morning" : hr >= 12 && hr < 17 ? "Good afternoon" : "Good evening"; title();
     // Saved numbers from yesterday wait for today's: they'd give the wrong advice.
     if (!t || t.day !== dayKey()) { drawn = {}; ["s-food", "s-water", "s-money"].forEach(function (id, i) { $(id).textContent = ""; $(id).appendChild(h("h2", { text: ["🍽️ Bite", "💧 Gulp", "💰 Mint"][i] })); $(id).appendChild(h("div", { class: "empty", text: key() ? "Loading…" : "Your day shows here once the app key is set." })); }); return; }
     drawSum("s-food", "🍽️ Bite", "🍽️ Go to Bite", "food", sumFood(t, hr), function () { return h("div", {}, [h("div", { class: "solo" }, [calorieGauge(t)]), moveBtn(t)]); }, [t.kcal, t.protein, t.goals, t.food, t.exercise]);
@@ -1708,7 +1726,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   setInterval(function () { if (!document.hidden && tab === "today") renderNow(shown); }, 60000);
   function renderHome(t) {
     shown = t; renderNow(t);
-    $("today-label").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+    dots();
     ["g-food", "g-water", "g-money", "m-food", "m-water", "m-money"].forEach(function (id) { $(id).textContent = ""; });
     if (!t) { ["g-food", "g-water", "g-money"].forEach(function (id) { $(id).appendChild(h("div", { class: "empty", text: key() ? "Loading…" : "Your gauges show here once the app key is set." })); }); return; }
     var month = new Date(t.day + "T12:00:00").toLocaleDateString("en-US", { month: "long" }) + " success rate";
@@ -1742,7 +1760,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if ((t.spent || 0) > budB) $("spend-list").appendChild(h("div", { class: "dim", style: "font-size:12px;margin-top:8px", text: "You went " + baht(t.spent - budB) + " baht over your " + baht(budB) + " baht limit. Rows marked Overspent pushed you over, so mind them next time." }));
     if (t.notionError) $("food-list").appendChild(h("div", { class: "empty", text: "Couldn't read Notion just now, so this shows the app's own log." }));
     // last 7 days: calories, water and money
-    ["history", "history-today"].forEach(function (id) { drawHist($(id), t, { key: "kcal", goal: kcalBase(t.goals), label: "Limit " + fmt(kcalBase(t.goals)), show: fmt, kind: function (v, d) { return v > (d.day === t.day ? t.goals.kcal : kcalLimit(d, t.goals)) ? "over" : ""; },
+    ["history"].forEach(function (id) { drawHist($(id), t, { key: "kcal", goal: kcalBase(t.goals), label: "Limit " + fmt(kcalBase(t.goals)), show: fmt, kind: function (v, d) { return v > (d.day === t.day ? t.goals.kcal : kcalLimit(d, t.goals)) ? "over" : ""; },
       note: "The dashed line is your " + fmt(kcalBase(t.goals)) + " kcal limit. Red bars went over that day's limit, which exercise raises." }); });
     drawHist($("history-water"), t, { key: "water", goal: t.goals.water, label: "Goal " + fmt(t.goals.water) + " ml", show: fmt, kind: function (v) { return v >= t.goals.water ? "reach" : "short"; },
       note: "The dashed line is your " + fmt(t.goals.water) + " ml goal; blue bars reached it or went past it, pale bars fell short." });
@@ -2483,6 +2501,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       h("h3", { text: "App key" }),
       h("div", { class: "muted", style: "font-size:14px", text: "The same SYNC_KEY you saved in Vercel. It stays on this phone." }),
       input,
+      h("div", { class: "muted", style: "font-size:13px;text-align:center;margin-top:10px", text: "Fuel " + APP_V.toFixed(1) }),
       h("div", { class: "actions" }, [
         h("button", { class: "btn", text: "Cancel", onclick: function () { box.remove(); } }),
         h("button", { class: "btn primary", text: "Save", onclick: function () {
@@ -2558,7 +2577,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       if(window.ResizeObserver)new ResizeObserver(function(){last=-1;place()}).observe(bar);
       place();
     }
-    [".tabbar", "#mint-tabs"].forEach(function(s){glassBar(document.querySelector(s))});
+    ["#mint-tabs"].forEach(function(s){glassBar(document.querySelector(s))});
   })();
   loadToday();
 })();
