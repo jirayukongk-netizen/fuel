@@ -8,7 +8,7 @@ window.TH = {
   "Calories, last 7 days": "แคลอรี 7 วันล่าสุด", "Calories today": "แคลอรีวันนี้", "This month": "เดือนนี้", "Last 7 days": "7 วันล่าสุด", "No days yet.": "ยังไม่มีข้อมูล",
   "What you ate today": "วันนี้กินอะไรไปบ้าง", "Nothing logged yet today.": "วันนี้ยังไม่ได้จดอะไรเลย", "Water today": "น้ำวันนี้", "What you drank today": "วันนี้ดื่มอะไรไปบ้าง", "Money today": "เงินวันนี้", "What you spent today": "วันนี้จ่ายอะไรไปบ้าง",
   "Loading…": "กำลังโหลด…", "✕ Cancel": "✕ ยกเลิก", "Cancel": "ยกเลิก", "Tap ⏹ when you're done": "พูดเสร็จแล้วแตะ ⏹", "Choose a photo": "เลือกรูป", "Take a photo": "ถ่ายรูป", "Talk": "พูด", "Quick add": "เพิ่มด่วน",
-  "Type what you ate, drank or paid…": "พิมพ์ว่ากิน ดื่ม หรือจ่ายอะไรไป…", "Log it": "บันทึก",
+  "Type what you ate, drank or paid…": "พิมพ์ว่ากิน ดื่ม หรือจ่ายอะไรไป…", "What did you eat?": "กินอะไรไป?", "How much did you drink?": "ดื่มน้ำไปเท่าไหร่?", "What did you pay for, and how much?": "จ่ายค่าอะไร เท่าไหร่?", "Log it": "บันทึก",
   // errors
   "Something went wrong": "มีบางอย่างผิดพลาด", "Something went wrong ({x})": "มีบางอย่างผิดพลาด ({x})", "The app key is wrong. Check it in ⚙️": "รหัสแอปไม่ถูกต้อง ลองเช็กใน ⚙️", "Today's limit of {n} logs is used up": "วันนี้ใช้ครบ {n} ครั้งแล้ว",
   "That's too big. Try a shorter voice note or one photo": "ไฟล์ใหญ่ไป ลองพูดให้สั้นลงหรือใช้รูปเดียว", "The Gemini key isn't set in Vercel yet": "ยังไม่ได้ตั้งค่ารหัส Gemini ใน Vercel", "Fuel's storage (Upstash Redis) isn't connected in Vercel yet": "ยังไม่ได้เชื่อมที่เก็บข้อมูลของ Fuel (Upstash Redis) ใน Vercel",
