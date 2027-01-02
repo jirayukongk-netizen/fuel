@@ -46,6 +46,7 @@ header img{width:38px;height:38px;border-radius:11px}header div{flex:1}header h1
 #chart{position:relative;margin-top:10px;touch-action:pan-y}#chart svg{display:block;width:100%;overflow:visible}#chart text{fill:var(--dim);font-size:11.5px}
 .tip{position:absolute;z-index:3;top:-6px;pointer-events:none;background:#26244a;border:1px solid var(--line);border-radius:11px;padding:5px 9px;font-size:13px;line-height:1.3;max-width:220px;box-shadow:0 8px 22px rgba(0,0,0,.4)}.tip b{display:block;font-size:15px}.tip span{display:block;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .foot{display:flex;justify-content:space-between;gap:10px;color:var(--dim);font-size:13px;margin-top:5px}
+#hello{position:absolute;left:50%;top:max(calc(var(--st) + 36px),16%);width:132px;height:132px;margin-left:-66px;border-radius:34px}#app.has #hello,#app.kb #hello{display:none}
 /* rows */
 .rows>*+*{border-top:1px solid var(--line)}
 .hb{display:flex;align-items:center;gap:8px;padding-right:10px}
@@ -101,6 +102,7 @@ header img{width:38px;height:38px;border-radius:11px}header div{flex:1}header h1
 </head><body>
 <div id="app">
   <div class="glows" aria-hidden="true"><i style="--l:14%;--y:8%;--s:440px;--c:139,92,246;--a:50px;--b:60px;--d:22s"></i><i style="--l:92%;--y:20%;--s:380px;--c:245,158,11;--a:-60px;--b:40px;--d:25s"></i><i style="--l:20%;--y:58%;--s:460px;--c:99,102,241;--a:70px;--b:-50px;--d:24s"></i><i style="--l:84%;--y:88%;--s:430px;--c:236,72,153;--a:-50px;--b:-60px;--d:20s"></i></div>
+  <img id="hello" src="icon-512.png" alt="">
   <main id="cols">
     <section class="col" id="left">
       <header><img src="icon-192.png" alt=""><div><h1 id="name"></h1><small id="tag"></small></div><button class="sq glass" id="more">⋯</button></header>
@@ -283,7 +285,7 @@ function refresh() {
 // ---------- the screen ----------
 let R = null, HB = [], fresh = "";
 function draw() {
-  const t = today(), g = G.me ? G : { me: { birthday: "2000-01-01", from: t, n: 0 }, log: [] }; R = releases(g, t); HB = habits(g, t); $("cols").style.visibility = dock.style.visibility = G.me ? "" : "hidden"; if (!G.me) return;
+  const t = today(), g = G.me ? G : { me: { birthday: "2000-01-01", from: t, n: 0 }, log: [] }; R = releases(g, t); HB = habits(g, t); app.classList.toggle("has", !!G.me); $("cols").style.visibility = dock.style.visibility = G.me ? "" : "hidden"; if (!G.me) return;
   reels(R.ver); facts(); chart(); foot(); drawHabits(); drawLog(); if (!$("kinds").hidden) kinds(); party();
 }
 // Each digit is a wheel. It always rolls forward to its next number, and a last digit that isn't needed (31.1) folds away.

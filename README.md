@@ -58,3 +58,13 @@ A second app at the same address, in two parts. **Stream**: type, say or photogr
 Code: `public/seed/`, `api/seed.js`, `server/seed.mjs`, `lib/seed.mjs`. `public/seed/garden.js` says what an idea looks like and what each change does; the page and the server both use it. `public/seed/glass.js` draws the bubbles as liquid glass with WebGL; where that's missing they are plain CSS bubbles. The phone button beside ⋯ lets the bubbles follow a tilt or a shake (`devicemotion`); an iPhone asks for that from a tap and may ask again when Seed starts afresh, and without it nothing else changes. It uses Fuel's key, Gemini and Redis (keys starting with `seed:`). `SEED_DAILY_LIMIT` caps the Gemini calls a day (80).
 
 The version before 2027 (groups, points, levels, daily quests, watering) is commit `63bb0c9`. Ideas from it are read as they are: their group, emoji and watering days stay saved but aren't shown.
+
+## Patch (`/version`)
+
+A personal version tracker: your age is the main version (31) and every improvement raises the part after the dot. "Patch" is a working name; it stands in `NAME` in `public/version/index.html`, its `<title>` and `apple-mobile-web-app-title`, and `manifest.webmanifest`. The address doesn't hold the name, so renaming moves nothing.
+
+- Small upgrade, or a new habit: +0.01. Big upgrade, or a habit that has been on for 30 days: +0.1 (once per habit).
+- The part after the dot counts hundredths: 31.09 is followed by 31.1, and 31.99 by 31.100. Only a birthday changes the age, and it starts again at .0.
+- A paused habit is a bug note and takes nothing away. Picking it up again is the fix, +0.01; on the same day it just cancels the pause. Pauses stop a habit's 30 days, they don't reset them.
+
+Code: `public/version/` (page, `rules.js`, `th.js`, icons), `api/version.js`, `server/version.mjs`. `rules.js` holds all the counting; the page and the server both use it. The version itself is never stored, it is worked out from the log. It uses Fuel's key and Redis (`version:me`, `version:log`), and no Gemini. Thai follows the same per-device switch as Fuel.
