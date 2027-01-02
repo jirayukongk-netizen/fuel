@@ -2457,14 +2457,14 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   document.addEventListener("visibilitychange", function () { if (document.hidden) return; if (!state.saving) loadToday(); if (kept) kept.sync(); });
   updateSend();
   setTab(tab);
-  // The + on a Home Screen widget opens /?add=food, /?add=water or /?add=money: that tab, with the typing box ready.
+  // The + on a Home Screen widget opens /?add=food, /?add=water or /?add=money: that tab, with the typing box ready (/?add=log: Today).
   // Nothing is logged until the usual "Is this what you want to log?" box gets its Correct.
   (function () {
     var add = ""; try { add = new URLSearchParams(location.search).get("add") || ""; } catch (e) {}
-    var HINT = { food: "What did you eat?", water: "How much did you drink?", money: "What did you pay for, and how much?" };
+    var HINT = { food: "What did you eat?", water: "How much did you drink?", money: "What did you pay for, and how much?", log: "Type what you ate, drank or paid…" };
     if (!HINT[add]) return;
     try { history.replaceState(null, "", "/"); } catch (e) {}
-    setTab(add);
+    setTab(add === "log" ? "today" : add);
     ta.setAttribute("placeholder", I18N.tr(HINT[add]));
     ta.addEventListener("blur", function back() { if (ta.value) return; ta.setAttribute("placeholder", I18N.tr("Type what you ate, drank or paid…")); ta.removeEventListener("blur", back); });
     if (!key()) return askKey();
