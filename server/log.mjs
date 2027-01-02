@@ -5,7 +5,7 @@
 // Header x-sync-key. At most FOOD_DAILY_LIMIT Gemini calls a day (default 40).
 import { randomUUID } from "node:crypto";
 import { syncKeyOk, dayOf, timeLabel, json } from "../lib/common.mjs";
-import { analyze, parseResult } from "../lib/gemini.mjs";
+import { analyze, parseResult, cleanOnly, keepOnly } from "../lib/gemini.mjs";
 import { notionOn, spendOn, removeFromNotion, removeSpends } from "../lib/notion.mjs";
 import { syncOn, syncPending } from "../lib/sync.mjs";
 import { buildToday } from "../lib/today.mjs";
@@ -51,6 +51,7 @@ async function makeLog(body, emit, th) {
   const images = (Array.isArray(body?.images) ? body.images : []).slice(0, 4).map((x) => media(x, IMG)).filter(Boolean);
   const audio = media(body?.audio, AUD);
   const quick = body?.quick && typeof body.quick === "object" ? body.quick : null;
+  const only = cleanOnly(body?.only); // Food, Water or Money tapped in the app: only those are logged
   if (!text && !images.length && !audio && !quick) return { status: 400, body: { error: "nothing to log" } };
   if (images.reduce((s, x) => s + x.data.length, 0) + (audio?.data.length || 0) > MAX_TOTAL) return { status: 413, body: { error: "too big" } };
 
@@ -66,14 +67,14 @@ async function makeLog(body, emit, th) {
   let model = words(body?.model, 60) || "app", result = null;
   if (quick) {
     // An answer the person has confirmed: from Gemini a moment ago, or something the app recognised by itself.
-    try { result = parseResult(JSON.stringify(quick)); } catch {}
+    try { result = keepOnly(parseResult(JSON.stringify(quick)), only); } catch {}
     if (!result || result.notFood) return { status: 400, body: { error: "nothing to log" } };
   } else {
     if (!process.env.GEMINI_API_KEY) return { status: 503, body: { error: "no gemini key" } };
     if (!(await takeCall(today, LIMIT))) return { status: 429, body: { error: "daily limit", limit: LIMIT } };
     let sofar = soFar(body?.sofar);
     if (!sofar) { const t = await buildToday(today, { history: false }); sofar = { food: t.food, drinks: t.drinks, spent: t.spent }; }
-    const ask = { text, images, audio: audio || null, photos: images.length, hasAudio: !!audio, now: `${today} ${time}`, eaten: sofar.food, drunk: sofar.drinks, spentToday: sofar.spent, limit: await limitOn(today), th };
+    const ask = { text, images, audio: audio || null, photos: images.length, hasAudio: !!audio, now: `${today} ${time}`, eaten: sofar.food, drunk: sofar.drinks, spentToday: sofar.spent, limit: await limitOn(today), th, only };
     const part = (p) => emit({ t: "part", ...p }), t0 = Date.now();
     try { ({ model, result } = await analyze(ask, part)); }
     catch (e) {
@@ -82,11 +83,12 @@ async function makeLog(body, emit, th) {
     }
     // A photo should be enough. If Gemini still asks for more, ask it once more, firmly, to log what it sees (same daily count).
     const left = (process.env.VERCEL ? 50000 : 24000) - (Date.now() - t0);
-    if (result.notFood && images.length && !audio && left > 9000) {
+    if (result.notFood && images.length && !audio && left > 9000 && (!only || only.includes("food") || only.includes("water"))) {
       console.error("photo came back asking:", result.question);
       try { const again = await analyze({ ...ask, firm: true, budgetMs: left - 3000 }, part); if (!again.result.notFood) ({ model, result } = again); }
       catch (e) { console.error("gemini photo retry", e.message); }
     }
+    result = keepOnly(result, only);
     if (result.notFood || body?.hold) return { status: 200, body: { model, entry: { result, saved: false } } }; // hold: nothing is saved until they say it's correct
   }
 

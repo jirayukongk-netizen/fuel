@@ -163,5 +163,8 @@ window.TH = {
   "{n} glass of water": "น้ำเปล่า {n} แก้ว",
   "Water, small bottle": "น้ำเปล่าขวดเล็ก",
   "SYNC_KEY": "SYNC_KEY",
-  "🚩 \"Guaranteed\" high returns": "🚩 การันตีผลตอบแทนสูง"
+  "🚩 \"Guaranteed\" high returns": "🚩 การันตีผลตอบแทนสูง",
+  "Log only": "บันทึกเฉพาะ", "What are you logging?": "จะบันทึกอะไร?",
+  "How much did you pay?": "จ่ายไปเท่าไหร่?", "🤔 How much did you pay?": "🤔 จ่ายไปเท่าไหร่?",
+  "What did you drink, and how much?": "ดื่มอะไร เท่าไหร่?", "🤔 What did you drink, and how much?": "🤔 ดื่มอะไร เท่าไหร่?", "🤔 What did you eat?": "🤔 กินอะไรไป?",
 };

@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="/icon-192.png">
 <script>window.I18N_FONTS = { head: "prompt", titles: "h1,h2,h3,.big,.stat .v,.fw .t,.ticket .got,#today-hello" };</script>
-<script src="/i18n.js?v=8"></script>
+<script src="/i18n.js?v=8.1"></script>
 <style>
 :root{
   --bg:#0b0b1a; --bg2:#13132a; --card:rgba(255,255,255,.055); --line:rgba(255,255,255,.09);
@@ -204,6 +204,13 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .send.on{opacity:1;box-shadow:0 0 16px rgba(236,72,153,.55)}
 /* Quick add: one tap logs something they have often. */
 .typebar{position:relative;padding-left:6px}
+/* Log only: Food, Water or Money. None picked means everything, as before. */
+.kinds{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 8px}
+.kinds small{font-size:12px;color:var(--dim);margin-right:2px}
+.kind{height:30px;padding:0 12px;border-radius:15px;font-size:13px;font-weight:600;color:var(--muted);background:rgba(255,255,255,.06);border:1px solid var(--line);transition:background .15s,color .15s}
+.kind.on{color:#fff;background:linear-gradient(135deg,var(--violet),var(--pink));border-color:transparent;box-shadow:0 0 12px rgba(236,72,153,.35)}
+.kind:active{transform:scale(.95)}
+.pw .kinds{justify-content:flex-start;margin:4px 0 10px}
 .qk{width:40px;height:40px;border-radius:50%;flex:none;font-size:19px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.35)}
 .qk.on{background:rgba(250,204,21,.28)}
 .quick{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:30;padding:8px;border-radius:18px;background:rgba(24,22,44,.98);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -415,7 +422,8 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 /* A short sideways screen (iPhone Duo opened): the photo, camera and talk buttons share a line with the typing box, so the page keeps more of the screen. */
 @media (orientation:landscape) and (min-width:660px) and (min-height:480px) and (max-height:700px){
   .dock-in{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 10px;max-width:640px}
-  .dock .recbar,.dock .tabbar{flex:1 0 100%}
+  .dock .recbar,.dock .tabbar,.dock .kinds{flex:1 0 100%}
+  .dock .kinds{margin:0 0 6px}
   .dock .typebar{flex:1 1 0;min-width:0;order:1}
   .dock .buttons{order:2;gap:10px;margin:0}
   .dock .tabbar{order:3}
@@ -557,6 +565,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       <button class="round main" id="camera-btn" aria-label="Take a photo">📷</button>
       <button class="round" id="mic-btn" aria-label="Talk">🎙️</button>
     </div>
+    <div class="kinds" id="kinds" role="group" aria-label="What are you logging?"></div>
     <div class="typebar">
       <button class="qk" id="quick-btn" aria-label="Quick add" aria-expanded="false" aria-controls="quick-menu">⚡</button>
       <div class="quick hidden" id="quick-menu" role="menu" aria-label="Quick add"></div>
@@ -582,7 +591,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 8; // same as VERSION in lib/common.mjs
+  var APP_V = 8.1; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -602,7 +611,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
       box.appendChild(el);
     });
   })();
-  var state = { photos: [], today: null, job: null, saving: 0, undone: [], edits: [], rec: null };
+  var state = { photos: [], today: null, job: null, saving: 0, undone: [], edits: [], rec: null, kinds: [] };
 
   // ---------- small DOM helper (text is always set as text, never as HTML) ----------
   function h(tag, attrs, kids) {
@@ -1833,7 +1842,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     var toss = function () { state.photos = []; close(); updateSend(); };
     var box = h("div", { class: "modal pw", role: "dialog", "aria-modal": "true", "aria-label": "Your photo" }, [h("div", { class: "page" }, [
       h("div", { class: "pw-top" }, [title, h("button", { class: "icon-btn", "aria-label": "Close and remove the photo", text: "✕", onclick: toss })]),
-      pic, row, h("label", { for: "pw-text", text: "Describe it" }), words,
+      pic, row, kindsBar(), h("label", { for: "pw-text", text: "Describe it" }), words,
       h("p", { class: "tip", text: "Optional. I'll use the photo and your words together, and read the nutrition label if there is one." }),
       h("div", { class: "actions" }, [h("button", { class: "btn", text: "Cancel", onclick: toss }), h("button", { class: "btn primary", text: "Log this", onclick: function () {
         if (!key()) { askKey(); return; }
@@ -2113,6 +2122,48 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   }
   // One line from each kind in turn, so a meal with a price talks about both.
   function mix(ks, from) { var out = [], i, n = 0; ks.forEach(function (k) { n = Math.max(n, from[k] ? from[k].length : 0); }); for (i = 0; i < n; i++) ks.forEach(function (k) { if (from[k] && from[k][i]) out.push(from[k][i]); }); return out; }
+  // ---------- log only: Food, Water or Money ----------
+  // Tapped kinds decide what's logged; none tapped means everything, as before. Two can be tapped (food and its price).
+  var KIND = [["food", "🍽️", "Food"], ["water", "💧", "Water"], ["money", "💰", "Money"]], kindBars = [];
+  function onlyNow() { return state.kinds.length && state.kinds.length < 3 ? state.kinds.slice() : null; }
+  function setKinds(k) { state.kinds = KIND.map(function (x) { return x[0]; }).filter(function (x) { return k.indexOf(x) >= 0; }); kindBars.forEach(drawKinds); }
+  function drawKinds(bar) {
+    bar.textContent = "";
+    bar.appendChild(h("small", { text: "Log only" }));
+    KIND.forEach(function (x) {
+      var on = state.kinds.indexOf(x[0]) >= 0;
+      bar.appendChild(h("button", { class: "kind" + (on ? " on" : ""), type: "button", "aria-pressed": String(on), onclick: function () {
+        setKinds(on ? state.kinds.filter(function (y) { return y !== x[0]; }) : state.kinds.concat(x[0])); if (navigator.vibrate) navigator.vibrate(8);
+      } }, [x[1] + " ", h("span", { text: x[2] })]));
+    });
+  }
+  function kindsBar(el) { el = el || h("div", { class: "kinds", role: "group", "aria-label": "What are you logging?" }); kindBars = kindBars.filter(function (b) { return b.isConnected; }); kindBars.push(el); drawKinds(el); return el; }
+  // Same as keepOnly in lib/gemini.mjs: drinks keep only their ml when Food isn't tapped.
+  function keepOnly(r, only) {
+    if (!r || !only || r.notFood) return r;
+    r = JSON.parse(JSON.stringify(r));
+    var food = only.indexOf("food") >= 0, water = only.indexOf("water") >= 0, sum = function (l, k) { return l.reduce(function (t, x) { return t + (x[k] || 0); }, 0); };
+    r.items = r.items || []; r.spend = r.spend || [];
+    if (only.indexOf("money") < 0) r.spend = [];
+    if (!food && !water) r.items = [];
+    else if (!food) r.items = r.items.filter(function (x) { return x.waterMl > 0; }).map(function (x) { x.kcal = 0; x.protein = 0; delete x.label; x.fatAmount = "almost none"; x.fat = "hardly any"; return x; });
+    else if (!water) r.items.forEach(function (x) { x.waterMl = 0; });
+    r.kcal = sum(r.items, "kcal"); r.protein = sum(r.items, "protein"); r.waterMl = sum(r.items, "waterMl"); r.baht = Math.round(sum(r.spend, "baht") * 100) / 100;
+    if (!r.items.length && !r.spend.length) { r.notFood = true; r.question = only.indexOf("money") >= 0 && !food && !water ? "How much did you pay?" : water && !food ? "What did you drink, and how much?" : "What did you eat?"; }
+    return r;
+  }
+  // While Gemini writes: hide what won't be logged.
+  function partOnly(p, only) {
+    if (!only || !p || !p.items) return p;
+    var food = only.indexOf("food") >= 0, water = only.indexOf("water") >= 0, c = JSON.parse(JSON.stringify(p));
+    c.items = !food && !water ? [] : !food ? c.items.filter(function (x) { return x.waterMl > 0; }) : c.items;
+    if (!food) { c.items.forEach(function (x) { x.kcal = 0; x.protein = 0; }); c.kcal = 0; c.protein = 0; }
+    return c;
+  }
+  // Something the app knows by itself, if it fits what was tapped. Otherwise Gemini is asked, with the tapped kinds.
+  function knownFor(job, text) { var q = known(text); if (!q || !job.only) return q; q = keepOnly(q, job.only); return q.notFood ? null : q; }
+  kindsBar($("kinds"));
+
   // audio: a recording, or a promise of one. fix: { text, photos, replaces } when corrected words replace an earlier log.
   // preset: words from the ⚡ menu, logged right away without the "Is this what you want to log?" step.
   function submit(audio, fix, preset) {
@@ -2120,8 +2171,9 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     var text = preset || (fix ? fix.text : ta.value.trim()), photos = preset ? [] : fix ? fix.photos : state.photos.slice();
     if (!text && !photos.length && !audio) { toast("Take a photo, talk, or type what you ate"); return; }
     if (state.job) drop(state.job);
-    var job = state.job = { text: text, photos: photos, audio: audio, voice: !!audio, replaces: fix && fix.replaces, ok: !!fix || !!preset, part: null, result: null };
-    if (!fix && !preset) { ta.value = ""; ta.style.height = "auto"; state.photos = []; updateSend(); }
+    var job = state.job = { text: text, photos: photos, audio: audio, voice: !!audio, replaces: fix && fix.replaces, ok: !!fix || !!preset, part: null, result: null,
+      only: preset ? null : fix && fix.only !== undefined ? fix.only : onlyNow() };
+    if (!fix && !preset) { ta.value = ""; ta.style.height = "auto"; state.photos = []; updateSend(); setKinds([]); }
     $("result-body").textContent = "";
     job.el = h("div", { class: "flow" + (fix ? "" : " mid") }); job.ask = h("div", { class: "ask", "aria-live": "polite" }); job.after = h("div", { id: "after" });
     job.el.appendChild(h("div", { class: "flowtop" }, [h("button", { class: "icon-btn", "aria-label": "Close", text: "✕", onclick: function () { leave(job); } })]));
@@ -2148,18 +2200,18 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if (job.abort) job.abort.abort();
     var ctl = job.abort = new AbortController(), t = state.today, live = function () { return !job.gone && job.abort === ctl; };
     job.part = job.result = job.error = null;
-    var quick = !job.photos.length && !job.audio && !(job.replaces && !knownDrink(job.text)) && known(job.text);
+    var quick = !job.photos.length && !job.audio && !(job.replaces && !knownDrink(job.text)) && knownFor(job, job.text);
     if (quick) { got(job, quick, "app"); return; }
     var keep = function (x) { return x.entry !== job.replaces; };
     var sofar = t && t.day === dayKey() ? { food: (t.food || []).filter(keep).map(function (x) { return { time: x.time, name: x.name, kcal: x.kcal, protein: x.protein }; }), drinks: (t.drinks || []).filter(keep).map(function (x) { return { time: x.time, name: x.name, ml: x.ml }; }), spent: t.spent } : undefined;
     Promise.resolve(job.audio).then(function (a) {
       if (!live()) return; if (a) job.audio = a;
-      return stream({ hold: true, text: job.text, images: job.photos.map(function (p) { return { mime: p.mime, data: p.data }; }), audio: a || undefined, sofar: sofar }, function (j) {
+      return stream({ hold: true, only: job.only || undefined, text: job.text, images: job.photos.map(function (p) { return { mime: p.mime, data: p.data }; }), audio: a || undefined, sofar: sofar }, function (j) {
         if (!live()) return;
         if (j.t === "part") {
-          job.part = j;
+          job.part = j = partOnly(j, job.only);
           // Heard something the app knows by itself: no need to wait for the rest.
-          var q = j.heard && !job.photos.length && !job.text && known(j.heard); if (q) { q.heard = j.heard; got(job, q, "app"); ctl.abort(); return; }
+          var q = j.heard && !job.photos.length && !job.text && knownFor(job, j.heard); if (q) { q.heard = j.heard; got(job, q, "app"); ctl.abort(); return; }
           if (!job.editing) drawAsk(job); if (job.ok) { rows(job); if (job.theme) job.theme(); }
         } else if (j.t === "done") got(job, j.entry.result, j.model);
         else if (j.t === "error") fail(job, errText(j));
@@ -2168,6 +2220,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   }
   function dayKey() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date()); }
   function got(job, r, model) {
+    r = keepOnly(r, job.only);
     if (r.notFood) { job.ok = false; clearInterval(job.timer); job.after.textContent = ""; job.el.classList.add("mid"); if (job.away) return fail(job, r.question); edit(job, "🤔 " + (r.question || "I couldn't tell what that was. What did you have?")); return; }
     job.result = r; job.model = model;
     if (!job.editing) drawAsk(job);
@@ -2465,6 +2518,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     if (!HINT[add]) return;
     try { history.replaceState(null, "", "/"); } catch (e) {}
     setTab(add === "log" ? "today" : add);
+    setKinds(add === "log" ? [] : [add]); // the widget's own kind is already tapped
     ta.setAttribute("placeholder", I18N.tr(HINT[add]));
     ta.addEventListener("blur", function back() { if (ta.value) return; ta.setAttribute("placeholder", I18N.tr("Type what you ate, drank or paid…")); ta.removeEventListener("blur", back); });
     if (!key()) return askKey();
