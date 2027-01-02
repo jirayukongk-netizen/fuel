@@ -601,7 +601,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
     <div class="typebar">
       <button class="qk" id="quick-btn" aria-label="Quick add" aria-expanded="false" aria-controls="quick-menu">⚡</button>
       <div class="quick hidden" id="quick-menu" role="menu" aria-label="Quick add"></div>
-      <textarea id="text" rows="1" placeholder="Type what you ate, drank or paid…" enterkeyhint="send"></textarea>
+      <textarea id="text" rows="1" placeholder="Ate, drank or paid…" enterkeyhint="send"></textarea>
       <button class="send" id="send-btn" aria-label="Log it">➤</button>
     </div>
   </div>
@@ -617,7 +617,7 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 <script>
 (function () {
   "use strict";
-  var APP_V = 8.9; // same as VERSION in lib/common.mjs
+  var APP_V = 9; // same as VERSION in lib/common.mjs
   var KEY = "fuel-key", CACHE = "fuel-today";
   var $ = function (id) { return document.getElementById(id); };
   // Big soft drifting glows behind everything (set to false to go back to the plain dark blue).
@@ -2564,13 +2564,13 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
   // Nothing is logged until the usual "Is this what you want to log?" box gets its Correct.
   (function () {
     var add = ""; try { add = new URLSearchParams(location.search).get("add") || ""; } catch (e) {}
-    var HINT = { food: "What did you eat?", water: "How much did you drink?", money: "What did you pay for, and how much?", log: "Type what you ate, drank or paid…" };
+    var HINT = { food: "What did you eat?", water: "How much did you drink?", money: "What did you pay for, and how much?", log: "Ate, drank or paid…" };
     if (!HINT[add]) return;
     try { history.replaceState(null, "", "/"); } catch (e) {}
     setTab(add === "log" ? "today" : add);
     setKinds(add === "log" ? [] : [add]); // the widget's own kind is already tapped
     ta.setAttribute("placeholder", I18N.tr(HINT[add]));
-    ta.addEventListener("blur", function back() { if (ta.value) return; ta.setAttribute("placeholder", I18N.tr("Type what you ate, drank or paid…")); ta.removeEventListener("blur", back); });
+    ta.addEventListener("blur", function back() { if (ta.value) return; ta.setAttribute("placeholder", I18N.tr("Ate, drank or paid…")); ta.removeEventListener("blur", back); });
     if (!key()) return askKey();
     setTimeout(function () { try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); } }, 350);
   })();
