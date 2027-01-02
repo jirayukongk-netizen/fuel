@@ -46,8 +46,10 @@ Fonts: Sukhumvit Set where the phone has it, else IBM Plex Sans Thai; titles use
 
 ## Wrapped
 
-`/api/wrapped?period=2026-12` (or `2026`) reads the whole food and water log from Notion and works out the highlights (`lib/wrapped.mjs`).
+`/api/wrapped?period=2026-12` (or `2026`, or `last15` for the 15 days before today) reads the whole food and water log from Notion and works out the highlights (`lib/wrapped.mjs`).
 `public/wrapped.js` shows them as full-screen stories. Days already read are kept in Redis under `fuel:wrap:<day>` and read again when that day's totals change.
+
+From 8.9 a month can only be wrapped from its 15th day. Before that, Wrapped opens on the last 15 days (which reach back into the month before) and offers the finished months; "Last 15 days" stays as a choice all month.
 
 ## How a log is saved (from 5.0)
 

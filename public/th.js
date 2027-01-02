@@ -1,7 +1,7 @@
 // Fuel in Thai. Left: the English text as the app writes it. {n} is a number, {x} any text. Used by i18n.js.
 window.TH = {
   // header, tabs, dock
-  "More info": "ข้อมูลเพิ่มเติม", "Bite overview": "ภาพรวมอาหาร", "Gulp overview": "ภาพรวมน้ำ", "Mint overview": "ภาพรวมเงิน",
+  "More info": "ข้อมูลเพิ่มเติม", "Your last 15 days, wrapped": "สรุป 15 วันล่าสุด", "Unwrapping your last 15 days": "กำลังแกะสรุป 15 วันล่าสุด", "Unwrapping it": "กำลังแกะสรุป", "Last 15 days": "15 วันล่าสุด", "Bite overview": "ภาพรวมอาหาร", "Gulp overview": "ภาพรวมน้ำ", "Mint overview": "ภาพรวมเงิน",
   "Today": "วันนี้", "Bite": "อาหาร", "Gulp": "น้ำ", "Mint": "เงิน", "Spent": "ใช้จ่าย", "Kept": "เก็บออม", "Sprout": "ลงทุน", "Settings": "ตั้งค่า", "Sections": "เมนู", "Language": "ภาษา",
   "Set up": "ตั้งค่าเริ่มต้น", "Enter your app key (the": "ใส่รหัสแอป (", "you saved in Vercel) to start logging.": "ที่บันทึกไว้ใน Vercel) เพื่อเริ่มจดบันทึก", "Enter app key": "ใส่รหัสแอป",
   "Hello": "สวัสดี", "Good morning": "อรุณสวัสดิ์", "Good afternoon": "สวัสดีตอนบ่าย", "Good evening": "สวัสดีตอนเย็น",

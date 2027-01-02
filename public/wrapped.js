@@ -58,7 +58,7 @@
     if (!document.getElementById("fw-css")) document.head.appendChild(h("style", { id: "fw-css", text: CSS }));
     var num = function (n) { return Math.round(n).toLocaleString("en-US"); };
     var date = function (d, o) { return new Date(d + "T12:00:00").toLocaleDateString("en-US", o || { weekday: "long", month: "long", day: "numeric" }); };
-    var nameOf = function (p) { return p.length === 4 ? p : date(p + "-15", { month: "long" }); };
+    var nameOf = function (p) { return p === "last15" ? "last 15 days" : p.length === 4 ? p : date(p + "-15", { month: "long" }); };
     var days = function (n) { return n + (n === 1 ? " day" : " days"); };
 
     var bars = h("div", { class: "bars" }), body = h("div"), stage = h("div", { class: "stage" }, [body, bars, h("button", { class: "x", "aria-label": "Close", text: "✕", onclick: close })]);
@@ -128,10 +128,10 @@
       var g = w.goals, name = nameOf(w.period), S = [], all = w.favs.map(function (f) { return f.emoji; }); if (all.length < 4) all = all.concat(["🍽️", "🥤", "💧", "🔥"]);
       var add = function (colors, make, hold) { S.push({ c: colors, make: make, hold: hold }); };
       add(["#5b21b6", "#db2777", "#f59e0b"], function () {
-        var ps = w.months.slice(0, 11), years = {}; w.months.forEach(function (m) { years[m.slice(0, 4)] = (years[m.slice(0, 4)] || 0) + 1; });
+        var ps = ["last15"].concat(w.months.slice(0, 11)), years = {}; w.months.forEach(function (m) { years[m.slice(0, 4)] = (years[m.slice(0, 4)] || 0) + 1; });
         Object.keys(years).forEach(function (y) { if (years[y] > 1) ps.push(y); });
         return bounce(all, 7).concat([pat("rays"), orbit("🎁", all)], [T("Your " + name + ", wrapped"), P(days(w.days) + " of food, from " + date(w.from, { month: "short", day: "numeric" }) + " to " + date(w.to, { month: "short", day: "numeric" }) + "."),
-          ps.length > 1 ? h("div", { class: "chips" }, ps.map(function (p) { return h("button", { class: p === w.period ? "on" : "", text: nameOf(p), onclick: function () { load(p); } }); })) : null,
+          ps.length > 1 ? h("div", { class: "chips" }, ps.map(function (p) { return h("button", { class: p === w.period ? "on" : "", text: p === "last15" ? "Last 15 days" : nameOf(p), onclick: function () { load(p); } }); })) : null,
           h("button", { class: "go", text: "Unwrap it", onclick: next })]);
       }, true);
       add(["#0f766e", "#0ea5e9", "#a3e635"], function () { return bounce(all, 12).concat([pat("polka"), P("You logged"), count(w.totals.foods, "foods"), P("That adds up to " + num(w.totals.kcal) + " kcal and " + num(w.totals.protein) + " g of protein.")]); });
@@ -216,7 +216,7 @@
     function message(kids) { cancelAnimationFrame(raf); slides = []; bars.textContent = ""; paint(["#5b21b6", "#db2777", "#f59e0b"], [pat("rays")].concat(kids)); }
     function load(p, again) {
       var me = again ? ask : ++ask;
-      if (!again) message([orbit("🎁", ["🍚", "🍣", "🍜", "🍗", "🥚", "☕"]), T("Unwrapping your " + (p ? nameOf(p) : "month")), h("p", { id: "fw-wait", text: "Reading your log in Notion. The first time takes a little longer." }), h("button", { class: "go", text: "Cancel", onclick: close })]);
+      if (!again) message([orbit("🎁", ["🍚", "🍣", "🍜", "🍗", "🥚", "☕"]), T(p ? "Unwrapping your " + nameOf(p) : "Unwrapping it"), h("p", { id: "fw-wait", text: "Reading your log in Notion. The first time takes a little longer." }), h("button", { class: "go", text: "Cancel", onclick: close })]);
       app.api("GET", "/api/wrapped" + (p ? "?period=" + p : "")).then(function (j) {
         if (!alive || me !== ask) return;
         if (j._status !== 200) return message([T("Couldn't open it"), P(j.error === "notion failed" ? "Notion didn't answer. Try again in a moment." : j.error === "no notion" ? "Notion isn't connected to Fuel yet." : app.errText(j)), h("button", { class: "go", text: "Try again", onclick: function () { load(p); } })]);
