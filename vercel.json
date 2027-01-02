@@ -16,6 +16,9 @@
     "api/seed.js": {
       "maxDuration": 60
     },
+    "api/version.js": {
+      "maxDuration": 30
+    },
     "api/wrapped.js": {
       "maxDuration": 60
     },
@@ -55,6 +58,19 @@
         {
           "key": "Service-Worker-Allowed",
           "value": "/seed"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/version/sw.js",
+      "headers": [
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/version"
         },
         {
           "key": "Cache-Control",
