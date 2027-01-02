@@ -51,20 +51,6 @@ Fonts: Sukhumvit Set where the phone has it, else IBM Plex Sans Thai; titles use
 2. After "Correct", the app shows the result and sends it back to be saved in Redis with `pending: true`. Until the server has it, it waits in the phone's outbox (`fuel-outbox`).
 3. `lib/sync.mjs` then writes it to Notion. If that fails, the next visit finishes it.
 
-## Seed (`/seed`)
+## Seed and Patch moved out (2 Jan 2027)
 
-A second app at the same address, in two parts. **Stream**: type, say or photograph an idea and it floats as a bubble. Typed words are saved as they are, without Gemini; voice notes and photos are read by it. **Seed**: a popped bubble becomes a project (or joins one), with its next step, the steps after it, questions that challenge the idea, tables and the ideas inside. Gemini suggests first steps and questions.
-
-Code: `public/seed/`, `api/seed.js`, `server/seed.mjs`, `lib/seed.mjs`. `public/seed/garden.js` says what an idea looks like and what each change does; the page and the server both use it. `public/seed/glass.js` draws the bubbles as liquid glass with WebGL; where that's missing they are plain CSS bubbles. The phone button beside ⋯ lets the bubbles follow a tilt or a shake (`devicemotion`); an iPhone asks for that from a tap and may ask again when Seed starts afresh, and without it nothing else changes. It uses Fuel's key, Gemini and Redis (keys starting with `seed:`). `SEED_DAILY_LIMIT` caps the Gemini calls a day (80).
-
-The version before 2027 (groups, points, levels, daily quests, watering) is commit `63bb0c9`. Ideas from it are read as they are: their group, emoji and watering days stay saved but aren't shown.
-
-## Patch (`/version`)
-
-A personal version tracker: your age is the main version (31) and every improvement raises the part after the dot. "Patch" is a working name; it stands in `NAME` in `public/version/index.html`, its `<title>` and `apple-mobile-web-app-title`, and `manifest.webmanifest`. The address doesn't hold the name, so renaming moves nothing.
-
-- Small upgrade, or a new habit: +0.01. Big upgrade, or a habit that has been on for 30 days: +0.1 (once per habit).
-- The part after the dot counts hundredths: 31.09 is followed by 31.1, and 31.99 by 31.100. Only a birthday changes the age, and it starts again at .0.
-- A paused habit is a bug note and takes nothing away. Picking it up again is the fix, +0.01; on the same day it just cancels the pause. Pauses stop a habit's 30 days, they don't reset them.
-
-Code: `public/version/` (page, `rules.js`, `th.js`, icons), `api/version.js`, `server/version.mjs`. `rules.js` holds all the counting; the page and the server both use it. The version itself is never stored, it is worked out from the log. It uses Fuel's key and Redis (`version:me`, `version:log`), and no Gemini. Thai follows the same per-device switch as Fuel.
+Seed (`/seed`) and Patch (`/version`) used to be extra pages of this project. They are now their own projects, `seed` (seed-ecru-two.vercel.app) and `patch` (patch-murex.vercel.app), each with its own key. `/seed` and `/version` here only redirect there (`vercel.json`), and `public/seed/sw.js` and `public/version/sw.js` clear the old offline copy from phones that had them installed. They still use this project's Redis database, under keys starting with `seed:` and `version:`. The last commit with their code here is `84d20ff`.

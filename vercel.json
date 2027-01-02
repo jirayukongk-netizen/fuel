@@ -13,12 +13,6 @@
     "api/exercise.js": {
       "maxDuration": 60
     },
-    "api/seed.js": {
-      "maxDuration": 60
-    },
-    "api/version.js": {
-      "maxDuration": 30
-    },
     "api/wrapped.js": {
       "maxDuration": 60
     },
@@ -77,6 +71,18 @@
           "value": "no-cache"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/seed",
+      "destination": "https://seed-ecru-two.vercel.app/",
+      "permanent": false
+    },
+    {
+      "source": "/version",
+      "destination": "https://patch-murex.vercel.app/",
+      "permanent": false
     }
   ]
 }
