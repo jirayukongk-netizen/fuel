@@ -21,7 +21,7 @@ button:active{transform:scale(.97)}
 input,textarea{font-size:16px;-webkit-user-select:text;user-select:text}
 textarea{display:block;resize:none;overflow:hidden}
 ::placeholder{color:#918eb4;opacity:1}
-#app{position:relative;height:100%;overflow:hidden}
+#app{position:relative;height:100%;overflow:hidden;container-type:inline-size}
 .glows{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .glows i{position:absolute;left:var(--l);top:var(--y);width:calc(var(--s)*var(--z,1));height:calc(var(--s)*var(--z,1));margin:calc(var(--s)*var(--z,1)/-2) 0 0 calc(var(--s)*var(--z,1)/-2);border-radius:50%;background:radial-gradient(circle closest-side,rgba(var(--c),.36) 0%,rgba(var(--c),.12) 45%,rgba(var(--c),0) 100%);will-change:transform;animation:drift var(--d) ease-in-out infinite alternate}
 @keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(var(--a),var(--b)) scale(1.12)}100%{transform:translate(var(--b),var(--a)) scale(.92)}}
@@ -35,7 +35,7 @@ header img{width:38px;height:38px;border-radius:11px}header div{flex:1}header h1
 /* the version: number wheels behind glass, like the ones in Fuel */
 .hero{position:relative;padding:13px 13px 10px}
 .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.reels{position:relative;display:flex;align-items:flex-end;--h:82px;--w:clamp(37px,11.6vw,49px);font-weight:750;font-size:calc(var(--w)*1.24);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;text-align:center}
+.reels{position:relative;display:flex;align-items:flex-end;--h:82px;--w:clamp(37px,11.6cqw,49px);font-weight:750;font-size:calc(var(--w)*1.24);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;text-align:center}
 .reel{position:relative;width:var(--w);height:var(--h);overflow:hidden;border-radius:13px;margin-right:3px;background:#17152e;border:1px solid rgba(255,255,255,.14);transition:width .45s cubic-bezier(.3,.9,.3,1),margin .45s,opacity .3s}
 .reel.off{width:0;margin-right:0;opacity:0;border-width:0}
 .reel i{position:absolute;left:50%;top:0;width:var(--w);margin-left:calc(var(--w)/-2);font-style:normal;transform:translateY(calc(var(--d)*-5%));transition:transform 1s cubic-bezier(.25,1.25,.4,1)}.reel i.snap{transition:none}
@@ -95,7 +95,7 @@ header img{width:38px;height:38px;border-radius:11px}header div{flex:1}header h1
 @media (orientation:landscape) and (min-width:660px) and (min-height:480px){
 #cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;overflow:hidden;padding-bottom:0;max-width:1240px;margin:0 auto}
 .col{max-width:none;width:100%;margin:0;height:100%;overflow-y:auto;scrollbar-width:none;padding-bottom:calc(var(--sb) + 20px)}#left{padding-bottom:calc(var(--sb) + var(--dock) + 8px)}#right{padding-top:calc(var(--st) + 4px)}
-.reels{--w:clamp(37px,4.6vw,56px);--h:clamp(72px,8vw,96px)}
+.reels{--w:clamp(37px,4.6cqw,56px);--h:clamp(72px,8cqw,96px)}
 #dock{left:max(0px,(100% - 1240px)/2);right:auto;width:min(50%,620px);padding-right:8px}}
 @media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}.sp{display:none}}
 </style>
@@ -232,7 +232,8 @@ window.VERSION_TODAY = "2027-09-18";
   const read = put("2027-02-11", "start", "Read 10 pages a night"); put("2027-02-20", "small", "Learned to change a bike tyre"); put("2027-03-02", "pause", "", "Too tired after late shifts", read); put("2027-03-14", "small", "Gave a talk without notes"); put("2027-03-20", "resume", "", "", read);
   put("2027-04-03", "small", "Set up automatic savings"); put("2027-04-11", "stick", "", "", read); put("2027-04-27", "big", "Shipped my recipe website"); const stretch = put("2027-05-08", "start", "Stretch after work"); put("2027-05-16", "small", "Ran 5 km without stopping"); put("2027-05-30", "pause", "", "Sore knee", stretch);
   put("2027-06-15", "small", "Booked the health check"); put("2027-07-03", "small", "First guitar song, start to end"); put("2027-07-18", "big", "Passed the driving test"); const phone = put("2027-08-18", "start", "No phone in bed"); put("2027-08-24", "small", "Recipe website: search added"); const water = put("2027-09-06", "start", "Glass of water on waking"); put("2027-09-11", "small", "Repaired the old lamp"); put("2027-09-17", "small", "Tried a morning swim", "Cold, but worth it");
-  const empty = location.hash === "#new", db = { me: empty ? null : { birthday: "2000-06-15", from: "2027-01-01", n: 0 }, log: empty ? [] : L };
+  const wide = /w(\d+)/.exec(location.hash); if (wide) document.body.style.cssText = "width:" + wide[1] + "px;margin:0 auto;outline:1px solid #555"; // for testing a phone's width
+  const empty = /new/.test(location.hash), db = { me: empty ? null : { birthday: "2000-06-15", from: "2027-01-01", n: 0 }, log: empty ? [] : L };
   window.VERSION_API = async (method, body) => { if (method === "POST") apply(db, { ...body }, addDays(window.VERSION_TODAY, 1)); return JSON.parse(JSON.stringify(db)); };
   try { ["version-log", "version-ops", "version-age"].forEach((k) => localStorage.removeItem(k)); } catch {}
 }
