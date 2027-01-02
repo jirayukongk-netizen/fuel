@@ -18,7 +18,7 @@ Kept and Sprout are in `public/kept.js`, each in a shadow root with its own styl
 
 ## Today as a deck (from 8.2)
 
-There is no bar at the bottom any more. Today shows the Bite, Gulp and Mint boxes side by side in `#deck`, swiped left and right, with dots above them. "Open" at the top of a box, or its big "Go to" button, opens that box into its own page (`setTab(to, "zoom")`); ‹ in the top line, or a swipe to the right, comes back to the same box. The top line shows only the greeting, or the page's name inside one: no icon, app name, date or version. The version is at the bottom of the App key box (⚙️).
+There is no bar at the bottom any more. Today shows the Bite, Gulp and Mint boxes in `#deck`, one at a time (from 8.3), swiped left and right. The dots above them show the box in view as its picture (🍽️ 💧 💰) and the others as grey dots; a tap on one goes there. Inside a box, what to do now comes first (`.ca`) and the reasons after (`.cb`); on a wide sideways screen the two sit side by side so the box fits the screen. "Open" at the top of a box, or its big "Go to" button, opens that box into its own page (`setTab(to, "zoom")`); ‹ in the top line, or a swipe to the right, comes back to the same box. The top line shows only the greeting, or the page's name inside one: no icon, app name, date or version. The version is at the bottom of the App key box (⚙️).
 
 ## Photos and labels (from 5.3)
 
